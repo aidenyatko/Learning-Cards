@@ -4,4 +4,5 @@
 !packages/storage/package.json
 !tests/workspace.test.cjs
 !tests/categories.test.cjs
+!tests/cards.test.cjs
 !packages/storage/migrations/*.sql
