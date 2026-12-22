@@ -1,0 +1,8 @@
+services:
+  check:
+    build: .
+    network_mode: none
+    volumes:
+      - modules:/workspace/node_modules
+volumes:
+  modules:
