@@ -1,0 +1,16 @@
+node_modules/
+.expo/
+dist/
+coverage/
+.gradle/
+android/build/
+android/app/build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+.env
+.env.*
+!.env.example
+npm-debug.log*

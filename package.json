@@ -1,0 +1,8 @@
+{
+  "name": "learning-cards",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
