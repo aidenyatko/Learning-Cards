@@ -3,3 +3,5 @@
 !package-lock.json
 !packages/storage/package.json
 !tests/workspace.test.cjs
+!tests/categories.test.cjs
+!packages/storage/migrations/*.sql
