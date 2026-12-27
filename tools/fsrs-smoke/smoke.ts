@@ -9,4 +9,5 @@ const good = outcomes[Rating.Good].card.due.getTime()
 if (!(now < again && again < good)) {
   throw new Error(`Expected now < Again < Good, got ${now}, ${again}, ${good}`)
 }
-console.log('Node FSRS due times (UTC ms)', { now, again, good })
+export const dueTimes = { now, again, good }
+console.log('FSRS due times (UTC ms)', dueTimes)

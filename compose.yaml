@@ -9,5 +9,15 @@ services:
     platform: linux/amd64
     build: ./tools/fsrs-smoke
     network_mode: none
+  android-smoke:
+    profiles: [compatibility]
+    platform: linux/amd64
+    build:
+      context: ./tools/fsrs-smoke
+      target: android
+    volumes:
+      - smoke-gradle:/opt/gradle-home
+      - ./artifacts/android-smoke:/out
 volumes:
   modules:
+  smoke-gradle:

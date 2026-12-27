@@ -2,6 +2,7 @@ node_modules/
 .expo/
 dist/
 coverage/
+artifacts/
 .gradle/
 android/build/
 android/app/build/
