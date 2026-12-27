@@ -1,6 +1,12 @@
 {
   "name": "learning-cards",
   "private": true,
+  "scripts": {
+    "typecheck": "tsc -p packages/storage/tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"

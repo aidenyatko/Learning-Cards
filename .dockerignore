@@ -2,8 +2,11 @@
 !package.json
 !package-lock.json
 !packages/storage/package.json
+!packages/storage/tsconfig.json
+!packages/storage/src/*.ts
 !tests/workspace.test.cjs
 !tests/categories.test.cjs
 !tests/cards.test.cjs
 !tests/reviews.test.cjs
+!tests/migrations.test.cjs
 !packages/storage/migrations/*.sql

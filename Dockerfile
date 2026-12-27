@@ -2,7 +2,10 @@ FROM node:24.15.0-bookworm-slim@sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703
 WORKDIR /workspace
 COPY package.json package-lock.json ./
 COPY packages/storage/package.json packages/storage/
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY packages/storage/tsconfig.json packages/storage/
+COPY packages/storage/src/ packages/storage/src/
 COPY packages/storage/migrations/ packages/storage/migrations/
 COPY tests/ tests/
-RUN --network=none npm ci --offline --ignore-scripts --no-audit --no-fund && node --test
-CMD ["sh", "-ec", "npm ci --offline --ignore-scripts --no-audit --no-fund && npm ls --workspaces && node --test"]
+RUN --network=none npm run typecheck && node --test
+CMD ["sh", "-ec", "npm ci --offline --ignore-scripts --no-audit --no-fund && npm ls --workspaces && npm run typecheck && node --test"]
