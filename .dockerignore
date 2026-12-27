@@ -5,4 +5,5 @@
 !tests/workspace.test.cjs
 !tests/categories.test.cjs
 !tests/cards.test.cjs
+!tests/reviews.test.cjs
 !packages/storage/migrations/*.sql
