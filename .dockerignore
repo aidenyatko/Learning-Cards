@@ -1,6 +1,12 @@
 **
 !package.json
 !package-lock.json
+!apps/mobile/package.json
+!apps/mobile/app.json
+!apps/mobile/tsconfig.json
+!apps/mobile/index.tsx
+!apps/mobile/build.sh
+!apps/mobile/bundle-migrations.cjs
 !packages/storage/package.json
 !packages/storage/tsconfig.json
 !packages/storage/src/*.ts

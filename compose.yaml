@@ -18,6 +18,16 @@ services:
     volumes:
       - smoke-gradle:/opt/gradle-home
       - ./artifacts/android-smoke:/out
+  mobile:
+    profiles: [android]
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: apps/mobile/Dockerfile
+    volumes:
+      - mobile-gradle:/opt/gradle-home
+      - ./artifacts/mobile:/out
 volumes:
   modules:
   smoke-gradle:
+  mobile-gradle:

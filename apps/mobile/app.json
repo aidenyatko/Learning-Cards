@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Learning Cards",
+    "slug": "learning-cards",
+    "android": {
+      "package": "com.learningcards.mobile",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    }
+  }
+}

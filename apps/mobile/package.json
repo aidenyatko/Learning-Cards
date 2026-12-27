@@ -1,0 +1,17 @@
+{
+  "name": "@learning-cards/mobile",
+  "private": true,
+  "version": "0.0.0",
+  "main": "index.tsx",
+  "dependencies": {
+    "@learning-cards/storage": "0.0.0",
+    "expo": "58.1.5",
+    "expo-sqlite": "58.0.20",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "5.11.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14"
+  }
+}
