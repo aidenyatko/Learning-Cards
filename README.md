@@ -24,3 +24,21 @@ docker compose up --abort-on-container-exit --exit-code-from check check
 Сервис без сети устанавливает зависимости по lockfile в именованный том, выводит список
 пакетов и проверяет ссылку на локальный пакет хранения. Установка Node на хосте не нужна.
 Сборка APK и проверки TypeScript появятся на следующих этапах [плана](docs/docker-development.md).
+
+## Проверка FSRS и компилятора Hermes
+
+В корне проекта выполните
+
+```sh
+docker compose build fsrs-smoke
+docker compose run --rm fsrs-smoke
+```
+
+Отдельный сервис для Linux x86-64 скачивает зависимости при сборке по
+`tools/fsrs-smoke/package-lock.json`. Основной сервис `check` их не использует.
+При запуске сеть отключена. Проверка сверяет версии React, React Native и
+expo-sqlite с Expo, а компилятор Hermes с React Native. Затем esbuild собирает
+браузерный пакет ES2019 с ts-fsrs. Node выполняет его с фиксированным временем
+и проверяет, что для новой карточки Again назначает повторение раньше Good.
+Hermes компилирует тот же пакет в HBC. Исполнение байткода, работа SQLite
+на устройстве и офлайн-запуск APK требуют отдельной проверки на Android.
