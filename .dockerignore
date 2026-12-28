@@ -11,10 +11,13 @@
 !apps/mobile/build.sh
 !apps/mobile/bundle-migrations.cjs
 !packages/storage/package.json
-!packages/storage/tsconfig.json
+!packages/tsconfig.json
+!packages/categories/package.json
+!packages/categories/src/*.ts
 !packages/storage/src/*.ts
 !tests/workspace.test.cjs
 !tests/categories.test.cjs
+!tests/category-path.test.cjs
 !tests/cards.test.cjs
 !tests/reviews.test.cjs
 !tests/migrations.test.cjs
