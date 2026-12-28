@@ -1,10 +1,11 @@
 import { normalizeCategoryName } from '@learning-cards/categories'
+import { studyRepository } from './study.ts'
 import { validateCard, type Card, type CardInput } from './cards.ts'
 
 type Binding = string | number | null
 
 // Subset of Expo SQLiteDatabase. Call after migrate on the same connection.
-interface LibraryDatabase {
+export interface LibraryDatabase {
   execSync(sql: string): void
   isInTransactionSync(): boolean
   getFirstSync<T>(sql: string, ...params: Binding[]): T | null
@@ -113,6 +114,11 @@ export function openLibrary(db: LibraryDatabase, uuid: () => string) {
 
   return {
     profileId,
+    study: studyRepository(db, profileId, () => {
+      const id = uuid()
+      if (!isId(id)) throw new LibraryError('storage')
+      return id
+    }, operation => write(db, operation)),
     searchCards(query = '', categoryId: string | null = null, tag: string | null = null) {
       return safe(() => {
         if (categoryId !== null) requireCategory(categoryId)
