@@ -2,10 +2,12 @@ FROM node:24.15.0-bookworm-slim@sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703
 WORKDIR /workspace
 COPY package.json package-lock.json ./
 COPY apps/mobile/package.json apps/mobile/
+COPY packages/categories/package.json packages/categories/
 COPY packages/storage/package.json packages/storage/
 RUN npm ci --ignore-scripts --no-audit --no-fund
 
 FROM deps AS checked
+COPY packages/categories/ packages/categories/
 COPY packages/storage/ packages/storage/
 COPY apps/mobile/ apps/mobile/
 WORKDIR /workspace/apps/mobile
