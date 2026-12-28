@@ -23,6 +23,9 @@
 ## Стек
 React Native, Expo, TypeScript, Expo Router; Zustand для UI-состояния; React Hook Form + Zod; SQLite (expo-sqlite или совместимый локальный адаптер — проверить SDK). TypeScript FSRS ([ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)), версию и совместимость с Hermes проверять до начала реализации; не требовать Node.js runtime на телефоне. Jest, React Native Testing Library, Maestro; GitHub Actions для typecheck, lint, тестов, сборки APK (CI может скачать зависимости, установленному релизному приложению сеть не нужна). Будущий backend: FastAPI, PostgreSQL, SQLAlchemy 2, Alembic, Pydantic, Docker, REST/OpenAPI; стек не устанавливать в MVP.
 
+## Docker-first: единая среда разработки и сборки
+Все операции, требующие инструментов проекта, выполняются в Docker: установка npm-зависимостей, генерация проекта через Expo, typecheck/lint, unit/integration-тесты, E2E runner и Android-сборка. Хост не содержит необходимых для проекта локальных node_modules/Node/Java/Gradle/SDK; допускаются Docker, Git, редактор и отдельно уже имеющееся устройство или эмулятор для проверки готового APK. Контейнер не является частью установленного Android-приложения. Docker используется при разработке, а офлайн-приложение работает без контейнера и сети. См. [docker-development.md](docker-development.md). Критерий: новый checkout с Docker выполняет documented build/test-команды без npm install на хосте.
+
 ## Архитектурные правила
 Domain/application/persistence/presentation; зависимость от контрактов, не платформенной БД и UI. Функции алгоритма и правил обучения тестируемы без телефона. SQLite — единственный источник истины, транзакции, миграции, foreign keys, индекс по due_at и category_id. Все важные сущности имеют стабильные UUID, profile_id и timestamps; хранить UTC, версии схемы и алгоритма, историю попыток. Закладывать совместимость с будущим синком, не строить синхронизацию заранее. Ни сетевой аналитики, внешних шрифтов/изображений, обязательной авторизации или запросов, ни INTERNET permission в релизном APK. Проверить фактический manifest, зависимости и автономность.
 
@@ -41,3 +44,7 @@ Desktop — тот же core с SQLite-адаптером, web — тот же c
 
 ## Проверки
 Уровни: целевые unit и интеграционные тесты при разработке; ручная и Maestro UI-проверка затронутых сценариев; перед релизом полная регрессия, сборка APK, авиарежим, отсутствие INTERNET permission, сохранение/импорт/восстановление, расписание программ и сохранение FSRS. Отдельные результаты пяти ролей, см. AGENTS.md.
+
+## V3: опциональный AI-сервис
+
+V1/V2 сохраняют офлайн-контракт и локальный FSRS. В V3 опциональный FastAPI-сервис использует LLMProvider (local Ollama + mock, optional hosted providers later) независимо от UI/card schema/review state; AI-черновики и оценка только после подтверждения пользователем. Телефон/эмулятор может обращаться к локальному dev endpoint на ПК пользователя, без платы за API. См. [v3-ai-learning.md](v3-ai-learning.md) — функции, CSV-совместимость, тесты и privacy/security. Не реализовывать в MVP.

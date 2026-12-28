@@ -1,0 +1,7 @@
+# Learning Cards V2 — visual polish (future plan)
+
+Owner feedback, 28 December 2026: the Apple/Notion Minimal sketch is sufficient for the functional offline MVP, but too sterile/boring for the second release. Preserve current MVP priorities and bottom navigation; no visual rewrite on the current LC-003 task. V2 includes the question bank and a separate visual refinement phase. Design direction and final layouts require owner approval before implementation.
+
+Proposed direction: calm, mature Modern Study style with a restrained accent palette, visually distinct category/program sections, more expressive typography, meaningful progress visualization, subtle card transitions and microinteractions. Avoid excessive gamification, clutter, gratuitous gradients or color-only status. Make Home and Library more engaging while keeping the study question distraction-free. Work with existing semantic tokens and light/dark/system themes; fully custom named themes remain V4 (v4-custom-themes.md). Do not confuse visual themes with study categories.
+
+Designer should provide a small choice of sketches for Home, Library, review/answer, and statistics, and confirm the preferred direction with owner. QA validates accessibility, contrast, touch targets, font scaling, navigation and actual Android behavior; preserve offline-first and FSRS logic. Only implement selected visual updates in V2 after MVP readiness.
