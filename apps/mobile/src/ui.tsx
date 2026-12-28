@@ -21,7 +21,7 @@ export function Page({ title, children }: { title: string; children: ReactNode }
   const { colors } = useAppearance()
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView contentContainerStyle={styles.page}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
         {children}
       </ScrollView>

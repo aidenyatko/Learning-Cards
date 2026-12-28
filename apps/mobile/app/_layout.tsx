@@ -1,4 +1,6 @@
 import { migrate } from '@learning-cards/storage/src/migrate'
+import { openLibrary } from '@learning-cards/storage/src/library'
+import { LibraryContext, newId } from '../src/library'
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router'
 import { Tabs } from 'expo-router/js-tabs'
 import { openDatabaseSync } from 'expo-sqlite'
@@ -46,32 +48,36 @@ function Navigation() {
 
 function DatabaseGate() {
   const { colors } = useAppearance()
-  const [status, setStatus] = useState<'opening' | 'ready' | 'failed'>('opening')
+  const [status, setStatus] = useState<'opening' | 'failed' | ReturnType<typeof openLibrary>>('opening')
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
-    if (status !== 'opening') return
+    let db: ReturnType<typeof openDatabaseSync> | undefined
     const timer = setTimeout(() => {
       try {
-        const db = openDatabaseSync('learning-cards.db', { useNewConnection: true })
-        try {
-          migrate(db, file => migrations[file])
-        } finally {
-          db.closeSync()
-        }
-        setStatus('ready')
+        const connection = openDatabaseSync('learning-cards.db', { useNewConnection: true })
+        db = connection
+        migrate(connection, file => migrations[file])
+        setStatus(openLibrary(connection, () => newId(connection)))
       } catch {
         setStatus('failed')
       }
     }, 0)
-    return () => clearTimeout(timer)
-  }, [status])
+    return () => {
+      clearTimeout(timer)
+      db?.closeSync()
+    }
+  }, [attempt])
 
-  if (status === 'ready') return <Navigation />
+  if (typeof status === 'object') return <LibraryContext.Provider value={status}><Navigation /></LibraryContext.Provider>
   return (
     <SafeAreaView style={{ flex: 1, padding: 16, gap: 16, justifyContent: 'center', backgroundColor: colors.background }}>
       <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: colors.text, textAlign: 'center' }}>
         {status === 'opening' ? 'Открытие локальной базы данных…' : 'Не удалось открыть локальную базу данных'}
       </Text>
-      {status === 'failed' && <Action label="Повторить" onPress={() => setStatus('opening')} />}
+      {status === 'failed' && <Action label="Повторить" onPress={() => {
+        setStatus('opening')
+        setAttempt(value => value + 1)
+      }} />}
     </SafeAreaView>
   )
 }
