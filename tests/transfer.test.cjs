@@ -66,3 +66,49 @@ test('escaped exports support more than 128 tags per card', t => {
   other.csv.preview(library.csv.exportFile()).confirm()
   assert.equal(other.searchCards()[0].tags.length, 129)
 })
+
+function active(t) {
+  const { library } = setup(t)
+  library.csv.preview(header + row + '\n' + row.replace('next', 'second')).confirm()
+  const item = library.study.start({ mode: 'scheduled', limit: 5, categoryId: null })
+  const pending = library.study.submit(item, 'again')
+  return { pending, file: library.backup.exportFile() }
+}
+
+test('versioned backup restores active attempts and preserves the device profile', t => {
+  const { pending, file } = active(t)
+  const { library, db } = setup(t)
+  library.createCategory('Original')
+  const original = library.backup.exportFile()
+  const preview = library.backup.preview(file)
+  assert.equal(preview.reviews, 1)
+  assert.equal(library.backup.exportFile(), original)
+  db.exec("CREATE TRIGGER fault BEFORE INSERT ON study_items BEGIN SELECT RAISE(ABORT,'fault'); END")
+  assert.throws(preview.confirm)
+  assert.equal(library.backup.exportFile(), original)
+  db.exec('DROP TRIGGER fault')
+  preview.confirm()
+  assert.deepEqual(library.study.resume(), pending)
+  assert.equal(library.study.submit(pending, 'good'), null)
+  assert.equal(JSON.parse(library.backup.exportFile()).data.review_history.length, 2)
+  assert.equal(db.prepare('SELECT id FROM profiles').get().id, library.profileId)
+})
+
+test('invalid backups fail closed before confirmation', t => {
+  const { file } = active(t)
+  const { library } = setup(t)
+  for (const mutate of [
+    x => { x.version++ },
+    x => { x.data.categories[0].parent_id = x.data.categories[1].id },
+    x => { x.data.cards[0].profile_id = randomUUID() },
+    x => { x.data.cards[0].category_id = randomUUID() },
+    x => { x.data.cards[0].term = 42 },
+    x => { x.data.review_states[0].due_at++ },
+    x => { x.data.study_items[0].attempt_id = randomUUID() }
+  ]) {
+    const bad = JSON.parse(file)
+    mutate(bad)
+    assert.throws(() => library.backup.preview(JSON.stringify(bad)))
+  }
+  assert.equal(library.listCategories().length, 0)
+})

@@ -1,6 +1,7 @@
 import { normalizeCategoryName } from '@learning-cards/categories'
 import { studyRepository } from './study.ts'
 import { csvRepository } from './csv.ts'
+import { backupRepository } from './backup.ts'
 import { validateCard, type Card, type CardInput } from './cards.ts'
 
 type Binding = string | number | null
@@ -116,6 +117,7 @@ export function openLibrary(db: LibraryDatabase, uuid: () => string) {
   return {
     profileId,
     csv: csvRepository(db, profileId, uuid, operation => write(db, operation)),
+    backup: backupRepository(db, profileId, operation => write(db, operation)),
     study: studyRepository(db, profileId, () => {
       const id = uuid()
       if (!isId(id)) throw new LibraryError('storage')
