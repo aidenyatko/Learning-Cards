@@ -1,0 +1,41 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { choices } from '../src/theme'
+import { Page, useAppearance } from '../src/ui'
+
+export default function Settings() {
+  const { colors, preference, save, error } = useAppearance()
+  return (
+    <Page title="Настройки">
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Тема</Text>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Тема"
+          style={[styles.group, { borderColor: colors.border }]}>
+          {choices.map(({ id, label }) => {
+            const checked = preference === id
+            return (
+              <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked }}
+                onPress={() => save(id)}
+                style={({ pressed }) => [styles.row, { backgroundColor: checked || pressed ? colors.tint : colors.card }]}>
+                <View style={[styles.radio, { borderColor: checked ? colors.primary : colors.secondary }]}>
+                  {checked && <View style={[styles.dot, { backgroundColor: colors.primary }]} />}
+                </View>
+                <Text style={[styles.label, { color: checked ? colors.primary : colors.text }]}>{label}</Text>
+              </Pressable>
+            )
+          })}
+        </View>
+        {error && <Text accessibilityRole="alert" style={[styles.label, { color: colors.text }]}>{error}</Text>}
+      </View>
+    </Page>
+  )
+}
+
+const styles = StyleSheet.create({
+  section: { gap: 12 },
+  heading: { fontSize: 18, fontWeight: '600' },
+  group: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 56, padding: 16, gap: 12 },
+  label: { fontSize: 16, flexShrink: 1 },
+  radio: { width: 20, height: 20, borderWidth: 2, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 10, height: 10, borderRadius: 5 }
+})

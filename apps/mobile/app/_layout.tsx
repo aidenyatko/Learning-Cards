@@ -1,0 +1,108 @@
+import { migrate } from '@learning-cards/storage/src/migrate'
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router'
+import { Tabs } from 'expo-router/js-tabs'
+import { openDatabaseSync } from 'expo-sqlite'
+import Storage from 'expo-sqlite/kv-store'
+import { useEffect, useState } from 'react'
+import { StatusBar, Text, useColorScheme } from 'react-native'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import migrations from '../migrations.json'
+import { Icon } from '../src/icons'
+import { palette, type Preference, readPreference, resolveTheme } from '../src/theme'
+import { Action, AppearanceContext, useAppearance } from '../src/ui'
+
+const tabs = [
+  ['index', 'Главная'],
+  ['library', 'Библиотека'],
+  ['stats', 'Статистика'],
+  ['settings', 'Настройки']
+] as const
+
+function Navigation() {
+  const { colors } = useAppearance()
+  const insets = useSafeAreaInsets()
+  return (
+    <Tabs backBehavior="history" screenOptions={{
+      headerShown: false,
+      tabBarLabelPosition: 'below-icon',
+      tabBarStyle: { height: 64 + insets.bottom, paddingTop: 6, paddingBottom: 6 + insets.bottom },
+      tabBarActiveTintColor: colors.primary,
+      tabBarInactiveTintColor: colors.secondary
+    }}>
+      {tabs.map(([name, title]) => (
+        <Tabs.Screen key={name} name={name} options={{
+          title,
+          tabBarAccessibilityLabel: title,
+          tabBarLabel: ({ color, focused }) => (
+            <Text numberOfLines={1} adjustsFontSizeToFit
+              style={{ fontSize: 12, color, fontWeight: focused ? '600' : '400' }}>{title}</Text>
+          ),
+          tabBarIcon: ({ focused }) => <Icon name={name} color={focused ? colors.primary : colors.secondary} />
+        }} />
+      ))}
+    </Tabs>
+  )
+}
+
+function DatabaseGate() {
+  const { colors } = useAppearance()
+  const [status, setStatus] = useState<'opening' | 'ready' | 'failed'>('opening')
+  useEffect(() => {
+    if (status !== 'opening') return
+    const timer = setTimeout(() => {
+      try {
+        const db = openDatabaseSync('learning-cards.db', { useNewConnection: true })
+        try {
+          migrate(db, file => migrations[file])
+        } finally {
+          db.closeSync()
+        }
+        setStatus('ready')
+      } catch {
+        setStatus('failed')
+      }
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  if (status === 'ready') return <Navigation />
+  return (
+    <SafeAreaView style={{ flex: 1, padding: 16, gap: 16, justifyContent: 'center', backgroundColor: colors.background }}>
+      <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: colors.text, textAlign: 'center' }}>
+        {status === 'opening' ? 'Открытие локальной базы данных…' : 'Не удалось открыть локальную базу данных'}
+      </Text>
+      {status === 'failed' && <Action label="Повторить" onPress={() => setStatus('opening')} />}
+    </SafeAreaView>
+  )
+}
+
+function loadTheme(): { preference: Preference; error: string | null } {
+  try {
+    return { preference: readPreference(Storage.getItemSync('theme')), error: null }
+  } catch {
+    return { preference: 'system', error: 'Не удалось прочитать настройку темы.' }
+  }
+}
+
+export default function RootLayout() {
+  const [{ preference, error }, setTheme] = useState(loadTheme)
+  const mode = resolveTheme(preference, useColorScheme())
+  const colors = palette[mode]
+  const base = mode === 'dark' ? DarkTheme : DefaultTheme
+  function save(value: Preference) {
+    try {
+      Storage.setItemSync('theme', value)
+      setTheme({ preference: value, error: null })
+    } catch {
+      setTheme({ preference, error: 'Не удалось сохранить тему. Попробуйте ещё раз.' })
+    }
+  }
+  return (
+    <AppearanceContext.Provider value={{ colors, preference, save, error }}>
+      <ThemeProvider value={{ ...base, colors: { ...base.colors, ...colors } }}>
+        <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} />
+        <DatabaseGate />
+      </ThemeProvider>
+    </AppearanceContext.Provider>
+  )
+}

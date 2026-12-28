@@ -5,5 +5,5 @@
     "noEmit": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["index.tsx"]
+  "include": ["app/**/*.tsx", "src/**/*.tsx", "src/**/*.ts"]
 }
