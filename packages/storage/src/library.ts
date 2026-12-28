@@ -61,6 +61,19 @@ function write<T>(db: LibraryDatabase, operation: () => T): T {
   })
 }
 
+export type Flashcard = Card & { type: 'flashcard'; tags: string[] }
+
+function categoryName(input: string) {
+  if (typeof input !== 'string') throw new LibraryError('invalid-name')
+  let name: string
+  try {
+    name = normalizeCategoryName(input)
+  } catch {
+    throw new LibraryError('invalid-name')
+  }
+  return name
+}
+
 export function openLibrary(db: LibraryDatabase, uuid: () => string) {
   const profileId = write(db, () => {
     const profiles = db.getAllSync<{ id: string }>('SELECT id FROM profiles LIMIT 2')
@@ -82,8 +95,98 @@ export function openLibrary(db: LibraryDatabase, uuid: () => string) {
     )) throw new LibraryError('parent-unavailable')
   }
 
+  function addTags(id: string, tags: readonly string[]) {
+    if (!Array.isArray(tags)) throw new LibraryError('storage')
+    const unique = new Set<string>()
+    for (const value of tags) {
+      if (typeof value !== 'string' || !value.trim() || value.includes('\0')) throw new LibraryError('storage')
+      unique.add(value.trim().normalize('NFC'))
+    }
+    for (const tag of unique) {
+      db.runSync('INSERT INTO card_tags(profile_id, card_id, tag) VALUES (?, ?, ?)', profileId, id, tag)
+    }
+  }
+
+  function changeOne(sql: string, ...params: Binding[]) {
+    if (db.runSync(sql, ...params).changes !== 1) throw new LibraryError('storage')
+  }
+
   return {
     profileId,
+    searchCards(query = '', categoryId: string | null = null, tag: string | null = null) {
+      return safe(() => {
+        if (categoryId !== null) requireCategory(categoryId)
+        if (typeof query !== 'string' || query.includes('\0') ||
+            (tag !== null && (typeof tag !== 'string' || !tag.trim() || tag.includes('\0')))) {
+          throw new LibraryError('storage')
+        }
+        const key = query.trim().normalize('NFC').toLowerCase()
+        const rows = db.getAllSync<Omit<Flashcard, 'wrong' | 'tags'> & { tagsJson: string }>(
+          `SELECT c.id, c.category_id AS categoryId, c.type, c.term, c.answer, c.explanation,
+                  c.created_at AS createdAt, c.updated_at AS updatedAt,
+                  (SELECT json_group_array(t.tag) FROM card_tags t
+                   WHERE t.profile_id = c.profile_id AND t.card_id = c.id) AS tagsJson
+           FROM cards c WHERE c.profile_id = ? AND c.type = 'flashcard'
+           AND (? IS NULL OR c.category_id = ?) ORDER BY c.created_at, c.id`,
+          profileId, categoryId, categoryId
+        )
+        const filter = tag?.trim().normalize('NFC')
+        return rows.map(({ tagsJson, ...row }): Flashcard => ({
+          ...row, wrong: [], tags: JSON.parse(tagsJson)
+        })).filter(card => (!filter || card.tags.includes(filter)) &&
+          (!key || [card.term, card.answer, card.explanation, ...card.tags].some(value =>
+            value?.normalize('NFC').toLowerCase().includes(key))))
+      })
+    },
+    editCard(id: string, input: CardInput, tags?: readonly string[]) {
+      const card = validateCard(input)
+      return write(db, () => {
+        if (!isId(id) || card.type !== 'flashcard') throw new LibraryError('storage')
+        changeOne(`UPDATE cards SET term = ?, answer = ?, explanation = ?, updated_at = ?
+                   WHERE profile_id = ? AND id = ? AND type = 'flashcard'`,
+          card.term, card.answer, card.explanation, Date.now(), profileId, id)
+        if (tags !== undefined) {
+          db.runSync('DELETE FROM card_tags WHERE profile_id = ? AND card_id = ?', profileId, id)
+          addTags(id, tags)
+        }
+      })
+    },
+    moveCard(id: string, categoryId: string) {
+      return write(db, () => {
+        requireCategory(categoryId)
+        if (!isId(id)) throw new LibraryError('storage')
+        changeOne(`UPDATE cards SET category_id = ?, updated_at = ?
+                   WHERE profile_id = ? AND id = ? AND type = 'flashcard'`,
+          categoryId, Date.now(), profileId, id)
+      })
+    },
+    deleteCard(id: string) {
+      return write(db, () => {
+        if (!isId(id)) throw new LibraryError('storage')
+        // The mandatory foreign keys reject deletion of reviewed cards.
+        changeOne("DELETE FROM cards WHERE profile_id = ? AND id = ? AND type = 'flashcard'", profileId, id)
+      })
+    },
+    editCategory(id: string, input: string, parentId: string | null) {
+      const name = categoryName(input)
+      return write(db, () => {
+        requireCategory(id)
+        if (parentId !== null) requireCategory(parentId)
+        if (db.getFirstSync(
+          'SELECT 1 FROM categories WHERE profile_id = ? AND parent_id IS ? AND name = ? AND id <> ?',
+          profileId, parentId, name, id
+        )) throw new LibraryError('duplicate')
+        // category_cycle_update rejects a move to the node itself or any descendant.
+        changeOne('UPDATE categories SET name = ?, parent_id = ?, updated_at = ? WHERE profile_id = ? AND id = ?',
+          name, parentId, Date.now(), profileId, id)
+      })
+    },
+    deleteCategory(id: string) {
+      return write(db, () => {
+        requireCategory(id)
+        changeOne('DELETE FROM categories WHERE profile_id = ? AND id = ?', profileId, id)
+      })
+    },
     listCards(categoryId: string): Card[] {
       return safe(() => {
         requireCategory(categoryId)
@@ -100,7 +203,7 @@ export function openLibrary(db: LibraryDatabase, uuid: () => string) {
         }))
       })
     },
-    createCard(categoryId: string, input: CardInput): Card {
+    createCard(categoryId: string, input: CardInput, tags: readonly string[] = []): Card {
       const card = validateCard(input)
       return write(db, () => {
         requireCategory(categoryId)
@@ -116,6 +219,7 @@ export function openLibrary(db: LibraryDatabase, uuid: () => string) {
           one, two, three, now, now
         )
         if (result.changes !== 1) throw new LibraryError('storage')
+        addTags(id, tags)
         return { ...card, wrong: [...card.wrong], id, categoryId, createdAt: now, updatedAt: now }
       })
     },
@@ -126,13 +230,7 @@ export function openLibrary(db: LibraryDatabase, uuid: () => string) {
       ))
     },
     createCategory(input: string, parentId: string | null = null): Category {
-      if (typeof input !== 'string') throw new LibraryError('invalid-name')
-      let name: string
-      try {
-        name = normalizeCategoryName(input)
-      } catch {
-        throw new LibraryError('invalid-name')
-      }
+      const name = categoryName(input)
       return write(db, () => {
         if (parentId !== null) requireCategory(parentId)
         if (db.getFirstSync(
