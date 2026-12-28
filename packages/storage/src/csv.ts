@@ -7,6 +7,7 @@ const optional = ['explanation', 'tags']
 const header = [...columns, ...optional]
 // Escaped exports carry an explicit format marker so arbitrary input apostrophes survive.
 const marker = 'lc_escaped_v1'
+// biome-ignore lint/suspicious/noControlCharactersInRegex: spreadsheets may trim leading controls before formulas.
 const risky = /^[\s\x00-\x20]*[=+@\-＝＋＠－']|^[\t\r\n]/
 
 function quote(value: string) {
