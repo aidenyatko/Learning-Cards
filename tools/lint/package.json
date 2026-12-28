@@ -1,0 +1,10 @@
+{
+  "name": "learning-cards-lint",
+  "private": true,
+  "scripts": {
+    "lint": "biome lint --reporter=summary --error-on-warnings apps/mobile packages tests tools/fsrs-smoke"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
+  }
+}

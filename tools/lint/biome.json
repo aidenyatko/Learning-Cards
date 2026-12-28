@@ -1,0 +1,8 @@
+{
+  "javascript": {
+    "parser": { "jsxEverywhere": true }
+  },
+  "linter": {
+    "rules": { "preset": "recommended" }
+  }
+}

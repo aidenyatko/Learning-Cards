@@ -4,6 +4,12 @@ services:
     network_mode: none
     volumes:
       - modules:/workspace/node_modules
+  lint:
+    profiles: [quality]
+    build:
+      context: .
+      dockerfile: tools/lint/Dockerfile
+    network_mode: none
   fsrs-smoke:
     profiles: [compatibility]
     platform: linux/amd64
