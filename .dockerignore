@@ -17,6 +17,7 @@
 !packages/storage/src/*.ts
 !tests/workspace.test.cjs
 !tests/categories.test.cjs
+!tests/library.test.cjs
 !tests/category-path.test.cjs
 !tests/cards.test.cjs
 !tests/reviews.test.cjs
