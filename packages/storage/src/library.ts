@@ -1,4 +1,5 @@
 import { normalizeCategoryName } from '@learning-cards/categories'
+import { validateCard, type Card, type CardInput } from './cards.ts'
 
 type Binding = string | number | null
 
@@ -75,8 +76,49 @@ export function openLibrary(db: LibraryDatabase, uuid: () => string) {
     return id
   })
 
+  function requireCategory(categoryId: string) {
+    if (!isId(categoryId) || !db.getFirstSync(
+      'SELECT 1 FROM categories WHERE profile_id = ? AND id = ?', profileId, categoryId
+    )) throw new LibraryError('parent-unavailable')
+  }
+
   return {
     profileId,
+    listCards(categoryId: string): Card[] {
+      return safe(() => {
+        requireCategory(categoryId)
+        type Row = Omit<Card, 'wrong'> & { w1: string | null; w2: string | null; w3: string | null }
+        const rows = db.getAllSync<Row>(
+          `SELECT id, category_id AS categoryId, type, term, answer, explanation,
+                  wrong_1 AS w1, wrong_2 AS w2, wrong_3 AS w3,
+                  created_at AS createdAt, updated_at AS updatedAt
+           FROM cards WHERE profile_id = ? AND category_id = ? ORDER BY created_at, id`,
+          profileId, categoryId
+        )
+        return rows.map(({ w1, w2, w3, ...row }) => ({
+          ...row, wrong: [w1, w2, w3].filter((value): value is string => value !== null)
+        }))
+      })
+    },
+    createCard(categoryId: string, input: CardInput): Card {
+      const card = validateCard(input)
+      return write(db, () => {
+        requireCategory(categoryId)
+        const id = uuid()
+        if (!isId(id)) throw new LibraryError('storage')
+        const now = Date.now()
+        const [one = null, two = null, three = null] = card.wrong
+        const result = db.runSync(
+          `INSERT INTO cards (id, profile_id, category_id, type, term, answer, explanation,
+                              wrong_1, wrong_2, wrong_3, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          id, profileId, categoryId, card.type, card.term, card.answer, card.explanation,
+          one, two, three, now, now
+        )
+        if (result.changes !== 1) throw new LibraryError('storage')
+        return { ...card, wrong: [...card.wrong], id, categoryId, createdAt: now, updatedAt: now }
+      })
+    },
     listCategories(): Category[] {
       return safe(() => db.getAllSync<Category>(
         'SELECT id, parent_id AS parentId, name FROM categories WHERE profile_id = ? ORDER BY name, id',
@@ -92,9 +134,7 @@ export function openLibrary(db: LibraryDatabase, uuid: () => string) {
         throw new LibraryError('invalid-name')
       }
       return write(db, () => {
-        if (parentId !== null && (!isId(parentId) || !db.getFirstSync(
-          'SELECT 1 FROM categories WHERE profile_id = ? AND id = ?', profileId, parentId
-        ))) throw new LibraryError('parent-unavailable')
+        if (parentId !== null) requireCategory(parentId)
         if (db.getFirstSync(
           'SELECT 1 FROM categories WHERE profile_id = ? AND parent_id IS ? AND name = ?',
           profileId, parentId, name

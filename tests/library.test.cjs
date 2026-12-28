@@ -77,3 +77,63 @@ test('write failure rolls back, hides SQL and preserves caller transactions', t 
   assert.throws(() => library.createCategory('unsafe'), { code: 'storage' })
   assert.deepEqual(library.listCategories(), [root])
 })
+
+const flash = { type: 'flashcard', term: '    const x = 1\n', answer: " **A** ' ; DROP TABLE cards;" }
+const choice = { type: 'multiple_choice', term: '?', answer: 'A', explanation: '## Why\n' }
+
+test('cards preserve Markdown and belong only to the selected node after reopening', t => {
+  const { library, adapter } = setup(t)
+  const root = library.createCategory('root')
+  const child = library.createCategory('child', root.id)
+  const first = library.createCard(root.id, { ...flash, profileId: 'ignored', createdAt: -1 })
+  assert.equal(first.term, flash.term)
+  assert.equal(first.answer, flash.answer)
+  assert.equal(first.createdAt, first.updatedAt)
+  assert.ok(first.createdAt > 0)
+  assert.deepEqual(first.wrong, [])
+  const options = [['B', 'C'], ['B', 'C', 'D']]
+  const saved = options.map(wrong => library.createCard(child.id, { ...choice, wrong }))
+  const reopened = openLibrary(adapter, randomUUID)
+  assert.deepEqual(reopened.listCards(root.id), [first])
+  const rows = reopened.listCards(child.id)
+  assert.equal(rows.length, 2)
+  saved.forEach((item, index) => {
+    assert.deepEqual(item.wrong, options[index])
+    assert.deepEqual(rows.find(row => row.id === item.id), item)
+  })
+})
+
+test('invalid card fields and choices never persist', t => {
+  const { library } = setup(t)
+  const { id } = library.createCategory('root')
+  const invalid = [
+    { type: 'bad' }, { term: '\t\u0085' }, { answer: null }, { explanation: 'x\0' },
+    { term: 'x\0' }, { wrong: ['B', 'C'] }, { wrong: null }
+  ]
+  for (const patch of invalid) {
+    assert.throws(() => library.createCard(id, { ...flash, ...patch }), /Invalid card field/)
+  }
+  for (const wrong of [[], ['B'], ['A ', 'B'], ['B', '\u0085B'], ['B', 'C', 'C'],
+    ['B', 'C', 'D', 'E'], ['B', ' '], ['B', null], Array(2)]) {
+    assert.throws(() => library.createCard(id, { ...choice, wrong }), { field: 'wrong' })
+  }
+  assert.deepEqual(library.listCards(id), [])
+})
+
+test('card writes roll back on UUID collisions and reject foreign or missing nodes', t => {
+  const { db, library, adapter } = setup(t)
+  const { id } = library.createCategory('root')
+  const card = library.createCard(id, flash)
+  const duplicate = openLibrary(adapter, () => card.id)
+  assert.throws(() => duplicate.createCard(id, flash), { message: 'storage' })
+  assert.equal(db.isTransaction, false)
+  const other = randomUUID()
+  const foreign = randomUUID()
+  db.prepare('INSERT INTO profiles VALUES (?, 0, 0)').run(other)
+  db.prepare('INSERT INTO categories VALUES (?, ?, NULL, ?, 0, 0)').run(foreign, other, 'private')
+  for (const target of [foreign, randomUUID(), 'bad']) {
+    assert.throws(() => library.createCard(target, flash), { code: 'parent-unavailable' })
+    assert.throws(() => library.listCards(target), { code: 'parent-unavailable' })
+  }
+  assert.equal(db.prepare('SELECT count(*) AS n FROM cards').get().n, 1)
+})
