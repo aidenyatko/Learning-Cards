@@ -1,3 +1,4 @@
+import { flatten } from '../src/topics'
 import { useFocusEffect } from 'expo-router'
 import { LibraryError, type Category, type Flashcard } from '@learning-cards/storage/src/library'
 import { useCallback, useContext, useMemo, useRef, useState } from 'react'
@@ -16,25 +17,6 @@ const messages = {
 
 type Row = Category & Topic
 type Picker = 'topic' | 'tag' | 'create' | 'move'
-
-function flatten(categories: Category[]): Row[] {
-  const children = new Map<string | null, Category[]>()
-  for (const row of categories) {
-    const group = children.get(row.parentId) ?? []
-    group.push(row)
-    children.set(row.parentId, group)
-  }
-  const pending = (children.get(null) ?? []).map(row => ({ ...row, path: row.name })).reverse()
-  const result: Row[] = []
-  while (pending.length) {
-    const row = pending.pop()!
-    result.push(row)
-    for (const child of (children.get(row.id) ?? []).reverse()) {
-      pending.push({ ...child, path: row.path + ' > ' + child.name })
-    }
-  }
-  return result
-}
 
 export default function Library() {
   const library = useContext(LibraryContext)

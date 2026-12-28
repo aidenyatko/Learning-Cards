@@ -95,7 +95,9 @@ test('rollback after history and state, retry the same UUID, recover a lost comm
 test('new, due mistakes and practice preserve a single FSRS state across sessions', t => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 28) })
   const { db, study } = setup(t)
+  assert.deepEqual(study.summary(), { total: 1, unseen: 1, due: 0, mistakes: 0, pending: null })
   const first = study.start({ ...options, mode: 'new' })
+  assert.deepEqual(study.summary().pending, first)
   study.submit(first, 'again')
   const state = () => db.prepare('SELECT * FROM review_states').get()
   const before = state()
@@ -104,6 +106,7 @@ test('new, due mistakes and practice preserve a single FSRS state across session
   study.submit(practice, 'good')
   assert.deepEqual(state(), before)
   t.mock.timers.tick(60000)
+  assert.deepEqual(study.summary(), { total: 1, unseen: 0, due: 1, mistakes: 1, pending: null })
   assert.equal(study.start({ ...options, mode: 'new' }), null)
   const due = study.start({ ...options, mode: 'mistakes' })
   assert.equal(due.cardId, first.cardId)

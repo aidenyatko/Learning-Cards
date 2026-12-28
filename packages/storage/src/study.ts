@@ -21,6 +21,17 @@ export interface Question {
 
 type Transaction = <T>(operation: () => T) => T
 
+const lastRating = `(SELECT rating FROM review_history h
+  WHERE h.profile_id = c.profile_id AND h.card_id = c.id AND h.mode <> 'practice'
+  ORDER BY h.reviewed_at DESC, h.rowid DESC LIMIT 1)`
+
+export interface StudySummary {
+  total: number
+  due: number
+  unseen: number
+  mistakes: number
+}
+
 export function studyRepository(db: LibraryDatabase, profile: string, uuid: () => string, transaction: Transaction) {
   function writeOne(sql: string, ...values: (string | number)[]) {
     if (db.runSync(sql, ...values).changes !== 1) throw new Error('Incomplete study write')
@@ -66,16 +77,28 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
            WHEN 'practice' THEN 1
            WHEN 'scheduled' THEN r.due_at IS NULL OR r.due_at <= ?
            WHEN 'new' THEN r.due_at IS NULL
-           WHEN 'mistakes' THEN r.due_at <= ? AND (
-             SELECT rating FROM review_history h WHERE h.profile_id = c.profile_id AND h.card_id = c.id
-               AND h.mode <> 'practice' ORDER BY h.reviewed_at DESC, h.rowid DESC LIMIT 1
-           ) = 'again'
+           WHEN 'mistakes' THEN r.due_at <= ? AND ${lastRating} = 'again'
          END
        ORDER BY r.due_at IS NULL, r.due_at, c.created_at, c.id LIMIT ?`,
       profile, categoryId, profile, profile, categoryId, mode, now, now, limit)
   }
 
   return {
+    summary() {
+      return transaction(() => {
+        const now = Date.now()
+        const result = db.getFirstSync<StudySummary>(
+          `SELECT count(*) AS total,
+             count(CASE WHEN r.due_at <= ? THEN 1 END) AS due,
+             count(CASE WHEN r.due_at IS NULL THEN 1 END) AS unseen,
+             count(CASE WHEN r.due_at <= ? AND ${lastRating} = 'again' THEN 1 END) AS mistakes
+           FROM cards c LEFT JOIN review_states r ON r.profile_id = c.profile_id AND r.card_id = c.id
+           WHERE c.profile_id = ? AND c.type = 'flashcard'`, now, now, profile)
+        if (!result) throw new Error('Missing summary')
+        return { ...result, pending: current() }
+      })
+    },
+
     resume: () => transaction(current),
 
     start(options: StudyOptions) {
