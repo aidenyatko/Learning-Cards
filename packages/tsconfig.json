@@ -5,6 +5,8 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "strict": true,
+    // ts-fsrs also declares optional Temporal APIs. Our adapter only uses Date.
+    "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "noUncheckedIndexedAccess": true
