@@ -20,6 +20,7 @@
 !tests/library.test.cjs
 !tests/schedule.test.cjs
 !tests/study.test.cjs
+!tests/transfer.test.cjs
 !tests/category-path.test.cjs
 !tests/cards.test.cjs
 !tests/reviews.test.cjs
