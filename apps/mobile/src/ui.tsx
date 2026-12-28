@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon, type IconName } from './icons'
 import type { palette, Preference } from './theme'
@@ -20,12 +20,14 @@ export function useAppearance() {
 export function Page({ title, children }: { title: string; children: ReactNode }) {
   const { colors } = useAppearance()
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
-        {children}
-      </ScrollView>
-    </SafeAreaView>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.background }}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
+          {children}
+        </ScrollView>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   )
 }
 

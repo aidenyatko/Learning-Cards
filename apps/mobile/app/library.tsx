@@ -2,6 +2,7 @@ import { LibraryError, type Category } from '@learning-cards/storage/src/library
 import { useContext, useRef, useState } from 'react'
 import { Keyboard, Pressable, Text, TextInput, View } from 'react-native'
 import { LibraryContext } from '../src/library'
+import { NodeCards } from '../src/NodeCards'
 import { Action, EmptyState, Page, useAppearance } from '../src/ui'
 
 const messages = {
@@ -16,6 +17,7 @@ export default function Library() {
   if (!library) throw new Error('Missing library provider')
   const { colors } = useAppearance()
   const [parent, setParent] = useState<Category | null | undefined>(undefined)
+  const [node, setNode] = useState<{ id: string; path: string } | null>(null)
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const locked = useRef(false)
@@ -66,6 +68,8 @@ export default function Library() {
     )
   }
 
+  if (node) return <NodeCards library={library} node={node} exit={() => setNode(null)} />
+
   if (parent !== undefined) return (
     <Page title={parent ? 'Новая подкатегория' : 'Новая категория'}>
       <View style={[panel, { gap: 12 }]}>
@@ -73,7 +77,7 @@ export default function Library() {
         <Text style={text}>Название</Text>
         <TextInput autoFocus accessibilityLabel="Название" value={name} returnKeyType="done"
           onChangeText={value => { setName(value); setError('') }} onSubmitEditing={save}
-          style={[text, { borderWidth: 1, borderColor: colors.primary, borderRadius: 8, minHeight: 48, padding: 12 }]} />
+          style={[text, { borderWidth: 1, borderColor: colors.primary, borderRadius: 12, minHeight: 48, padding: 12 }]} />
         {!!error && <Text accessibilityLiveRegion="assertive" style={text}>{error}</Text>}
         <Action label="Создать" onPress={save} />
         {link('Отмена', close)}
@@ -105,9 +109,17 @@ export default function Library() {
       ) : create}
       {rows.filter(row => row.parentId === null).map(root => (
         <View key={root.id} style={panel}>
-          <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: '600', color: colors.text }}>{root.name}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={root.name}
+            onPress={() => setNode({ id: root.id, path: root.name })}
+            style={{ minHeight: 48, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 20, fontWeight: '600', color: colors.text }}>{root.name} ›</Text>
+          </Pressable>
           {children.get(root.id)?.map(child => (
-            <Text key={child.id} style={[text, { marginLeft: 16, paddingVertical: 10 }]}>{child.name}</Text>
+            <Pressable key={child.id} accessibilityRole="button" accessibilityLabel={child.name}
+              onPress={() => setNode({ id: child.id, path: root.name + ' > ' + child.name })}
+              style={{ marginLeft: 16, minHeight: 48, justifyContent: 'center' }}>
+              <Text style={text}>{child.name} ›</Text>
+            </Pressable>
           ))}
           {link('Создать подкатегорию', () => start(root), 'Создать подкатегорию в категории ' + root.name)}
         </View>
