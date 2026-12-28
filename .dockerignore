@@ -7,6 +7,10 @@
 !apps/mobile/app/**/*.tsx
 !apps/mobile/src/**/*.tsx
 !apps/mobile/src/**/*.ts
+!apps/mobile/modules/local-files/expo-module.config.json
+!apps/mobile/modules/local-files/android/build.gradle
+!apps/mobile/modules/local-files/android/src/main/AndroidManifest.xml
+!apps/mobile/modules/local-files/android/src/main/java/cards/files/LocalFilesModule.kt
 !apps/mobile/tests/**/*.test.cjs
 !apps/mobile/build.sh
 !apps/mobile/bundle-migrations.cjs

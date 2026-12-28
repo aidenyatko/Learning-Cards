@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { choices } from '../src/theme'
+import { Transfer } from '../src/Transfer'
 import { Page, useAppearance } from '../src/ui'
 
 export default function Settings() {
@@ -26,6 +27,7 @@ export default function Settings() {
         </View>
         {error && <Text accessibilityRole="alert" style={[styles.label, { color: colors.text }]}>{error}</Text>}
       </View>
+      <Transfer />
     </Page>
   )
 }

@@ -1,6 +1,6 @@
 import { migrate } from '@learning-cards/storage/src/migrate'
 import { openLibrary } from '@learning-cards/storage/src/library'
-import { LibraryContext, newId } from '../src/library'
+import { LibraryContext, ReloadContext, newId } from '../src/library'
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router'
 import { Tabs } from 'expo-router/js-tabs'
 import { openDatabaseSync } from 'expo-sqlite'
@@ -50,6 +50,7 @@ function DatabaseGate() {
   const { colors } = useAppearance()
   const [status, setStatus] = useState<'opening' | 'failed' | ReturnType<typeof openLibrary>>('opening')
   const [attempt, setAttempt] = useState(0)
+  const [revision, setRevision] = useState(0)
   useEffect(() => {
     let db: ReturnType<typeof openDatabaseSync> | undefined
     const timer = setTimeout(() => {
@@ -68,7 +69,11 @@ function DatabaseGate() {
     }
   }, [attempt])
 
-  if (typeof status === 'object') return <LibraryContext.Provider value={status}><Navigation /></LibraryContext.Provider>
+  if (typeof status === 'object') return <LibraryContext.Provider value={status}>
+    <ReloadContext.Provider value={() => setRevision(n => n + 1)}>
+      <Navigation key={revision} />
+    </ReloadContext.Provider>
+  </LibraryContext.Provider>
   return (
     <SafeAreaView style={{ flex: 1, padding: 16, gap: 16, justifyContent: 'center', backgroundColor: colors.background }}>
       <Text accessibilityLiveRegion="polite" style={{ fontSize: 16, color: colors.text, textAlign: 'center' }}>

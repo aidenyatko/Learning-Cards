@@ -1,4 +1,5 @@
 import { flatten } from '../src/topics'
+import { Transfer } from '../src/Transfer'
 import { useFocusEffect } from 'expo-router'
 import { LibraryError, type Category, type Flashcard } from '@learning-cards/storage/src/library'
 import { useCallback, useContext, useMemo, useRef, useState } from 'react'
@@ -173,9 +174,9 @@ export default function Library() {
   return (
     <Page key="library" title="Библиотека">
       {!topics.length ? (
-        <EmptyState icon="library" title="Категорий пока нет" description="Создайте первую категорию, чтобы группировать карточки по темам.">
+        <><EmptyState icon="library" title="Категорий пока нет" description="Создайте первую категорию, чтобы группировать карточки по темам.">
           {create}
-        </EmptyState>
+        </EmptyState><Transfer /></>
       ) : <>
         <TextInput accessibilityLabel="Поиск карточек" placeholder="Поиск карточек" placeholderTextColor={colors.secondary}
           value={query} onChangeText={setQuery} style={[input, { borderColor: colors.border, backgroundColor: colors.card }]} />
@@ -198,6 +199,7 @@ export default function Library() {
         </> : <>
           <Action label="Создать карточку" onPress={() => setPicker('create')} />
           <Link label="Создать категорию" press={() => start(null)} />
+          <Transfer />
           {topics.map(row => (
             <View key={row.id} style={[panel, { flexDirection: 'row', alignItems: 'center' }]}>
               <Pressable accessibilityRole="button" accessibilityLabel={row.path} onPress={() => setNode({ topic: row })}

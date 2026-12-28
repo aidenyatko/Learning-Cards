@@ -2,6 +2,7 @@ import type { openLibrary } from '@learning-cards/storage/src/library'
 import { createContext } from 'react'
 
 export const LibraryContext = createContext<ReturnType<typeof openLibrary> | null>(null)
+export const ReloadContext = createContext(() => {})
 
 // SQLite supplies random bytes on device, even without Web Crypto in Hermes.
 export function newId(db: { getFirstSync<T>(sql: string): T | null }): string {
