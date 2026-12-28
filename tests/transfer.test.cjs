@@ -112,3 +112,15 @@ test('invalid backups fail closed before confirmation', t => {
   }
   assert.equal(library.listCategories().length, 0)
 })
+
+test('restore rejects changed destination and consumed preview even for identical backups', t => {
+  const { library } = setup(t)
+  const file = library.backup.exportFile()
+  const preview = library.backup.preview(file)
+  preview.confirm()
+  assert.throws(preview.confirm)
+  const stale = library.backup.preview(file)
+  library.createCategory('New')
+  assert.throws(stale.confirm)
+  assert.equal(library.listCategories()[0].name, 'New')
+})

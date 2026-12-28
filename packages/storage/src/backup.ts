@@ -136,30 +136,42 @@ export function backupRepository(db: LibraryDatabase, profile: string, transacti
     check(!db.getFirstSync('PRAGMA foreign_key_check'))
   }
 
+  function snapshot() {
+    const data = {} as Data
+    for (const table of tables) {
+      const field = table === 'profiles' ? 'id' : 'profile_id'
+      data[table] = db.getAllSync<Row>(`SELECT * FROM ${table} WHERE ${field} = ? ORDER BY rowid`, profile)
+    }
+    return JSON.stringify({ version, data })
+  }
+
   return {
     exportFile() {
       return transaction(() => {
-        const data = {} as Data
-        for (const table of tables) {
-          const field = table === 'profiles' ? 'id' : 'profile_id'
-          data[table] = db.getAllSync<Row>(`SELECT * FROM ${table} WHERE ${field} = ? ORDER BY rowid`, profile)
-        }
-        const text = JSON.stringify({ version, data })
+        const text = snapshot()
         decode(text)
         return text
       })
     },
     preview(text: string) {
-      const data = transaction(() => {
-        const snapshot = decode(text)
+      const { data, original } = transaction(() => {
+        const data = decode(text)
+        const original = snapshot()
         db.execSync('SAVEPOINT validate_backup')
-        replace(snapshot)
+        replace(data)
         db.execSync('ROLLBACK TO validate_backup; RELEASE validate_backup')
-        return snapshot
+        return { data, original }
       })
+      let used = false
       return {
         cards: data.cards.length, categories: data.categories.length, reviews: data.review_history.length,
-        confirm: () => transaction(() => replace(data))
+        confirm: () => {
+          transaction(() => {
+            check(!used && snapshot() === original)
+            replace(data)
+          })
+          used = true
+        }
       }
     }
   }
