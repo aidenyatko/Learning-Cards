@@ -85,6 +85,8 @@ export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => 
     const issues: { line: number; reason: string }[] = []
     let cards = 0
     let categories = 0
+    const referenced = new Set<string>()
+    let tagCount = 0
     let duplicates = 0
     const now = Date.now()
     for (const { line, values } of rows) {
@@ -113,7 +115,7 @@ export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => 
           wrong: columns.slice(4).map(get).filter(Boolean) })
         const raw = get('tags')
         tags = escaped ? JSON.parse(raw) : raw.split(';').map(t => t.trim()).filter(Boolean)
-        if (!Array.isArray(tags) || tags.length > 128 ||
+        if (!Array.isArray(tags) || (!escaped && tags.length > 128) ||
             tags.some(t => typeof t !== 'string' || !t.trim() || t !== t.trim() || t.includes('\0'))) throw new Error()
       } catch {
         issues.push({ line, reason: 'Проверьте путь, вопрос, ответ, варианты и теги' })
@@ -126,12 +128,16 @@ export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => 
         if (!id) {
           id = uuid()
           ids.set(identity, id)
-          categories++
+          if (++categories > 5000) throw new Error('Too many topics')
           if (commit) db.runSync('INSERT INTO categories VALUES (?, ?, ?, ?, ?, ?)', id, profile, parent, name, now, now)
         }
+        referenced.add(id)
+        if (referenced.size > 5000) throw new Error('Too many topics')
         parent = id
       }
       const identity = key(parent, term.trim(), answer.trim())
+      tagCount += tags.length
+      if (tagCount > 10000) throw new Error('Too many tags')
       if (seen.has(identity)) {
         duplicates++
         issues.push({ line, reason: 'Дубликат вопроса и ответа в теме' })
@@ -183,7 +189,8 @@ export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => 
           result.push(row)
         }
         const output = result.join('\r\n')
-        parse(output)
+        const preview = plan(output, false)
+        if (preview.issues.length !== preview.duplicates) throw new Error('Invalid export')
         return output
       })
     }

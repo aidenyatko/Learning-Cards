@@ -56,3 +56,13 @@ test('invalid rows and late failure do not write partial data', t => {
   assert.throws(valid.confirm)
   assert.equal(library.listCategories().length, 0)
 })
+
+test('escaped exports support more than 128 tags per card', t => {
+  const { library } = setup(t)
+  const topic = library.createCategory('Root')
+  library.createCard(topic.id, { type: 'flashcard', term: 'Q', answer: 'A' },
+    Array.from({ length: 129 }, (_, i) => 'tag' + i))
+  const other = setup(t).library
+  other.csv.preview(library.csv.exportFile()).confirm()
+  assert.equal(other.searchCards()[0].tags.length, 129)
+})
