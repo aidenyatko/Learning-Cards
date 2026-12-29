@@ -1,5 +1,13 @@
 # Learning Cards — project status
 
+## LC-006 accepted for local MVP RC preparation, 29 December 2026
+
+PM accepted LC-006 at e855ca60033db76869b2cfc3e2dcfded41b00acb on feature/lc-006-rc-acceptance from dev ef962a525b1def874ee0da544d99fe4d98edee29. LC-001 through LC-007 are accepted. Programmer, Reviewer, QA, Designer and Pentester passed the applicable gates.
+
+Docker passed 52 core and 9 mobile tests, typechecks, lint and Hermes verification before the layout fix. Mobile tests, typecheck and targeted lint passed again after the fix. QA passed RC2 manual regression and RC3 airplane-mode restore, restart and tag interaction. Designer confirmed 48 dp targets in both themes and sizes. No live TalkBack evaluation. Security passed local defensive review and isolated APK checks without managed discovery, online CVE audit, transitive Gradle attestation or production signing review.
+
+Commit the journals, verify a clean tree and ancestry, fast-forward local dev and create release/v1.0.0 at that checkpoint as an MVP Release Candidate. No final release or publication. Proposed next planning task is LC-008, the V2 per-card question bank domain contract. Remaining quota is 26% over five hours and 48% weekly.
+
 ## LC-006c accepted, 29 December 2026
 
 PM accepted 08d84208bc8f4f81282dd2a64fa6d52d08fecf35 on feature/lc-006c-english-docs. LC-001 through LC-005, LC-007 and LC-006a–c accepted. Reviewer passed through line 396 and appended logs. QA passed all 15 Markdown files against dev 30409bf after accounting for 20 decimal normalizations and the translated seven-field template. Only 13 documents changed. UI and runtime security N/A. Only this checkpoint remains uncommitted, with no outstanding runtime edits.
