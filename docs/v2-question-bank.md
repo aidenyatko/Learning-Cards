@@ -35,5 +35,14 @@ Owner decision of 27.12.2026, 21:22 (Kyiv). Owner clarification on 28.12.2026 at
 5. The entire flow works offline. Implement V2 after completing the MVP.
 
 
+### Acceptance examples
+
+Use the CSV keys above as labels for one existing card in one profile. Record its history count and FSRS state before the first attempt.
+
+1. With only `acid-q1` available, every review selects it. Answer “Всё или ничего” in a scheduled review. Expect `good`, one new history event and one update to the existing card state.
+2. Add `acid-q2` without changing the card ID, history or progress. Set the controlled generator to return `acid-q2`, `acid-q2` on successive new attempts. On the first, navigate away, return and restart the app. The same question remains active without another draw or history event.
+3. Answer “Изменения сохранятся” in that scheduled attempt. Expect `again` on the same card state. Retry the same submission after a lost acknowledgement. The retry consumes no draw and makes no additional state change. History has grown by exactly two events since the initial count.
+4. Start a new practice attempt. The repeated `acid-q2` is valid. Answer “Изменения отменятся” for `good`. History now contains three additional events. The single FSRS state, including its interval and due date, still matches the snapshot immediately before practice.
+
 ## Markdown and code (V2)
 Render Markdown and highlight code blocks for technical cards locally without executing code, loading remote resources or using scripts. Provide a safe plain-text fallback and preserve source text across CSV/backup round-trips. Display plain text until V2.
