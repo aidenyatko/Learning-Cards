@@ -200,6 +200,22 @@ test('new, due mistakes and practice preserve a single FSRS state across session
   assert.ok(state().due_at > before.due_at)
 })
 
+test('study preserves plain-text explanations and rejects ratings after explanation-only edits', t => {
+  const { study, library, open } = setup(t)
+  const first = study.start(options)
+  assert.equal(first.explanation, null)
+  const explanation = '**Explanation**\n    <example>'
+  library.editCard(first.cardId, { type: 'flashcard', term: first.term, answer: first.answer, explanation })
+  assert.throws(() => study.submit(first, 'good'))
+  assert.equal(study.statistics().attempts, 0)
+  const resumed = open().study
+  const updated = resumed.resume()
+  assert.equal(updated.explanation, explanation)
+  assert.equal(updated.attemptId, first.attemptId)
+  assert.equal(resumed.submit(updated, 'good'), null)
+  assert.equal(resumed.statistics().attempts, 1)
+})
+
 test('bounded queue rejects stale changes, invalid answers, invalid limits and caller transactions', t => {
   const { study, db, add } = setup(t)
   add('Q2')

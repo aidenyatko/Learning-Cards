@@ -16,6 +16,7 @@ export interface Question {
   attemptId: string
   term: string
   answer: string
+  explanation: string | null
   mode: Mode
   total: number
   completed: number
@@ -76,7 +77,7 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
          WHERE s.profile_id = ? AND s.finished_at IS NULL
        )
        SELECT q.session_id AS sessionId, q.card_id AS cardId, q.attempt_id AS attemptId,
-              c.term, c.answer, q.mode, q.expiresAt,
+              c.term, c.answer, c.explanation, q.mode, q.expiresAt,
               (SELECT count(*) FROM queue) AS total,
               (SELECT count(answered) FROM queue) AS completed
        FROM queue q JOIN cards c ON c.profile_id = q.profile_id AND c.id = q.card_id
@@ -239,7 +240,8 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
         }
         if (!pending || pending.sessionId !== sessionId || pending.attemptId !== attemptId ||
             pending.cardId !== cardId || pending.mode !== mode || pending.term !== question.term ||
-            pending.answer !== question.answer || (rating !== 'again' && rating !== 'good')) {
+            pending.answer !== question.answer || pending.explanation !== question.explanation ||
+            (rating !== 'again' && rating !== 'good')) {
           throw new Error('Unexpected answer')
         }
         const now = Date.now()

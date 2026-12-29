@@ -65,6 +65,9 @@ function Attempt({ question, submit, close }: Props) {
         {revealed && <>
           <View style={{ height: 1, backgroundColor: colors.border }} />
           <Text accessibilityLiveRegion="polite" style={[styles.copy, { color: colors.text }]}>{question.answer}</Text>
+          {question.explanation !== null && (
+            <Text style={[styles.copy, { color: colors.secondary }]}>{question.explanation}</Text>
+          )}
         </>}
       </View>
       {retry ? <>
