@@ -108,6 +108,38 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
   }
 
   return {
+    statistics() {
+      return transaction(() => {
+        const now = Date.now()
+        const cards = db.getFirstSync<{ learned: number, due: number }>(
+          `SELECT count(*) AS learned, count(CASE WHEN r.due_at <= ? THEN 1 END) AS due
+           FROM review_states r JOIN cards c ON c.profile_id = r.profile_id AND c.id = r.card_id
+           WHERE r.profile_id = ? AND c.type = 'flashcard'`, now, profile)
+        const answers = db.getFirstSync<{ attempts: number, correct: number }>(
+          `SELECT count(*) AS attempts, count(CASE WHEN rating = 'good' THEN 1 END) AS correct
+           FROM review_history WHERE profile_id = ? AND card_type = 'flashcard'`, profile)
+        if (!cards || !answers) throw new Error('Missing statistics')
+        const difficult = db.getAllSync<{ id: string, name: string, errors: number }>(
+          `SELECT t.id, t.name, count(*) AS errors FROM review_history h
+           JOIN cards c ON c.profile_id = h.profile_id AND c.id = h.card_id
+           JOIN categories t ON t.profile_id = c.profile_id AND t.id = c.category_id
+           WHERE h.profile_id = ? AND h.card_type = 'flashcard' AND h.rating = 'again'
+           GROUP BY t.id ORDER BY errors DESC, t.name, t.id LIMIT 5`, profile)
+        // Local midnights can be 23 or 25 hours apart. Bind calendar boundaries from JS.
+        const dates = Array.from({ length: 29 }, (_, i) => {
+          const date = new Date(now)
+          return new Date(date.getFullYear(), date.getMonth(), date.getDate() + i - 27).getTime()
+        })
+        const days = db.getAllSync<{ start: number, attempts: number }>(
+          `WITH days(start, stop) AS (VALUES ${dates.slice(1).map(() => '(?, ?)').join(',')})
+           SELECT d.start, count(h.id) AS attempts FROM days d
+           LEFT JOIN review_history h ON h.profile_id = ? AND h.card_type = 'flashcard'
+             AND h.reviewed_at >= d.start AND h.reviewed_at < d.stop
+           GROUP BY d.start ORDER BY d.start`,
+          ...dates.slice(1).flatMap((stop, i) => [dates[i]!, stop]), profile)
+        return { ...cards, ...answers, difficult, days }
+      })
+    },
     progress(programId: string) {
       return transaction(() => {
         const monday = new Date()

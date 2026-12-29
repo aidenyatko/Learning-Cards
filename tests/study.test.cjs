@@ -10,6 +10,28 @@ const { migrate } = require('../packages/storage/src/migrate.ts')
 
 const options = { categoryId: null, mode: 'scheduled', limit: 10 }
 
+test('statistics count practice separately from learned cards and group activity by local day', t => {
+  const { db, study } = setup(t)
+  const empty = study.statistics()
+  assert.equal(empty.attempts, 0)
+  assert.equal(empty.days.length, 28)
+  assert.equal(empty.days.at(-1).start, new Date().setHours(0, 0, 0, 0))
+  const first = study.start({ ...options, mode: 'practice' })
+  study.submit(first, 'again')
+  assert.equal(study.statistics().learned, 0)
+  db.prepare('UPDATE review_history SET reviewed_at = ?').run(empty.days.at(-1).start - 1)
+  study.submit(study.start(options), 'good')
+  db.exec('UPDATE review_states SET due_at = 0')
+  const report = study.statistics()
+  assert.equal(report.correct, 1)
+  assert.equal(report.attempts, 2)
+  assert.equal(report.learned, 1)
+  assert.equal(report.due, 1)
+  assert.equal(report.difficult[0].name, 'Child')
+  assert.equal(report.difficult[0].errors, 1)
+  assert.deepEqual(report.days.map(day => day.attempts), [...Array(26).fill(0), 1, 1])
+})
+
 function plan(library, root) {
   const child = library.listCategories().find(c => c.parentId === root.id)
   return { name: 'Study', active: true, reminder: false, weekdays: 1, minute: 540, weeklyGoal: 2,

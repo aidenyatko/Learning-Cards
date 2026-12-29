@@ -1,10 +1,82 @@
-import { EmptyState, Page } from '../src/ui'
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useContext, useState } from 'react'
+import { StyleSheet, Text, View } from 'react-native'
+import { LibraryContext } from '../src/library'
+import { Action, EmptyState, Page, useAppearance } from '../src/ui'
+
+function dateLabel(start: number) {
+  const date = new Date(start)
+  return [date.getDate(), date.getMonth() + 1].map(n => String(n).padStart(2, '0')).join('.')
+}
 
 export default function Statistics() {
+  const library = useContext(LibraryContext)
+  if (!library) throw new Error('Missing library provider')
+  const { colors } = useAppearance()
+  const [data, setData] = useState<ReturnType<typeof library.study.statistics> | null>()
+  const refresh = useCallback(() => {
+    try {
+      setData(library.study.statistics())
+    } catch {
+      setData(null)
+    }
+  }, [library])
+  useFocusEffect(refresh)
+  const heading = [styles.heading, { color: colors.text }]
+  const copy = [styles.copy, { color: colors.secondary }]
+  const card = [styles.card, { backgroundColor: colors.card, borderColor: colors.border }]
+  if (!data?.attempts) return (
+    <Page title="Статистика">
+      {data === null ? <EmptyState icon="stats" title="Не удалось загрузить статистику"
+        description="Повторите попытку.">
+        <Action label="Обновить" onPress={refresh} />
+      </EmptyState> : data && <EmptyState icon="stats" title="Пока нет повторений"
+        description="После первого занятия здесь появятся результаты повторений." />}
+    </Page>
+  )
+  const active = data.days.filter(day => day.attempts > 0)
   return (
     <Page title="Статистика">
-      <EmptyState icon="stats" title="Пока нет повторений"
-        description="После первого занятия здесь появятся результаты повторений." />
+      <View style={card}>
+        <Text accessibilityRole="header" style={heading}>За всё время</Text>
+        <Text style={copy}>Изучено карточек · {data.learned}</Text>
+        <Text style={copy}>К повторению сейчас · {data.due}</Text>
+        <Text style={copy}>Помню · {data.correct} из {data.attempts} ({Math.round(data.correct * 100 / data.attempts)}%)</Text>
+        <Text style={copy}>Тренировки учитываются в ответах и активности, но не меняют сроки повторения.</Text>
+      </View>
+      <View style={card}>
+        <Text accessibilityRole="header" style={heading}>Сложные темы</Text>
+        {data.difficult.length === 0 && <Text style={copy}>Пока нет ошибок.</Text>}
+        {data.difficult.map(topic => (
+          <Text key={topic.id} style={copy}>{topic.name} · ошибок {topic.errors}</Text>
+        ))}
+      </View>
+      <View style={card}>
+        <Text accessibilityRole="header" style={heading}>Активность</Text>
+        <Text style={copy}>{dateLabel(data.days[0]!.start)} – {dateLabel(data.days[27]!.start)} · дней с занятиями {active.length} из 28</Text>
+        {[0, 7, 14, 21].map(offset => (
+          <View key={offset} style={styles.row}>
+            {data.days.slice(offset, offset + 7).map(day => (
+              <View key={day.start} accessible accessibilityLabel={`${dateLabel(day.start)}, ответов ${day.attempts}`}
+                style={[styles.day, { backgroundColor: day.attempts ? colors.primary : colors.background }]}>
+                <Text style={{ color: day.attempts ? colors.onPrimary : colors.secondary }}>
+                  {new Date(day.start).getDate()}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ))}
+        {active.length > 0 && <Text style={copy}>Ответы по дням · {active.map(day =>
+          `${dateLabel(day.start)} — ${day.attempts}`).join(', ')}</Text>}
+      </View>
     </Page>
   )
 }
+
+const styles = StyleSheet.create({
+  card: { padding: 16, borderWidth: 1, borderRadius: 12, gap: 8 },
+  heading: { fontSize: 20, fontWeight: '600' },
+  copy: { fontSize: 16, lineHeight: 24 },
+  row: { flexDirection: 'row', gap: 4 },
+  day: { flex: 1, minHeight: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 8 }
+})
