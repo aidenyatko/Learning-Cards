@@ -1,5 +1,15 @@
 # Learning Cards — состояние проекта
 
+## LC-006a checkpoint, 2026-12-29 09:37 Kyiv
+
+PM accepted flashcard-only CSV feedback and regression coverage at HEAD 8529f93561605cb6bcd5a2130f7dbd4b21ebf7f6 on feature/lc-006a-flashcard-csv. LC-001 through LC-005 and LC-007 remain accepted. The existing import guard already blocked unsupported types. Designer N/A for layout. Programmer passed 10/10 Docker tests, Reviewer approved, QA passed 3/3 and Security passed 1/1. No Android CSV run in this step. Only the journals remain uncommitted. After their commit, verify a clean tree and fast-forward local dev from b1c91118179ba655cbc12a0fed40e092de9f8b2f.
+
+Quota remaining 20% for five hours and 74% for the week. Resets are 29 December 2026 at 11:48:06 UTC and 5 January 2027 at 01:46:58 UTC respectively. Recheck before further work. Next LC-006 steps are to verify V2 controls are hidden in MVP, translate technical documentation into English and complete the full offline APK, security and visual RC gates.
+
+## LC-006a opened, 2026-12-29 09:29 Kyiv
+
+LC-007 integrated locally by fast-forward from 9518db5 to b1c91118179ba655cbc12a0fed40e092de9f8b2f. Verified clean feature/lc-006a-flashcard-csv at the same dev HEAD and merge base. No remote-tracking refs listed. Scope is offline flashcard-only CSV import. Preserve existing cards, history, schema and backups. No V2 implementation. Remaining quota 32% for five hours and 75% for the week.
+
 ## LC-007 accepted, 2026-12-29 09:27 Kyiv
 
 PM accepted implementation 2f3f8a47942cab92819f33cf0080767ced19f36b on feature/lc-007-programs. Programmer checks, Reviewer, QA, Designer and Security passed the scoped gates. Final offline APK confirmed alarm recovery, background expiry and repeated notification taps. LC-001 through LC-005 and LC-007 accepted. Next, verify a clean tree and fast-forward local dev from 9518db501e3e5a855276252f92fd7510c6054fe9 through this journal commit before starting LC-006. No RC yet. Remaining quota 35% for five hours and 76% for the week.
