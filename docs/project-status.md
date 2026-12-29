@@ -1,5 +1,73 @@
 # Learning Cards — состояние проекта
 
+## LC-007 accepted, 2026-12-29 09:27 Kyiv
+
+PM accepted implementation 2f3f8a47942cab92819f33cf0080767ced19f36b on feature/lc-007-programs. Programmer checks, Reviewer, QA, Designer and Security passed the scoped gates. Final offline APK confirmed alarm recovery, background expiry and repeated notification taps. LC-001 through LC-005 and LC-007 accepted. Next, verify a clean tree and fast-forward local dev from 9518db501e3e5a855276252f92fd7510c6054fe9 through this journal commit before starting LC-006. No RC yet. Remaining quota 35% for five hours and 76% for the week.
+
+## LC-007 visual approval, 2026-12-29 09:20 Kyiv
+
+Owner decisions committed separately after review in f0ec520bd8583870099c0a47130dd54242fc5bf1. Designer APPROVED compact Android in both themes. QA passed permission handling, delivery, notification opening, rescheduling and timer expiry. Requested specific evidence for repeated taps, alarm recovery and background behavior before acceptance. Normal width and TalkBack remain for RC. Quota remaining 44% for five hours and 77% for the week.
+
+## LC-007 switch retest, 2026-12-29 09:15 Kyiv
+
+Programmer implemented a 48 dp accessible row and passed 4/4 tests. Reviewer approved. Security PASS on the third APK (SHA-256 prefix a1c38fe96417), identical manifest and unchanged permission and save behavior. QA confirmed notification delivery, tap and rescheduling. Timer investigation and Designer switch retest remain open. Remaining quota is 53% for five hours and 79% for the week.
+
+## LC-007 touch target review, 2026-12-29 09:08 Kyiv
+
+Storage guard committed as 61f49fb4782abc17eb58884f1c61ae57afbf987c. Designer confirmed P3 resolved in dark mode. CHANGES_REQUESTED for P2 reminder switch measuring 46.5 × 27 dp against a 48 × 48 dp minimum. Programmer assigned. Third APK, QA measurements and independent Designer retest pending. Remaining quota is 63% for five hours and 80% for the week.
+
+## LC-007 security retest, 2026-12-29 09:04 Kyiv
+
+SEC-1 PASS after independent offline Docker testing against real SQLite (3/3) and local manual review. No hosted scan ran. APK manifest PASS. QA verified permission denial, grant and a single alarm on the earlier APK. Updated Android runtime checks and Designer acceptance remain pending. Remaining quota is 71% for five hours and 81% for the week.
+
+## LC-007 follow-up, 2026-12-29 09:00 Kyiv
+
+Programmer fixed the P3 editor viewport and SEC-1. The new regression failed first, then all 9 transfer tests passed in isolated Docker. Reviewer APPROVED both fixes. Independent security retest, offline QA and visual acceptance remain pending. QA is building artifacts/mobile/lc007-inset-release.apk. Quota remaining 78% for five hours and 83% for the week.
+
+### LC-007 update, 2026-12-29 08:54 Kyiv
+
+Security FAIL, LC-007-SEC-1 (medium). Backup replacement can reuse prior reminder consent after a transient storage failure. Designer BLOCKED on fresh screenshots after the P3 inset fix. Programmer assigned both corrections. Independent security retest and Android QA are required. Docker mobile build, typecheck and focused program tests (4/4) passed before these fixes. Gradle offline lacked NDK 27.1. QA is retrying with dependency downloads. Quota remaining 86% for five hours and 84% for the week. Preserve the owner's AGENTS.md changes.
+
+## LC-007 resumed on 29 December 2026 at 08:49 Kyiv
+
+Branch feature/lc-007-programs at e99be0ce84120981946082fa29eba6419c12dacf includes dev 9518db501e3e5a855276252f92fd7510c6054fe9 as its merge base. No remote-tracking branches were listed. LC-001 through LC-005 are accepted. LC-007 remains open with uncommitted reminders, tests and journals. Preserve existing AGENTS.md and .dockerignore edits separately pending review. LC-006 follows acceptance. Remaining quota at restart was 99% for five hours and 86% for the week, resetting at 11:48:06 UTC on 29 December and 01:46:58 UTC on 5 January respectively.
+
+Finish offline reminders for the current local profile. Both P2 fixes passed static review. Pending gates include independent security review, focused Docker tests and an APK build, offline Android checks of alarm recovery, repeated taps and timer lifecycle, and Designer approval of both themes including the editor gesture inset (P3).
+
+## Контрольная точка LC-007
+
+29.12.2026 04:24 Киев. Ночной запуск №1. Ветка feature/lc-007-programs, HEAD e99be0ce84120981946082fa29eba6419c12dacf. LC-001–005 приняты, последняя интеграция в dev 9518db501e3e5a855276252f92fd7510c6054fe9. LC-007 не принята, изменения напоминаний и журналы не закоммичены. LC-006 ещё не начата. Сброс окон 29.12.2026 06:46:56 UTC и 05.01.2027 01:46:56 UTC соответственно.
+
+QA на предыдущем APK подтвердил занятие 2/2 и статистику 50% в обеих темах. Designer BLOCKED до новых снимков. P3 — индикатор жеста перекрывает подпись времени в lc007-editor.png.
+
+04:27 Киев. Итоговая точка запуска №1. Остатки 12% за 5 ч и 86% за неделю. HEAD и сроки сброса без изменений. Programmer исправил оба P2 в рабочем дереве — повторная постановка всех будильников и lessonTap при повторном нажатии. Reviewer APPROVED по статическому ревью обеих правок. После правок выполнен только git diff --check без ошибок. Далее Pentester проверяет изменения, QA повторяет тесты Docker, сборку Kotlin и APK. Затем эмулятор и Designer, включая P3 с нижним отступом. LC-007 не принята.
+
+### Предыдущие этапы
+
+**29.12.2026 04:22 Киев. LC-007, feature/lc-007-programs.** Интерфейс с исправлением P2 в e99be0ce84120981946082fa29eba6419c12dacf. QA подтвердил 11/11 в Docker. На APK до исправления проверены офлайн-манифест, пустая статистика в обеих темах и CSV. Идёт реализация напоминаний. Далее проверить их и P2 на обновлённом APK. Остатки 28% за 5 ч и 89% за неделю.
+
+**29.12.2026 04:17 Киев. LC-007.** P2 по истечению таймера исправлена. Programmer 11/11 и tsc PASS, Reviewer APPROVED, Pentester 4/4 PASS. Gradle ещё собирает версию до исправления. Далее собрать обновлённый APK и проверить сообщения на Android. Остатки 35% за 5 ч и 90% за неделю.
+
+**29.12.2026 04:14 Киев. LC-007, интерфейс программ.** Reviewer запросил исправление P2. При истечении таймера экран может ошибочно подтвердить сохранение ответа. Далее исправить сообщение, добавить тест и повторить ревью. Programmer получил 7/7 и прошёл typecheck, Pentester PASS 2/2. QA готовит APK. Остатки 46% за 5 ч и 92% за неделю.
+
+**29.12.2026 04:10 Киев. LC-007, feature/lc-007-programs.** Статистика зафиксирована в f70420fc5a98eebb014f34dacd91f7d26d7d0d43. QA и Pentester независимо прошли по одному целевому тесту, Reviewer APPROVED. P3 — возможная нестабильность теста при смене даты. Начат интерфейс программ. Android QA и Designer ожидают общий APK. LC-007 ещё не принята. Остатки 54% за 5 ч и 93% за неделю.
+
+**29.12.2026 04:08 Киев. LC-007, статистика.** Programmer подтвердил typecheck и 7/7 study в Docker. Офлайн-сборка mobile checked остановилась на npm ci без кэша зависимостей. В сохранённом образе прошли bundle-migrations, tsc и 5/5 мобильных тестов. Далее независимые проверки и Android в обеих темах. Остатки 64% за 5 ч и 94% за неделю.
+
+29.12.2026 04:04 Киев. LC-007, feature/lc-007-programs. Координатор зафиксировал занятия по программам в 839292c904fd20b29d4e67ac36a98addb1b02ce3. Следующий шаг — выборки SQLite и экран статистики по требованиям LC-007. Проверить изученные и ожидающие повторения карточки, правильные ответы, сложные темы, календарь активности по местным датам и пустое состояние. Для приёмки нужны снимки Android в обеих темах. Остатки 67% за 5 ч и 95% за неделю.
+
+**29.12.2026 04:04 Киев. LC-007, занятия по программам.** Рабочие изменения от f8c835f включают миграцию 006, приоритеты, таймер с учётом паузы, недельный прогресс и backup v3 с чтением v1/v2. Programmer и QA независимо прошли 19/19, Reviewer APPROVED, Pentester PASS 11/11. Далее зафиксировать этап. В UI явно предложить продолжение имеющегося занятия и учесть P3 удаления категории. Android ожидается. Остатки 69% за 5 ч и 95% за неделю.
+
+**29.12.2026 03:59 Киев. LC-007, feature/lc-007-programs.** Хранение зафиксировано в f8c835f2e0b05e699eb428c96a818329bfdc8afd. Pentester PASS по хранению, 4/4 в Docker без сети. Programmer начинает логику занятий по программам. Открыты P3 по подсказке удаления категории и проверки Android. LC-007 ещё не принята. Остатки 75% за 5 ч и 96% за неделю.
+
+**29.12.2026 03:58 Киев. LC-007, хранение.** Миграция 005, управление программами и backup v2 с чтением v1. Programmer подтвердил typecheck, QA независимо подтвердил 13/13 в Docker без сети, Reviewer APPROVED. Открыта P3 по подсказке удаления категории. Далее проверка Pentester и исправление подсказки до приёмки UI. Эмулятор 5560 в авиарежиме, новый APK ещё не проверен. Остатки 80% за 5 ч и 97% за неделю.
+
+**29.12.2026 03:50 Киев. LC-005 принята и интегрирована локально через fast-forward.** Код 777b049, отдельный документ V2 4bb6440, журналы 8e0e976, правила 9518db5. Ветка `feature/lc-007-programs` создана от чистой `dev` на `9518db501e3e5a855276252f92fd7510c6054fe9`. Осталось 95% за 5 ч и 99% за неделю по данным координатора.
+
+LC-007 на этапе планирования. Следующий шаг — модель угроз и согласование дизайна, затем хранение программ и запуск занятий, статистика, локальные напоминания. Приёмка ожидается. LC-006 остаётся финальной проверкой MVP. Без изменения main и remotes.
+
+### Начало запуска
+
 **29.12.2026 03:47 Киев. Ночной запуск №1.** Проверены принятая LC-005 на `feature/lc-005-transfer` (`777b0492037c7d910c03cc22b59ba1c1f6ad0391`) и база `dev` (`17117ef`). Владелец разрешил локальную интеграцию принятых задач в dev через fast-forward. Впереди отдельная фиксация документа V2, журналов и правил, затем интеграция и LC-007 от обновлённой dev. На старте по данным координатора оставалось 100% за 5 ч и 100% за неделю.
 
 ### Предыдущая остановка
@@ -112,3 +180,7 @@ QA подтвердил исправление фокуса, просмотр, �
 28.12.2026 16:57 (Киев) — LC-003 принята PM на feat/lc-003-categories, 65b57dca81b1d568d0529080e201ec72cdf8e609. Reviewer, QA, Designer и локальная проверка Pentester PASS. Android проверен на APK с суффиксом .lc003, системные диалоги визуально проверены только в светлой теме. Остаток 23% / 60%. Пауза до разрешения вопроса с прежними изменениями вне задачи. dev остаётся на 5a749ea, dev...HEAD 0/3. После подтверждения чистого дерева заново сверить историю, интегрировать локально в dev только fast-forward, затем начать LC-004 (атомарная запись FSRS) от обновлённой dev.
 
 28.12.2026 17:11 (Киев) — Владелец явно разрешил завершить LC-003 и интегрировать её локально в dev; LC-004 не начинать до следующего поручения. Проверены оставшиеся изменения документации и эталон UI, cards.ts совпадает с принятым Git blob. Фиксация документов отдельным коммитом; dev является предком принятой feature, интеграция только fast-forward. Следующая сессия: LC-004 от актуальной dev, атомарная запись review history/state и возобновление после сбоя. Main и удалённые ветки не изменять.
+
+### LC-007 — обновление 29.12.2026 03:52 Киев
+
+Модель угроз и рекомендации Designer получены. Programmer начал хранение программ, QA готовит окружение. Следующий шаг — проверить хранение и совместимость резервных копий. Приёмка открыта. Остатки 92% за 5 ч и 99% за неделю.

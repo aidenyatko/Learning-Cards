@@ -304,3 +304,145 @@ PM принял LC-005 на 777b0492037c7d910c03cc22b59ba1c1f6ad0391 с указ
 Владелец в 03:45 разрешил самостоятельно фиксировать принятые задачи и интегрировать их локально в dev. PM уточняет GitFlow и два порога остановки в документации. После отдельных коммитов документации проверить чистоту дерева и выполнить только fast-forward в dev. Дальше LC-007 и LC-006. Main/master и remotes не менять.
 
 Координатор отдельно сохранил docs/v2-onboarding.md в 4bb6440. Документ не меняет состав MVP.
+
+03:50 Киев. Координатор зафиксировал журналы в 8e0e976 и правила в 9518db5, интегрировал LC-005 в dev через fast-forward и открыл feature/lc-007-programs. PM проверил чистое дерево, HEAD = dev = 9518db501e3e5a855276252f92fd7510c6054fe9, расхождение 0/0, remote-tracking refs нет. Остаток по данным координатора 95% за 5 ч и 99% за неделю.
+
+### LC-007. Учебные программы, статистика и локальные напоминания
+
+Цель — планировать и открывать офлайн-занятия по темам с единым состоянием FSRS. Только текстовые flashcard, Помню / Не помню. PM изучил требования, решения, архитектуру, mvp-design-acceptance.md и макет mvp-apple-notion.png.
+
+1. Programmer реализует сохранение, изменение, паузу, активацию и удаление программ. Проверить две пересекающиеся программы с разными темами, приоритетами, днями недели, временем, частотой и лимитами по карточкам или длительности. Проверить резервную копию и восстановление.
+2. Проверить ручной запуск, ближайшее занятие, прогресс и продолжение. Одна карточка один раз за сессию, один срок FSRS во всех программах. Тренировка не меняет интервалы, удаление программы сохраняет карточки и историю.
+3. Проверить статистику изученных и ожидающих повторения карточек, правильных ответов, сложных тем и календаря активности. Хранение UTC, показ в локальном времени.
+4. Проверить локальное уведомление, открытие актуальной программы, перенос, отмену и отказ в разрешении. Без сети, сервера и внешних ресурсов.
+
+Активы — программы, темы, история, состояние FSRS, сессии и резервные копии. Локальный пользователь управляет своими программами, статистика только читает данные профиля. Ввод формы, восстановленные данные и параметры Android считать недоверенными. Уведомление не даёт прав на изменение данных. Проверять границы профиля, существование и активность программы при открытии. Не раскрывать содержимое карточек в уведомлениях или логах.
+
+Pentester до чувствительного дизайна проверяет модель угроз, затем изменения SQLite, восстановления и Android, валидацию, изоляцию профилей, транзакции и повторные действия в изолированном Docker с синтетическими данными. Проверки безопасности ожидаются. Замечания исправляет Programmer, повторно проверяет Pentester. Reviewer независимо проверяет код и тесты. QA проверяет целевые сценарии Docker и реальный Android офлайн.
+
+Designer до UI согласует Apple / Notion Minimal. Для каждого изменённого экрана обязательны реальные снимки обеих тем, сетка 8/4 dp, поля 16 dp, радиусы 12 dp, зоны нажатия от 48 dp, оси, шрифты, контраст, компактный экран, крупный текст, клавиатура, пустые состояния и ошибки. Без доказательств приёмка UI заблокирована. Все вердикты LC-007 ожидаются. После приёмки и fast-forward в dev перейти к LC-006.
+
+03:52 Киев. LC-007. Designer сверил макет, критерии, UI-документ и React Native. На главной после блока «Сегодня» и основной кнопки — разделитель и «Учебные программы». В строке программы нужны иконка слоёв, прогресс x/y с полосой, ближайшее время либо «На паузе» и шеврон. Редактор полноэкранный, при отказе в доступе к уведомлениям показать состояние, до первой попытки показать пустую статистику. Проверка всех экранов Android в обеих темах ожидается.
+
+Pentester подготовил локальную модель угроз без экспорта и кэширования. В schema 4 программы отсутствуют. Проверить совместимость старых копий v1, схему и диапазоны, связи внутри профиля, транзакцию, устаревший предпросмотр и дубли. Планировать ограниченное число уведомлений после commit SQLite, отменять при паузе, удалении и восстановлении. Проверять профиль и активность при открытии, использовать закрытый receiver, неизменяемые PendingIntent и нейтральный текст. Это гипотезы для проверки реализации, подтверждённых findings нет.
+
+Координатор сообщил о начале реализации хранения Programmer и подготовке QA. Остатки 92% за 5 ч и 99% за неделю. Вердикты реализации ожидаются.
+
+03:58 Киев. LC-007. QA подтвердил доступность emulator-5560 и airplane_mode_on=1. Настройки не менял. Сборка 6 мин 12 с относится к LC-005, новый APK пока не собирался и не устанавливался.
+
+Programmer реализовал миграцию 005, CRUD программ, backup v2 с чтением v1. До 100 программ и 100 тем, приоритет 1–3, понедельник = 1, время в минутах с полуночи, цель 1–7, лимит 1–100 карточек или минут. Первый запуск обнаружил устаревший tsconfig в образе и ошибку never. После подключения актуального packages/tsconfig.json и проверки числа полей v1 прошли typecheck и 13/13 тестов migrations + transfer. git diff --check без ошибок.
+
+QA независимо подтвердил PASS 13/13, exit 0 в Docker lc004-check --network none с packages и tests только для чтения. Проверены создание и повторное открытие базы, миграция 2→5, откат, пересечение программ, отказ для чужой темы, устаревший предпросмотр, старая копия и активные попытки. Android ожидается.
+
+Reviewer APPROVED по незакоммиченному хранению относительно dev. Проверил миграцию и её включение в сборку, составные внешние ключи профиля, транзакции, v1→v2, устаревший предпросмотр и отрицательные тесты. P3 открыт до приёмки UI — в apps/mobile/app/library.tsx:162–164 при отказе удалить категорию указать связь с программами наряду с карточками и подкатегориями. Pentester ещё проверяет реализацию. Остатки 80% за 5 ч и 97% за неделю.
+
+03:59 Киев. LC-007. Pentester PASS по хранению. Локальная ручная проверка по security-diff-scan охватила параметры SQL, профильные внешние ключи, транзакции, ограничения и backup v1/v2. В learningcards-check отсутствовал ts-fsrs. В Docker learningcards-lc004-deps с --network none и исходниками только для чтения transfer.test.cjs 4/4 PASS, включая чужие темы, v1, некорректную копию и устаревшее либо повторное подтверждение. Подтверждённых замечаний безопасности нет. Android вне этой проверки.
+
+Координатор зафиксировал хранение в f8c835f2e0b05e699eb428c96a818329bfdc8afd. Programmer приступает к доменной логике занятий по программам. Остатки 75% за 5 ч и 96% за неделю. LC-007 в работе, P3 по удалению категории остаётся открытой.
+
+04:04 Киев. LC-007. Programmer реализовал миграцию 006 program_runs, привязку занятий к программам, выбор максимального приоритета без дублей, недельный прогресс и backup v3 с чтением v1/v2. Таймер учитывает паузу. По истечении времени неотвеченные вопросы снимаются без оценки, история сохраняется. После ошибки tsc исправлена передача null в параметры SQL. Docker lc004-check --network none, typecheck и 19/19 PASS. git diff --check без ошибок.
+
+QA независимо подтвердил 19/19 PASS, exit 0 в Docker lc004-check --network none с packages/tests только для чтения. В study, migrations и transfer проверены общий FSRS, приоритет и лимиты, сохранность истории при удалении, истечение таймера после перезапуска и восстановления, устаревшие и повторные подтверждения, миграции и копии.
+
+Reviewer APPROVED по рабочему diff от f8c835f. Статически проверены миграция, дедупликация, приоритет, истечение времени, прогресс, история и три версии копий. Для UI явно предложить возобновление сессии, если уже открыта другая. study.start возвращает её до выбора программы.
+
+Pentester PASS по тому же этапу. Проверены миграция 006, профильные связи и SQL, ограничения, транзакции и восстановление v1–3. В Docker learningcards-lc004-deps --network none с чтением исходников 11/11 целевых проверок PASS, включая истечение времени, устаревшие и повторные подтверждения, откат и неверную копию. Подтверждённых замечаний безопасности нет. Android ещё не проверен. Остатки 69% за 5 ч и 95% за неделю.
+
+29.12.2026 04:04 Киев. LC-007, feature/lc-007-programs. Координатор зафиксировал занятия по программам в 839292c904fd20b29d4e67ac36a98addb1b02ce3. Следующий шаг — выборки SQLite и экран статистики по требованиям LC-007. Проверить изученные и ожидающие повторения карточки, правильные ответы, сложные темы, календарь активности по местным датам и пустое состояние. Для приёмки нужны снимки Android в обеих темах. Остатки 67% за 5 ч и 95% за неделю.
+
+04:08 Киев. LC-007. Координатор передал обновлённое распределение локальных навыков из CODEX_HOME/skills. QA — qa-e2e-testing. Programmer — test-driven-development-safe, при ошибках systematic-debugging-safe, по применимости security-best-practices и mobile-app-security. Pentester — security-best-practices и mobile-app-security в дополнение к secure-development-pentester и применимым Codex Security workflows. Designer — frontend-design и ui-ux-design-review. Назначение не подтверждает прохождения проверок.
+
+Programmer реализовал статистику в study.ts и apps/mobile/app/stats.tsx с tests/study.test.cjs. Все ответы профиля за всё время включают тренировки, изученные карточки считаются по состояниям FSRS. До пяти сложных тем ранжируются по числу ошибок, активность охватывает 28 местных дней. В Docker typecheck и 7/7 study с TZ Europe/Kyiv PASS. Офлайн-сборка mobile checked не прошла из-за отсутствия кэша зависимостей на этапе npm ci (Exit handler never called). В локальном образе learningcards-lc004-deps с --network none выполнены bundle-migrations, tsc и 5/5 мобильных тестов PASS. git diff --check чист. Независимые проверки статистики и Android ожидаются. Остатки 64% за 5 ч и 94% за неделю.
+
+04:10 Киев. LC-007. Reviewer APPROVED по статистике относительно 839292c. Статически проверены фильтры профиля и flashcard, учёт тренировок, 28 локальных дней, обновление при возврате, пустое состояние и ошибки. P3 — tests/study.test.cjs использует текущие часы, возможен редкий сбой при переходе через полночь. Reviewer тесты не запускал.
+
+QA с qa-e2e-testing подтвердил 1/1 PASS без пропусков в Docker lc004-check --network none с TZ Europe/Kyiv и packages/tests только для чтения. Проверены пустое состояние, 28 дней, граница местной полуночи, тренировка, правильные ответы, изученные и ожидающие повторения карточки, сложная тема.
+
+Pentester PASS по исходникам и 1/1 в Docker без сети. Все четыре запроса параметризованы и ограничены профилем, выборки ограничены 28 днями и пятью темами. Вывод через Text, новых разрешений, сети или логирования нет. Применены security-best-practices и mobile-app-security, отдельного справочника React Native нет. Подтверждённых замечаний безопасности нет. ABI и APK ожидают сборки.
+
+Координатор зафиксировал статистику в f70420fc5a98eebb014f34dacd91f7d26d7d0d43. Начат интерфейс программ. Android QA и сверка обеих тем с макетом ожидают общего APK. Остатки 54% за 5 ч и 93% за неделю.
+Programmer изучил обновлённые навыки. Первый запуск тестов локального времени и границ таймера в Docker дал RED из-за отсутствия programTime.ts. Ввод и переходы ограничены локальной библиотекой, без IPC и новых разрешений.
+
+04:14 Киев. LC-007. Programmer реализовал экран программ, локальное время, изменения обучения, главной и библиотеки. После RED в Docker learningcards-lc004-deps --network none прошли bundle-migrations, tsc и 7/7 мобильных тестов. После защиты пустого занятия повторно 7/7. Изменены подсказка удаления категории и продолжение занятия, проверка на Android впереди.
+
+Pentester PASS по исходникам относительно f70420f. Проверены ограничения названия, тем, времени, дней, лимитов, профильные операции и запуск активной программы. Docker без сети с исходниками только для чтения, programs.test.cjs 2/2 PASS, включая неверное HH:mm и истечение таймера. Новых замечаний безопасности нет.
+
+Reviewer CHANGES_REQUESTED P2 apps/mobile/app/index.tsx:117. Между истечением срока и секундным тиком study.ts:226–233 может вернуть null без записи ответа, но экран сообщает о сохранении всех ответов. PM передал Programmer требование различать истечение времени и добавить регрессионный тест. Нужна повторная проверка Reviewer. QA готовит APK. Остатки 46% за 5 ч и 92% за неделю.
+
+04:17 Киев. LC-007. QA собрал образ mobile через docker compose build mobile из f70420f с незакоммиченным интерфейсом до исправления P2. TypeScript и 7/7 тестов PASS, включая ввод полуночи и округление таймера. Запущена сборка Gradle с суффиксом .lc007. Её результат не подтверждает исправление P2.
+
+Programmer устранил неоднозначность null для успешного завершения и истечения времени. submitResult атомарно возвращает saved, интерфейс различает результаты. Изменены study.ts, index.tsx, programTime.ts и тесты study/programs. Docker RED — 3 ошибки из 11, GREEN — 11/11 и tsc PASS. Reviewer повторно проверил код и регрессионные проверки в обоих файлах, APPROVED без самостоятельного запуска тестов.
+
+Pentester PASS по submitResult, Docker без сети с исходниками только для чтения, 4/4 целевых тестов study. При истечении без записи saved=false, при сохранённом и повторном ответе saved=true с единственной попыткой. Откат и повтор устаревшего запроса проверены. P2 закрыта на уровне ревью кода. Для проверки Android нужен APK с исправлением. Остатки 35% за 5 ч и 90% за неделю.
+
+04:22 Киев. LC-007. После исправления P2 QA независимо подтвердил 11/11 PASS по tests/study.test.cjs и apps/mobile/tests/programs.test.cjs в Docker lc004-check --network none с монтированием только для чтения. Координатор зафиксировал интерфейс и исправление в e99be0ce84120981946082fa29eba6419c12dacf.
+
+QA завершил сборку APK до исправления P2 за 4 мин 53 с. SHA256 C353A9C4CDFC70CC75FA289B1BAEE3A306337978EAD8BEFACC759E2B59DED16F. Проверка офлайн-манифеста PASS. На emulator-5560 airplane_mode_on=1, пустая статистика в обеих темах и импорт CSV с двумя карточками и тремя темами PASS. Проверка P2 на Android остаётся открытой.
+
+Programmer начал локальные напоминания. Docker programs.test RED из-за отсутствия reminderPlan.ts. Подтверждена доступность Expo OnNewIntent. В плане явные приватные PendingIntent с локальным токеном, проверка активной программы, согласие вне резервной копии, нейтральное приватное уведомление и неточные срабатывания AlarmManager. Остатки 28% за 5 ч и 89% за неделю.
+
+### LC-007. Контрольная точка
+
+29.12.2026 04:24 Киев. Ночной запуск №1. Ветка feature/lc-007-programs, HEAD e99be0ce84120981946082fa29eba6419c12dacf. LC-001–005 приняты, последняя интеграция в dev 9518db501e3e5a855276252f92fd7510c6054fe9. LC-007 не принята, изменения напоминаний и журналы не закоммичены. LC-006 ещё не начата. При повторной сверке координатором осталось 17% за 5 ч и 87% за неделю. Сброс окон 29.12.2026 06:46:56 UTC и 05.01.2027 01:46:56 UTC соответственно.
+
+Programmer реализовал локальные напоминания с отдельным согласием устройства, сбросом при восстановлении и переходом к активной программе. В Docker learningcards-lc004-deps --network none после RED отсутствующего reminderPlan прошли bundle-migrations, tsc и 9/9 мобильных тестов. git diff --check чист. Kotlin ещё не компилировали. Независимая проверка безопасности напоминаний ожидается. Reviewer CHANGES_REQUESTED, два P2 открыты.
+
+QA на прежнем APK .lc007 до исправления таймера в авиарежиме создал Morning с поддеревом QA. После двух оценок Помню и Не помню получены 2/2, недельная цель 1/3, статистика 50%, у темы «Слова» одна ошибка и 1/28 активных дней. Пустая и заполненная статистика проверены в обеих темах. Локальные снимки .codex-local/lc007-*.png. Полный календарь, тёмный редактор, жизненный цикл, таймер и напоминания ещё не проверены.
+
+Designer BLOCKED до актуального APK и недостающих состояний. На снимках 840×1764 пустая статистика в обеих темах PASS, оси x42/798. На светлых saved и editor поля равны, дни 126 px, перенос корректен. P3 в lc007-editor.png — индикатор жеста y1733 перекрывает подпись времени, при полной прокрутке она читается. Проверить нижнюю границу ScrollView с учётом системного отступа.
+
+Следующий шаг после сверки лимитов и дерева — исправить оба P2 Reviewer. В Reminders.kt:78 восстанавливать будильник при запуске, даже если сохранённый токен не изменился после принудительной остановки или неполной синхронизации. В Programs.tsx:128 обрабатывать повторное нажатие на уведомление той же программы после сворачивания. Добавить регрессионные тесты, провести повторное ревью и проверку Pentester. Затем собрать Kotlin и новый APK в Docker, проверить таймер, жизненный цикл, напоминания и все состояния обеих тем на Android. До приёмки оставить dev без изменений.
+
+04:27 Киев. Итоговая точка запуска №1. Остатки 12% за 5 ч и 86% за неделю. HEAD и сроки сброса без изменений. Programmer исправил оба P2 в рабочем дереве — повторная постановка всех будильников и lessonTap при повторном нажатии. Reviewer APPROVED по статическому ревью обеих правок. После правок выполнен только git diff --check без ошибок. Далее Pentester проверяет изменения, QA повторяет тесты Docker, сборку Kotlin и APK. Затем эмулятор и Designer, включая P3 с нижним отступом. LC-007 не принята.
+
+## LC-007 resumed on 29 December 2026 at 08:49 Kyiv
+
+Branch feature/lc-007-programs at e99be0ce84120981946082fa29eba6419c12dacf includes dev 9518db501e3e5a855276252f92fd7510c6054fe9 as its merge base. No remote-tracking branches were listed. LC-001 through LC-005 are accepted. LC-007 remains open with uncommitted reminders, tests and journals. Preserve existing AGENTS.md and .dockerignore edits separately pending review. LC-006 follows acceptance. Remaining quota at restart was 99% for five hours and 86% for the week, resetting at 11:48:06 UTC on 29 December and 01:46:58 UTC on 5 January respectively.
+
+Finish offline reminders for the current local profile. Both P2 fixes passed static review. Pending gates include independent security review, focused Docker tests and an APK build, offline Android checks of alarm recovery, repeated taps and timer lifecycle, and Designer approval of both themes including the editor gesture inset (P3).
+
+PM checked requirements, decisions, architecture, the visual checklist and the approved Apple / Notion Minimal reference. Pentester scope covers the JS/native bridge, restored schedules, Android broadcasts and notification intents. Protect program IDs, study history and private content. Only active programs of the current profile may launch. Reject stale or invalid inputs and avoid duplicate alarms or private notification text. Use secure-development-pentester and applicable mobile controls. QA uses qa-e2e-testing. Designer uses ui-ux-design-review on fresh Android evidence for all changed screens, checking the 8/4 dp grid, 16 dp margins, typography, alignment, 48 dp targets, compact layouts, enlarged text, keyboard and safe areas. No integration until all required gates pass.
+
+### LC-007 update, 2026-12-29 08:54 Kyiv
+
+Security FAIL, LC-007-SEC-1 (medium). Backup replacement can reuse prior reminder consent after a transient storage failure. Designer BLOCKED on fresh screenshots after the P3 inset fix. Programmer assigned both corrections. Independent security retest and Android QA are required. Docker mobile build, typecheck and focused program tests (4/4) passed before these fixes. Gradle offline lacked NDK 27.1. QA is retrying with dependency downloads. Quota remaining 86% for five hours and 84% for the week. Preserve the owner's AGENTS.md changes.
+
+Designer confirmed the gesture handle overlaps the editor time label at y≈1733 px on the 840×1764 screenshot. The 42 px margins and 126 px controls match the design at 420 dpi. Constrain the scroll viewport above the bottom inset. QA confirmed airplane mode on emulator-5560 and is building the isolated .lc007 APK. Pentester passed both static P2 checks and the Docker eligibility test (1/1). Transfer.tsx lines 63–69 commit before resetReminders. With a same-ID restored program and a single failed KV write, the synthetic Docker test showed saved=true, reloadFlag=false and scheduled=1. Require durable consent invalidation before replacement or within its transaction, accurate failure handling, stale preview protection and independent CSV behavior. Programmer to add regression coverage. Pentester to rerun the same-ID failure scenario.
+
+## LC-007 follow-up, 2026-12-29 09:00 Kyiv
+
+Programmer fixed the P3 editor viewport and SEC-1. The new regression failed first, then all 9 transfer tests passed in isolated Docker. Reviewer APPROVED both fixes. Independent security retest, offline QA and visual acceptance remain pending. QA is building artifacts/mobile/lc007-inset-release.apk. Quota remaining 78% for five hours and 83% for the week.
+
+Programmer and Reviewer confirmed the editor alone opts into the bottom inset outside ScrollView. Backup restore checks preview freshness before synchronously clearing consent and replacing data. A later replacement failure may leave reminders disabled. CSV stays independent. QA passed 4/4 program tests and built the first signed APK in 4m57s (570 tasks), with assets, backup disabled and no INTERNET permission. Morning persisted after installation in airplane mode at 420 dpi and font scale 1.3. The mobile Docker build passed again after both fixes.
+
+## LC-007 security retest, 2026-12-29 09:04 Kyiv
+
+SEC-1 PASS after independent offline Docker testing against real SQLite (3/3) and local manual review. No hosted scan ran. APK manifest PASS. QA verified permission denial, grant and a single alarm on the earlier APK. Updated Android runtime checks and Designer acceptance remain pending. Remaining quota is 71% for five hours and 81% for the week.
+
+Pentester checked lc007-inset-release.apk (SHA-256 0c0f0ba885fe2302fb612f98068a2f624844117d92cf99c573e622a696d4de00). No INTERNET permission, debugging disabled, allowBackup=false and reminder receiver non-exported. Programmer is preparing a separate storage hook commit.
+
+## LC-007 touch target review, 2026-12-29 09:08 Kyiv
+
+Storage guard committed as 61f49fb4782abc17eb58884f1c61ae57afbf987c. Designer confirmed P3 resolved in dark mode. CHANGES_REQUESTED for P2 reminder switch measuring 46.5 × 27 dp against a 48 × 48 dp minimum. Programmer assigned. Third APK, QA measurements and independent Designer retest pending. Remaining quota is 63% for five hours and 80% for the week.
+
+QA confirmed the second build in 4m44s (570 tasks) with the previously recorded SHA-256. On the earlier APK, denial displayed a safe message and retry allowed reminders. The one-minute Reminder program persisted with the 09:05 schedule. Background expiry recorded no answer, weekly progress stayed at 0/3, statistics at 1/2 and two cards remained due. One alarm remained after upgrade. Designer passed dark keyboard, home, program details, timed review and statistics at 320 dp with 1.3 font scale. UIAutomator measured the switch at 122 × 71 px on the 420 dpi emulator. Retest the interactive target against 126 × 126 px.
+
+## LC-007 switch retest, 2026-12-29 09:15 Kyiv
+
+Programmer implemented a 48 dp accessible row and passed 4/4 tests. Reviewer approved. Security PASS on the third APK (SHA-256 prefix a1c38fe96417), identical manifest and unchanged permission and save behavior. QA confirmed notification delivery, tap and rescheduling. Timer investigation and Designer switch retest remain open. Remaining quota is 53% for five hours and 79% for the week.
+
+Designer passed light-theme long text, errors and calendar, and confirmed P3 resolved in both themes. PM inspected the pre-existing six-line AGENTS.md addition. It records the owner's 04:09–04:12 decisions on release sequencing, English documentation and role skills. Keep it separate from implementation commits.
+
+## LC-007 visual approval, 2026-12-29 09:20 Kyiv
+
+Owner decisions committed separately after review in f0ec520bd8583870099c0a47130dd54242fc5bf1. Designer APPROVED compact Android in both themes. QA passed permission handling, delivery, notification opening, rescheduling and timer expiry. Requested specific evidence for repeated taps, alarm recovery and background behavior before acceptance. Normal width and TalkBack remain for RC. Quota remaining 44% for five hours and 77% for the week.
+
+QA built lc007-switch-release.apk in 4m06s, SHA-256 A1C38FE9641740EE535FCD4BD701F33C1DA71D90197DA8EE0A9A8D871A9E89B5. One accessible 288 × 48 dp target responded to edge, label and graphic taps. Designer passed home, program, editor, keyboard, validation, review, calendar and statistics across inspected builds. At the 60-second refresh the paused lesson returned to start and showed an empty queue. QA did not repeat live backup restore or CSV in this step.
+
+Proposed LC-006a after LC-007 acceptance and local dev integration, no branch started. Enforce flashcard-only CSV import for the local profile at the untrusted file boundary. Reject multiple_choice before writes, including mixed input. Preserve existing stored cards, history, backups and valid plain text imports. Programmer uses test-driven-development-safe and security-best-practices. Require targeted Docker tests, Reviewer approval, independent Pentester validation using secure-development-pentester and QA offline import checks using qa-e2e-testing. Designer verifies changed UI if applicable. Follow with remaining UI scope checks, English documentation and full offline APK regression before RC.
+
+## LC-007 accepted, 2026-12-29 09:27 Kyiv
+
+PM accepted implementation 2f3f8a47942cab92819f33cf0080767ced19f36b on feature/lc-007-programs. Programmer checks, Reviewer, QA, Designer and Security passed the scoped gates. Final offline APK confirmed alarm recovery, background expiry and repeated notification taps. LC-001 through LC-005 and LC-007 accepted. Next, verify a clean tree and fast-forward local dev from 9518db501e3e5a855276252f92fd7510c6054fe9 through this journal commit before starting LC-006. No RC yet. Remaining quota 35% for five hours and 76% for the week.
+
+QA observed RTC_WAKEUP 1 → 0 → 1 across force-stop and restart with origWhen 1798614300000 unchanged. The same card resumed at 0:53 from 1:00 and subsequently expired in background. In airplane mode, PID 15662 stayed unchanged across actual notification taps at 09:22 and 09:25. The second tap reopened the same collapsed Reminder program. One next-day alarm remained at 1798615500000.
