@@ -11,7 +11,7 @@ export type Topic = { id: string; path: string }
 export function Link({ label, press }: { label: string; press: () => void }) {
   const { colors } = useAppearance()
   return (
-    <Pressable accessibilityRole="button" onPress={press} style={{ minHeight: 48, justifyContent: 'center' }}>
+    <Pressable accessibilityRole="button" onPress={press} style={{ minWidth: 48, minHeight: 48, justifyContent: 'center' }}>
       <Text style={{ fontSize: 16, color: colors.primary, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   )
