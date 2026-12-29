@@ -1,5 +1,17 @@
 # Learning Cards — project status
 
+## LC-008 accepted, 29 December 2026
+
+PM accepted 77eeb8a56f693c34c2ee5a87bad2e937f44ea9c5 on feature/lc-008-question-bank-contract. Programmer added four English acceptance examples. Reviewer passed language and accuracy. QA verified CSV answers, retry and resume behavior, history counts and shared FSRS state by inspection. Designer and security checks were inapplicable. No runtime changes or tests.
+
+LC-001 through LC-008 are accepted. Only the two journals remain uncommitted. Commit this checkpoint, verify clean ancestry and fast-forward local dev only. Preserve release/v1.0.0 at 4727c04340e98ebffcb929d43c2f27b384f2dbbd. Remaining quota is 17% over five hours (reset 2026-12-29 23:57:57 UTC) and 47% weekly (reset 2027-01-05 01:46:58 UTC). Defer LC-009 V2 domain implementation until quota is rechecked and sufficient for a large stage.
+
+## LC-008 planning checkpoint, 29 December 2026
+
+LC-001 through LC-007 are accepted. Local dev fast-forwarded to 4727c04340e98ebffcb929d43c2f27b384f2dbbd. Local release/v1.0.0 points to that exact MVP Release Candidate without a tag or publication.
+
+The clean feature/lc-008-question-bank-contract branch started at the same SHA. Only the planning journals have changed at this checkpoint. Next, document and independently review V2 question selection and grading examples in docs/v2-question-bank.md. No runtime or storage changes. Remaining quota is 23% over five hours and 48% weekly.
+
 ## LC-006 accepted for local MVP RC preparation, 29 December 2026
 
 PM accepted LC-006 at e855ca60033db76869b2cfc3e2dcfded41b00acb on feature/lc-006-rc-acceptance from dev ef962a525b1def874ee0da544d99fe4d98edee29. LC-001 through LC-007 are accepted. Programmer, Reviewer, QA, Designer and Pentester passed the applicable gates.
