@@ -1,50 +1,50 @@
 # Architecture — Learning Cards
 
-**Решение от 23.12.2026. Статус: согласованная архитектура; код не начат.**
+**Decision of 23.12.2026. Architecture agreed, coding has not begun.**
 
-## Целевое устройство и этапы
-Первый релиз — полностью автономное Android-приложение. В перспективе те же функции для браузера и настольного клиента, затем опциональный онлайн. Нет необходимости в запущенном Python/Node-сервере на Android. Не делать сетевой слой, серверные вызовы, auth или синхронизацию в MVP; даже при будущем появлении сервера сохранять автономную работу.
+## Target device and phases
+The first release is a fully offline Android app. Later, provide the same features in browser and desktop clients, then add optional online operation. Android requires no running Python/Node server. Exclude networking, server calls, authentication and synchronization from the MVP. Preserve offline operation even after introducing a server.
 
-## Два репозитория
-1. learning-cards-app — общий клиентский монорепозиторий. apps/mobile (React Native/Expo); apps/web и apps/desktop позже. Не создавать пустые полноценные приложения или заглушки только ради будущих платформ.
-2. learning-cards-backend — будущий отдельный репозиторий FastAPI/Python и PostgreSQL с независимыми микросервисами. Его реализация и создание удалённого репозитория отложены до отдельной задачи. Не включать сервер в локальную сборку.
+## Two repositories
+1. learning-cards-app is the shared client monorepo. Start with apps/mobile (React Native/Expo), adding apps/web and apps/desktop later. Avoid empty applications or placeholders solely for future platforms.
+2. learning-cards-backend is a future separate FastAPI/Python and PostgreSQL repository with independent microservices. Defer implementation and remote repository creation to a separate task. Exclude the server from local builds.
 
-Предлагаемая организация первого репозитория:
-- apps/mobile — композиция приложения, навигация, платформенные адаптеры.
-- packages/core — общие типы, доменные контракты, общая валидация/ошибки.
-- packages/cards, packages/categories, packages/learning, packages/programs — независимые доменные модули и сценарии.
-- packages/storage — интерфейсы репозиториев и адаптер SQLite для Android, миграции; адаптеры desktop/web добавляются позже.
-- packages/statistics, packages/import-export, packages/notifications — отдельные модули с платформенными портами.
-- packages/ui — переиспользуемые компоненты и токены дизайна, где реально возможна общность между платформами.
-- docs, examples — инструкции, решения, критерии, CSV, журналы.
+Proposed layout of the first repository
+- apps/mobile handles app composition, navigation and platform adapters.
+- packages/core provides shared types, domain contracts, validation and errors.
+- packages/cards, packages/categories, packages/learning and packages/programs contain independent domain modules and use cases.
+- packages/storage provides repository interfaces, an Android SQLite adapter and migrations. Add desktop/web adapters later.
+- packages/statistics, packages/import-export and packages/notifications are separate modules with platform ports.
+- packages/ui holds reusable components and design tokens where sharing across platforms is practical.
+- docs and examples contain instructions, decisions, criteria, CSV and journals.
 
-Это границы модулей, не отдельные процессы Android. Будущая серверная архитектура — микросервисы с собственной ответственностью: карточки и категории, повторения/программы, пользователи, синхронизация; точный состав и контракты уточнить при онлайн-этапе. Не имитировать микросервисы локальными HTTP-серверами. Общий TypeScript-код переиспользуется между тремя клиентами; Python-сервисы не должны создавать параллельную несовместимую реализацию FSRS. При будущей синхронизации определить авторитетное состояние и проверять совместимость версий/тестовыми векторами.
+These module boundaries operate within the Android app without separate processes. Future server microservices will have distinct responsibilities for cards and categories, reviews/programs, users and synchronization. Refine service composition and contracts during the online phase. Never simulate microservices with local HTTP servers. Share TypeScript code across the three clients. Python services must avoid a parallel incompatible FSRS implementation. For future synchronization, identify authoritative state and verify compatibility through versions and test vectors.
 
-## Стек
-React Native, Expo, TypeScript, Expo Router; Zustand для UI-состояния; React Hook Form + Zod; SQLite (expo-sqlite или совместимый локальный адаптер — проверить SDK). TypeScript FSRS ([ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)), версию и совместимость с Hermes проверять до начала реализации; не требовать Node.js runtime на телефоне. Jest, React Native Testing Library, Maestro; GitHub Actions для typecheck, lint, тестов, сборки APK (CI может скачать зависимости, установленному релизному приложению сеть не нужна). Будущий backend: FastAPI, PostgreSQL, SQLAlchemy 2, Alembic, Pydantic, Docker, REST/OpenAPI; стек не устанавливать в MVP.
+## Technology stack
+Use React Native, Expo, TypeScript, Expo Router, Zustand for UI state, React Hook Form + Zod and SQLite (expo-sqlite or a compatible local adapter, subject to SDK verification). Check the TypeScript FSRS ([ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)) version and Hermes compatibility before implementation. Require no Node.js runtime on the phone. Use Jest, React Native Testing Library and Maestro, with GitHub Actions for typecheck, lint, tests and APK builds (CI can download dependencies, while the installed release runs offline). Reserve FastAPI, PostgreSQL, SQLAlchemy 2, Alembic, Pydantic, Docker and REST/OpenAPI for the future backend. Do not install the backend stack for the MVP.
 
-## Docker-first: единая среда разработки и сборки
-Все операции, требующие инструментов проекта, выполняются в Docker: установка npm-зависимостей, генерация проекта через Expo, typecheck/lint, unit/integration-тесты, E2E runner и Android-сборка. Хост не содержит необходимых для проекта локальных node_modules/Node/Java/Gradle/SDK; допускаются Docker, Git, редактор и отдельно уже имеющееся устройство или эмулятор для проверки готового APK. Контейнер не является частью установленного Android-приложения. Docker используется при разработке, а офлайн-приложение работает без контейнера и сети. См. [docker-development.md](docker-development.md). Критерий: новый checkout с Docker выполняет documented build/test-команды без npm install на хосте.
+## Docker-first development and build environment
+Run every operation requiring project tools in Docker, including npm dependency installation, Expo project generation, typecheck/lint, unit and integration tests, the E2E runner and Android builds. The project must require no host node_modules/Node/Java/Gradle/SDK. Docker, Git, an editor and a separate existing device or emulator for testing the built APK are allowed. Containers serve development only. The installed offline Android app runs without a container or network. See [docker-development.md](docker-development.md). A fresh checkout with Docker must run the documented build/test commands without npm install on the host.
 
-## Архитектурные правила
-Domain/application/persistence/presentation; зависимость от контрактов, не платформенной БД и UI. Функции алгоритма и правил обучения тестируемы без телефона. SQLite — единственный источник истины, транзакции, миграции, foreign keys, индекс по due_at и category_id. Все важные сущности имеют стабильные UUID, profile_id и timestamps; хранить UTC, версии схемы и алгоритма, историю попыток. Закладывать совместимость с будущим синком, не строить синхронизацию заранее. Ни сетевой аналитики, внешних шрифтов/изображений, обязательной авторизации или запросов, ни INTERNET permission в релизном APK. Проверить фактический manifest, зависимости и автономность.
+## Architectural rules
+Separate domain/application/persistence/presentation. Depend on contracts without coupling to the platform database or UI. Test algorithms and learning rules without a phone. SQLite is the single source of truth. Use transactions, migrations, foreign keys and indexing on due_at and category_id. Give all important entities stable UUIDs, profile_id and timestamps. Store UTC, schema and algorithm versions and attempt history. Design for future sync compatibility without implementing synchronization early. Exclude network analytics, external fonts/images, mandatory authentication, requests and INTERNET permission from the release APK. Verify the actual manifest, dependencies and offline operation.
 
-## Модель данных (логическая, не DDL)
-- profiles: один локальный UUID-профиль без учётных данных.
-- categories: id, profile_id, parent_id (nullable), name; защита дерева от циклов и дублирующихся имён в одном родителе; произвольная глубина схемы, в MVP интерфейс категории/подкатегории.
-- cards: id, profile_id, category_id, type, term/question, answer, explanation, tags/связь тегов.
-- answer_options: card_id, вариант, признак верного; исключить дубли, ровно один верный для теста.
-- review_states: profile_id, card_id, due_at, FSRS state, параметры и версия, уникальное состояние для каждой карточки профиля.
-- review_history: id, card_id, профиль, время, оценка, режим, версия; свободная тренировка не меняет FSRS.
-- study_programs: id, profile_id, name, active, расписание, лимит карточек/времени; program_topics: program_id, category_id, относительный приоритет, частота; хранить выбранные потомки по правилам программы, разрешать несколько программ; study_sessions — состояние и прогресс сессий. Программа не владеет самими карточками.
-- backups: версионированный формат файла, переносимый независимо от SQLite; восстановление атомарно после проверки данных.
+## Logical data model (no DDL)
+- profiles holds one local UUID profile without credentials.
+- categories includes id, profile_id, parent_id (nullable) and name. Prevent cycles and duplicate names under one parent. Support arbitrary schema depth with category/subcategory UI in the MVP.
+- cards includes id, profile_id, category_id, type, term/question, answer, explanation and tags/tag relationships.
+- answer_options includes card_id, option and correctness flag. Prevent duplicates and require exactly one correct answer per quiz question.
+- review_states includes profile_id, card_id, due_at, FSRS state, parameters and version. Keep one state per card per profile.
+- review_history includes id, card_id, profile, time, rating, mode and version. Free practice leaves FSRS unchanged.
+- study_programs includes id, profile_id, name, active, schedule and card/time limit. program_topics includes program_id, category_id, relative priority and frequency. Store selected descendants according to program rules and allow multiple programs. study_sessions tracks session state and progress. Programs do not own cards.
+- backups uses a versioned portable file format independent of SQLite. Restore atomically after validating data.
 
-## Будущие платформы
-Desktop — тот же core с SQLite-адаптером, web — тот же core с браузерным локальным хранилищем (конкретный адаптер определить отдельно). Общие интерфейсы и тесты контрактов. UI-компоненты переиспользовать там, где это не ухудшает платформенный UX. Будущие онлайн-микросервисы не отменяют локального режима; проектирование авторизации, разрешения конфликтов синхронизации и миграции серверных схем — отдельный этап.
+## Future platforms
+Desktop will use the same core with a SQLite adapter, web the same core with local browser storage (choose the specific adapter separately). Share interfaces and contract tests. Reuse UI components where platform UX is preserved. Future online microservices must retain local mode. Design authentication, sync conflict resolution and server schema migrations in a separate phase.
 
-## Проверки
-Уровни: целевые unit и интеграционные тесты при разработке; ручная и Maestro UI-проверка затронутых сценариев; перед релизом полная регрессия, сборка APK, авиарежим, отсутствие INTERNET permission, сохранение/импорт/восстановление, расписание программ и сохранение FSRS. Отдельные результаты пяти ролей, см. AGENTS.md.
+## Verification
+During development run targeted unit and integration tests, plus manual and Maestro UI checks for affected scenarios. Before release run full regression, build the APK and verify airplane mode, absence of INTERNET permission, persistence/import/restore, program scheduling and FSRS persistence. Record separate results from five roles as described in AGENTS.md.
 
-## V3: опциональный AI-сервис
+## V3 optional AI service
 
-V1/V2 сохраняют офлайн-контракт и локальный FSRS. В V3 опциональный FastAPI-сервис использует LLMProvider (local Ollama + mock, optional hosted providers later) независимо от UI/card schema/review state; AI-черновики и оценка только после подтверждения пользователем. Телефон/эмулятор может обращаться к локальному dev endpoint на ПК пользователя, без платы за API. См. [v3-ai-learning.md](v3-ai-learning.md) — функции, CSV-совместимость, тесты и privacy/security. Не реализовывать в MVP.
+V1/V2 preserve the offline contract and local FSRS. In V3 an optional FastAPI service uses LLMProvider (local Ollama + mock, optional hosted providers later) independently of UI/card schema/review state. AI drafts and grading require user confirmation. A phone/emulator may access a local dev endpoint on the user's PC without API fees. See [v3-ai-learning.md](v3-ai-learning.md) for features, CSV compatibility, tests and privacy/security. Exclude this from MVP implementation.

@@ -1,18 +1,18 @@
-# Решения и открытые вопросы
+# Decisions and open questions
 
-## Подтверждено владельцем (23.12.2026)
-- Android, React Native/TypeScript, один локальный профиль, полностью автономная работа. SQLite локально; PostgreSQL и FastAPI только для будущей онлайн-версии. Не реализовывать backend, auth, сетевые API и синхронизацию в MVP.
-- Два репозитория: клиентский монорепозиторий для Android, в дальнейшем web и desktop, и отдельный backend на микросервисах. Переиспользовать общее TypeScript-ядро, контракты хранения и совместимые UI-компоненты. В MVP модули локальные, не отдельные серверы.
-- Произвольная глубина дерева в модели; MVP ограничивается интерфейсом категорий/подкатегорий.
-- Сохранённые учебные программы: темы, приоритет, частота/расписание и лимиты занятий, локальные напоминания. FSRS управляет сроком отдельной карточки независимо от расписания программы.
-- Карточки self-check и multiple choice, CSV с предпросмотром, экспорт и полные локальные резервные копии; поиск, прогресс и статистика. Дизайн, название и логотип согласовываются отдельно.
-- Пять ролей, два журнала, целевой регресс и полная проверка перед релизом. Реализация только после отдельного поручения.
+## Confirmed by the owner (23.12.2026)
+- Android, React Native/TypeScript, one local profile and fully offline operation. Use local SQLite. Reserve PostgreSQL and FastAPI for the future online version. Exclude backend, authentication, network APIs and synchronization from the MVP.
+- Use two repositories, a client monorepo for Android and later web and desktop, and a separate microservice backend. Reuse the shared TypeScript core, storage contracts and compatible UI components. MVP modules run locally without separate servers.
+- Support arbitrary tree depth in the model. Limit the MVP interface to categories and subcategories.
+- Saved study programs include topics, priority, frequency/schedule, session limits and local reminders. FSRS controls individual card due dates independently of program schedules.
+- Support self-check and multiple choice cards, CSV with preview, export and full local backups, search, progress and statistics. Agree separately on design, name and logo.
+- Five roles, two journals, targeted regression and full verification before release. Begin implementation only on separate instruction.
 
-## Архитектура и детали реализации
-См. [architecture.md](architecture.md). Предлагаемые библиотеки: Expo, Expo Router, Zustand, React Hook Form, Zod, SQLite, ts-fsrs, Jest, RNTL, Maestro. Проверить конкретные совместимые версии Expo/React Native/Hermes и чисто локальный запуск FSRS до установки. DB UUID, границы профиля, миграции, UTC, версии форматов, интерфейсы репозиториев и история повторений. Не внедрять синхронизацию заранее.
+## Architecture and implementation details
+See [architecture.md](architecture.md). Proposed libraries include Expo, Expo Router, Zustand, React Hook Form, Zod, SQLite, ts-fsrs, Jest, RNTL and Maestro. Verify specific compatible Expo/React Native/Hermes versions and fully local FSRS execution before installation. Account for database UUIDs, profile boundaries, migrations, UTC, format versions, repository interfaces and review history. Avoid premature synchronization.
 
-## Открытые вопросы перед реализацией
-1. Утвердить дизайн и навигацию, название и логотип.
-2. Проверить совместимые версии библиотек и конкретные параметры FSRS (включая желаемое удержание и шаги обучения).
-3. Уточнить детали UX настроек программы и CSV/backup при проектировании экранов, сохранив согласованные требования.
-4. Для будущего онлайн-этапа отдельно согласовать auth, точный состав микросервисов, API и протокол синхронизации. Для web/desktop отдельно выбрать оболочки и адаптеры хранения.
+## Open questions before implementation
+1. Approve design, navigation, name and logo.
+2. Verify compatible library versions and specific FSRS parameters (including desired retention and learning steps).
+3. Clarify program settings and CSV/backup UX when designing screens while preserving agreed requirements.
+4. Separately agree on authentication, exact microservice scope, API and synchronization protocol for the future online phase. Choose web/desktop shells and storage adapters separately.

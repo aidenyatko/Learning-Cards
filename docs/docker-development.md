@@ -1,22 +1,22 @@
 # Docker-first development — Learning Cards
 
-**Обязательное решение владельца от 23.12.2026, 01:00.** Действует на текущей задаче LC-001 и следующих этапах. Продуктовая разработка разрешена; не устанавливать зависимости проекта на ОС хоста.
+**Binding owner decision of 23.12.2026, 01:00.** Applies to the current LC-001 task and subsequent phases. Product development is authorized. Never install project dependencies on the host OS.
 
-## Цель и границы
-- Воспроизводимый клиентский монорепозиторий на любом ПК с Docker/Compose и Git. Node.js/npm, Expo tooling, Typescript, Java/JDK, Gradle, Android SDK и build-tools находятся в контейнерах. Использовать фиксированные совместимые версии инструментов и lockfile; CI использует те же команды/образ.
-- На хосте не выполнять npm install, npm ci, npx, npm run для build/test (включая создание local node_modules), не устанавливать Android SDK/Java ради проекта. Редактировать исходники и работать с локальным Git на хосте допустимо. Не трогать другие проекты, глобальные Node, Java и SDK.
-- Уже существующий Android-эмулятор или физическое устройство допускается для ручной UI/UX-проверки готового APK. Если E2E нужен в контейнере, подключать к уже предоставленному эмулятору/устройству через ограниченное соединение ADB; не запускать привилегированный Docker, не монтировать Docker socket и не отключать безопасность для доступа. Если эта проверка недоступна, помечать NOT_VERIFIED, а не устанавливать дополнительные утилиты на хост самовольно.
-- Android-приложение не требует Docker или FastAPI для запуска; release APK полностью офлайн, INTERNET permission отсутствует. Интернет разрешён для проверки и скачивания официальных сборочных зависимостей в контейнере, а не во время работы установленного приложения.
+## Goal and boundaries
+- Maintain a reproducible client monorepo on any PC with Docker/Compose and Git. Keep Node.js/npm, Expo tooling, TypeScript, Java/JDK, Gradle, Android SDK and build-tools in containers. Pin compatible tool versions and use a lockfile. CI uses the same commands/image.
+- Do not run npm install, npm ci, npx or npm run for builds/tests on the host (including creating local node_modules), or install Android SDK/Java for this project. Editing source and working with local Git on the host are allowed. Leave other projects and global Node, Java and SDK installations untouched.
+- An existing Android emulator or physical device may be used for manual UI/UX checks of the built APK. If E2E requires a container, use a restricted ADB connection to an already provided emulator/device. Never run privileged Docker, mount the Docker socket or disable security for access. If verification is unavailable, mark NOT_VERIFIED and avoid unauthorized host tool installation.
+- The Android app runs without Docker or FastAPI. The release APK works completely offline without INTERNET permission. Internet access is allowed for checking and downloading official build dependencies inside a container only, never for the installed app at runtime.
 
-## Предлагаемая реализация LC-001
-1. Проверить наличие и доступность Docker/Compose. Если Docker Desktop установлен, но engine отключён, зафиксировать и восстановить в рамках данных разрешений; не устанавливать сторонний runtime без согласования.
-2. Добавить Dockerfile с закреплёнными версиями Node/npm, и отдельный build-stage/сервис с совместимыми JDK, Android SDK и Gradle wrapper по требованиям Expo/RN. Официальные базовые образы и источники пакетов. Проверить архитектуру хоста.
-3. Добавить compose.yaml, .dockerignore, README с командами запуска контейнеров, установки зависимостей, typecheck, lint, test, сборки APK. Имена сервисов и точные команды определяет Programmer и подтверждает фактическим запуском.
-4. Хостовые исходники можно монтировать для редактирования; node_modules и npm/Gradle caches хранить в scoped named volumes или внутри docker image. Не допускать появления зависимостей в корне проекта на хосте. package-lock.json/конфиги, появившиеся в контейнере, сохранять в Git. APK и отчёты выводить в отдельный artifacts/ через bind mount или docker cp; секреты и signing keys не включать в образы/лог.
-5. Прекратить текущие локальные npm-команды. Если старый node_modules уже появился до этого решения, не использовать его: исключить из Git, работающие процессы не прерывать неконтролируемо. Убрать прежние сгенерированные зависимости только после подтверждения, что они никому не нужны, безопасно и отдельно (не удалять исходники/кэш других проектов).
-6. Programmer пишет минимальный Docker-setup отдельным атомарным коммитом + тесты; reviewer проверяет reproducibility, безопасность и volume layout; QA прогоняет Docker build/test и проверяет, что хостовый npm не понадобился. Designer не проверяет визуал до появления UI. PM фиксирует решение, фактические команды/результаты, 10% резерв и следующий шаг. Перед продолжением LC-002/003 обеспечить рабочий контейнерный каркас либо явно зафиксировать блокер.
+## Proposed LC-001 implementation
+1. Check Docker/Compose availability and access. If Docker Desktop is installed with the engine stopped, record this and restore operation within existing permissions. Never install a third-party runtime without approval.
+2. Add a Dockerfile with pinned Node/npm versions and a separate build stage/service with compatible JDK, Android SDK and Gradle wrapper per Expo/RN requirements. Use official base images and package sources. Verify host architecture.
+3. Add compose.yaml, .dockerignore and a README with commands for starting containers, installing dependencies, typecheck, lint, tests and APK builds. The Programmer selects service names and exact commands and verifies them by running them.
+4. Host source files may be mounted for editing. Keep node_modules and npm/Gradle caches in scoped named volumes or the Docker image. Keep dependencies out of the host project root. Track container-generated package-lock.json and configuration files in Git. Export APKs and reports to a separate artifacts/ directory via bind mount or docker cp. Keep secrets and signing keys out of images and logs.
+5. Stop ongoing local npm commands. If node_modules existed before this decision, exclude it from Git and never use it. Avoid uncontrolled process interruption. Remove old generated dependencies safely and separately only after confirming nobody needs them. Never delete other projects' source files or caches.
+6. The Programmer creates a minimal Docker setup and tests in a separate atomic commit. The Reviewer checks reproducibility, security and volume layout. QA runs Docker build/test and verifies that host npm was unnecessary. The Designer defers visual review until UI exists. PM records the decision, actual commands/results, 10% reserve and next step. Establish a working container scaffold or explicitly record the blocker before continuing LC-002/003.
 
-## Приёмка
-- На хосте с Docker и Git можно запустить документированные команды, получить тесты и APK без установки npm-пакетов и Android build toolchain на хост.
+## Acceptance
+- A host with Docker and Git can run the documented commands, execute tests and produce the APK without installing npm packages or the Android build toolchain on the host.
 - Docker build uses lockfile, no secret leakage, no privileged/container socket mounting; node_modules isolated from host.
-- Release APK по-прежнему работает без сети и сервера; фактические UI-тесты выполняются на доступном устройстве/эмуляторе без ложных PASS.
+- The release APK still works without a network or server. Perform actual UI tests on an available device/emulator without false PASS results.

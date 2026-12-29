@@ -1,18 +1,18 @@
-# MVP — утверждённый визуальный эталон и UI/UX acceptance gate
+# MVP approved visual reference and UI/UX acceptance gate
 
-Решение владельца 28.12.2026: макет Apple / Notion Minimal утверждён как ориентир для MVP. Не заменять его другим стилем без согласования. Более выразительную визуальную полировку отнести к [V2](v2-visual-polish.md).
+On 28.12.2026 the owner approved the Apple / Notion Minimal mockup as the MVP reference. Never substitute another style without approval. Reserve more expressive visual polish for [V2](v2-visual-polish.md).
 
-**Оригинал:** [утверждённый макет (Главная, Библиотека, Повторение)](design-reference/mvp-apple-notion.png).
-Макет схематичный: числа, демонстрационные карточки и подписи не являются требованиями к данным. Четыре вкладки и поведение — по [ui-design.md](ui-design.md) и требованиям проекта. Светлую и тёмную темы проверять отдельно; тёмная использует утверждённую структуру и существующие семантические цвета, а не буквальное копирование белого фона.
+**Original** [approved mockup (Главная, Библиотека, Повторение)](design-reference/mvp-apple-notion.png).
+The mockup is schematic. Numbers, example cards and labels are illustrative data. Follow [ui-design.md](ui-design.md) and project requirements for the four tabs and behavior. Verify light and dark themes separately. Use the approved structure and existing semantic colors in dark mode without copying the white background.
 
-## Обязательная проверка UI/UX Designer
+## Mandatory UI/UX Designer review
 
-PM включает этот чек-лист в критерии приёмки каждой UI-задачи. Designer проверяет фактические скриншоты Android из собранного приложения и сравнивает их с эталоном; при отсутствии скриншотов вердикт BLOCKED, при отсутствии UI-изменений N/A.
+PM includes this checklist in every UI task's acceptance criteria. The Designer compares actual Android screenshots of the built app with the reference. Mark BLOCKED if screenshots are missing and N/A if the UI is unchanged.
 
-- Геометрия: единая сетка отступов по токенам (базовый шаг 8 dp, половинный 4 dp для мелких деталей); горизонтальное поле 16 dp; одинаковые поля у соседних блоков, совпадающие оси, линии заголовков/текста, центры и базовые линии. Не допускаются случайные 1–3 dp сдвиги, неравные интервалы, перекошенные иконки и карточки, за исключением объяснённой оптической коррекции.
-- Иерархия: одинаковая типографика для одинаковых уровней, согласованные размеры элементов и иконок, радиусы 12 dp, единый стиль границ, контраста и акцентов. Проверить геометрическое и оптическое выравнивание текста, иконок и кнопок; зоны нажатия минимум 48 × 48 dp.
-- Адаптивность: проверить размеры в dp с учётом плотности экрана, safe area, отсутствие обрезки, наложений, горизонтального переполнения, слишком тесных элементов на компактном экране и при увеличенном системном шрифте. Длинные названия, пустые состояния, ошибки, категории нескольких уровней и клавиатура не должны ломать сетку.
-- Визуальная проверка обеих тем: навигация, общий ритм, читаемость, контраст, размеры и положение интерактивных элементов. Проверить все изменённые экраны, а не только один удачный скриншот.
-- Не требовать буквального pixel-perfect совпадения с иллюстрацией: приоритеты — согласованная композиция, измеряемая геометрия, доступность и реальные функции MVP.
+- Use one token-based spacing grid (8 dp base step, 4 dp half step for fine details), a 16 dp horizontal margin and equal margins for adjacent blocks. Align axes, headings, text lines, centers and baselines. Reject arbitrary 1–3 dp offsets, unequal spacing and skewed icons or cards unless justified by a documented optical correction.
+- Maintain hierarchy with consistent typography at each level, coordinated component and icon sizes, 12 dp radii and consistent borders, contrast and accents. Verify geometric and optical alignment of text, icons and buttons. Require touch targets of at least 48 × 48 dp.
+- Check responsiveness in dp, accounting for display density and safe areas. Check for clipping, overlap, horizontal overflow and crowding on compact screens and with enlarged system fonts. Long names, empty states, errors, nested categories and the keyboard must preserve the grid.
+- Visually inspect navigation, overall rhythm, readability, contrast and interactive element sizes and positions in both themes. Check every changed screen, going beyond a single successful screenshot.
+- Avoid requiring pixel-perfect reproduction of the illustration. Prioritize the agreed composition, measurable geometry, accessibility and actual MVP functionality.
 
-Designer передаёт PM и Programmer короткий отчёт по каждому экрану: скриншот/размер устройства, сравнение с эталоном, конкретная проблема (координаты/измеренный и ожидаемый отступ по возможности), severity, предлагаемое исправление и PASS/FAIL/BLOCKED/N/A. Programmer исправляет, Designer самостоятельно перепроверяет изменённые экраны. PM не принимает UI-задачу с FAIL или BLOCKED, не выдаёт незапущенную проверку за PASS.
+The Designer sends PM and Programmer a short report per screen with screenshot/device size, reference comparison, specific issue (coordinates and measured versus expected spacing where possible), severity, proposed fix and PASS/FAIL/BLOCKED/N/A. The Programmer makes fixes and the Designer independently rechecks changed screens. PM rejects UI tasks with FAIL or BLOCKED and never reports PASS for an unperformed check.

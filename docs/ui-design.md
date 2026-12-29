@@ -1,35 +1,35 @@
-# LC-002 — интерфейс MVP
+# LC-002 — MVP interface
 
-Владелец согласовал направление MVP — минималистичный интерфейс и четыре нижние вкладки. Детали ниже предложены UI/UX Designer. Бренд и визуальная полировка отложены.
+The owner approved a minimalist MVP interface with four bottom tabs. The UI/UX Designer proposed the details below. Branding and visual polish are deferred.
 
-## Навигация
+## Navigation
 
-Внизу четыре вкладки в порядке слева направо.
+The four bottom tabs appear in the following order from left to right.
 
-| Вкладка | Назначение |
+| Tab | Purpose |
 | --- | --- |
-| Главная | Повторения и учебные программы. Пока нет карточек, заголовок «Начните с первой карточки» и кнопка перехода в библиотеку. |
-| Библиотека | Темы и карточки. С LC-003 тему можно создать в редакторе. |
-| Статистика | Результаты обучения. До первой попытки показать пустое состояние. |
-| Настройки | Выбор оформления. Приложение сохраняет выбор после перезапуска. |
+| Главная | Reviews and study programs. When there are no cards, show the heading «Начните с первой карточки» and a button to open the library. |
+| Библиотека | Topics and cards. Starting with LC-003, users can create topics in the editor. |
+| Статистика | Study results. Show an empty state until the first attempt. |
+| Настройки | Theme selection. The app preserves the choice across restarts. |
 
-Редакторы карточек и учебных программ, а также обучение открываются на весь экран. С LC-005 импорт и экспорт доступны из библиотеки и настроек. Действия появляются только по мере реализации.
+Card and study program editors and study sessions open full screen. Starting with LC-005, import and export are accessible from the library and settings. Show actions only as they are implemented.
 
-## Оформление и доступность
+## Appearance and accessibility
 
-Режимы оформления — системный, светлый и тёмный. В системном режиме приложение следует теме устройства.
+Offer system, light and dark modes. System mode follows the device theme.
 
-| Элемент | Светлая тема | Тёмная тема |
+| Element | Light theme | Dark theme |
 | --- | --- | --- |
-| Фон | #F8FAFC | #101318 |
-| Поверхность | #FFFFFF | #1B2029 |
-| Текст | #172033 | #F1F5F9 |
-| Акцент | #17499B | #93BBFF |
-| Текст на акцентной кнопке | #FFFFFF | #102A52 |
+| Background | #F8FAFC | #101318 |
+| Surface | #FFFFFF | #1B2029 |
+| Text | #172033 | #F1F5F9 |
+| Accent | #17499B | #93BBFF |
+| Accent button text | #FFFFFF | #102A52 |
 
-Поля экрана 16 dp, радиус скругления 12 dp. Заголовок 24 sp, основной текст 16 sp. Зоны нажатия не меньше 48 × 48 dp. В TalkBack должны быть понятны назначение элементов, выбранная вкладка и текущий режим оформления.
+Use 16 dp screen margins and a 12 dp corner radius. Set headings to 24 sp and body text to 16 sp. Touch targets must be at least 48 × 48 dp. TalkBack must clearly communicate each element's purpose, the selected tab and the current appearance mode.
 
 
-## Утверждённый визуальный эталон MVP
+## Approved MVP visual reference
 
-Владелец утвердил схематичный Apple / Notion Minimal; обязательные критерии и ссылка на оригинал: [MVP visual acceptance gate](mvp-design-acceptance.md). Геометрия и сравнение реальных Android-скриншотов входят в приёмку Designer. V2 — отдельная визуальная полировка.
+The owner approved the schematic Apple / Notion Minimal mockup. See [MVP visual acceptance gate](mvp-design-acceptance.md) for mandatory criteria and the original reference. Designer acceptance includes geometry checks and comparison of actual Android screenshots. Further visual polish belongs to V2.

@@ -1,121 +1,121 @@
 # Learning Cards
 
-Рабочее название персонального приложения для обучения карточками и тестами, подготовки к собеседованиям и повторения материала по FSRS. Android MVP полностью офлайн: один локальный профиль, SQLite, учебные программы, категории и подкатегории, CSV, статистика и локальные напоминания.
+Working title for a personal app for studying with flashcards and quizzes, preparing for interviews and reviewing material with FSRS. The Android MVP runs entirely offline with one local profile, SQLite, study programs, categories and subcategories, CSV, statistics and local reminders.
 
-**Выбранная архитектура:** React Native + Expo + TypeScript; общая клиентская логика в монорепозитории с будущими web/desktop. Отдельный будущий backend: микросервисы FastAPI/PostgreSQL, без разработки или сетевых зависимостей в MVP.
+**Selected architecture** uses React Native + Expo + TypeScript. A monorepo shares client logic with future web/desktop clients. A separate future backend will use FastAPI/PostgreSQL microservices. The MVP excludes backend development and network dependencies.
 
-- [Требования MVP](docs/requirements.md)
-- [Архитектура](docs/architecture.md)
-- [Решения и открытые вопросы](docs/decisions.md)
-- [Инструкции агентов](AGENTS.md)
-- [Текущий статус](docs/project-status.md)
-- [Пример CSV](examples/cards.csv)
+- [MVP requirements](docs/requirements.md)
+- [Architecture](docs/architecture.md)
+- [Decisions and open questions](docs/decisions.md)
+- [Agent instructions](AGENTS.md)
+- [Current status](docs/project-status.md)
+- [Sample CSV](examples/cards.csv)
 
-## Проверка каркаса LC-001
+## LC-001 scaffold verification
 
-В корне проекта с Docker Compose v2 выполните
+From the project root, run the following with Docker Compose v2
 
 ```sh
 docker compose build check
 docker compose up --abort-on-container-exit --exit-code-from check check
 ```
 
-Повторяйте сборку после изменения файлов. Первая сборка скачивает образ Node и
-TypeScript по lockfile. Сервис без сети устанавливает зависимости из кэша образа
-в именованный том, проверяет типы пакетов хранения и категорий, запускает
-тесты SQLite и обработки путей категорий.
-Для отдельной проверки типов после первого запуска сервиса выполните `docker compose run --rm check npm run typecheck`.
-Установка Node на хосте не нужна.
+Rebuild after changing files. The initial build downloads the Node image and
+installs TypeScript from the lockfile. The offline service installs dependencies
+from the image cache into a named volume, type-checks the storage and category
+packages and tests SQLite and category path handling.
+For a separate type check after the first service run, use `docker compose run --rm check npm run typecheck`.
+No host Node installation is required.
 
-### Линтинг JS и TypeScript
+### JS and TypeScript linting
 
-Из корня проекта запустите
+Run the following from the project root
 
 ```sh
 docker compose run --rm --build lint
 ```
 
-Отдельный образ устанавливает Biome 2.6.12 по `tools/lint/package-lock.json`.
-При запуске сеть отключена. Линтер проверяет файлы JS, CJS, TS и TSX в
-`apps/mobile`, `packages`, `tests` и `tools/fsrs-smoke`. Ошибки и предупреждения
-завершают команду с ненулевым кодом. Информационные рекомендации остаются
-в сводке. Файлы на хосте не меняются. Линтинг запускается отдельно от `check`.
+A separate image installs Biome 2.6.12 from `tools/lint/package-lock.json`.
+Networking is disabled at runtime. The linter checks JS, CJS, TS and TSX files in
+`apps/mobile`, `packages`, `tests` and `tools/fsrs-smoke`. Errors and warnings
+cause a nonzero exit code. Informational suggestions remain in the summary.
+Host files stay unchanged. Linting runs separately from `check`.
 
-## Мобильное приложение
+## Mobile app
 
-Сборка для тестового эмулятора x86_64 из корня проекта
+Build for the x86_64 test emulator from the project root
 
 ```sh
 docker compose run --rm --build mobile
 ```
 
-Docker устанавливает зависимости по корневому lockfile, собирает исходные
-SQL из `packages/storage/migrations` в локальный ресурс, проверяет TypeScript
-и выполняет тесты выбора темы и контраста без сети. Для этих проверок без APK выполните
+Docker installs dependencies from the root lockfile, bundles the original
+SQL from `packages/storage/migrations` as a local asset, checks TypeScript
+and runs theme selection and contrast tests offline. To run these checks without building an APK, use
 `docker build --target checked -f apps/mobile/Dockerfile .`.
-В процессе сборки Android требуется сеть для зависимостей Gradle, NDK и CMake.
-Два APK с локальным JS подписываются временным ключом для тестирования.
-При смене ключа обновление установленной версии невозможно. Перед удалением
-прежнего пакета учтите, что Android удалит и его данные.
+The Android build requires network access for Gradle dependencies, NDK and CMake.
+A temporary test key signs two APKs with bundled JS.
+Changing the key prevents updating the installed version. Before uninstalling
+an earlier package, remember that Android will also delete its data.
 
-| Файл в `artifacts/mobile/` | Пакет | Назначение |
+| File in `artifacts/mobile/` | Package | Purpose |
 | --- | --- | --- |
-| `learning-cards-release.apk` | `com.learningcards.mobile` | Проверка первого запуска в авиарежиме, отладка выключена |
-| `learning-cards-qa.apk` | `com.learningcards.mobile.qa` | Отдельная отлаживаемая сборка для проверки через `run-as` |
+| `learning-cards-release.apk` | `com.learningcards.mobile` | First launch in airplane mode with debugging disabled |
+| `learning-cards-qa.apk` | `com.learningcards.mobile.qa` | Separate debuggable build for checks via `run-as` |
 
-Перед экспортом проверяются подпись, пакет, наличие JS, режим отладки,
-отсутствие INTERNET и отключённый Android Auto Backup в обоих манифестах.
-При запуске приложение открывает файл `files/SQLite/learning-cards.db`,
-применяет недостающие миграции и закрывает соединение после проверки.
-При успешном запуске открывается «Главная». Вкладки «Библиотека» и «Статистика»
-показывают пустые состояния. Кнопка «Назад» возвращает к предыдущей вкладке.
-В настройках выберите светлую, тёмную или системную тему. Выбор хранится
-на устройстве в `expo-sqlite/kv-store` и сохраняется при перезапуске.
+Before export, checks verify signatures, package names, bundled JS, debugging mode,
+absence of INTERNET and disabled Android Auto Backup in both manifests.
+At startup the app opens `files/SQLite/learning-cards.db`,
+applies missing migrations and closes the connection after verification.
+Successful startup opens «Главная». The «Библиотека» and «Статистика» tabs
+show empty states. The «Назад» button returns to the previous tab.
+Choose light, dark or system theme in settings. The choice is stored
+on the device in `expo-sqlite/kv-store` and survives a restart.
 
-Для проверки QA используйте только отдельный тестовый пакет на эмуляторе.
-После успешного запуска остановите приложение и через
-`run-as com.learningcards.mobile.qa` проверьте файл до и после перезапуска.
-Для проверки ошибки при остановленном приложении временно переименуйте файл
-в свободное имя в том же каталоге и создайте на исходном месте пустой каталог.
-Откройте приложение, дождитесь сообщения об ошибке, удалите только этот
-пустой каталог, верните файлу исходное имя и нажмите «Повторить».
-Должна открыться «Главная» с кнопкой «Открыть библиотеку».
+For QA, use only the separate test package on the emulator.
+After successful launch, stop the app and use
+`run-as com.learningcards.mobile.qa` to inspect the file before and after restart.
+To test failure handling with the app stopped, temporarily rename the file
+to an unused name in the same directory and create an empty directory at the original path.
+Open the app, wait for the error message, remove only that
+empty directory, restore the original filename and tap «Повторить».
+«Главная» should open with the «Открыть библиотеку» button.
 
-## Проверка FSRS и компилятора Hermes
+## Verifying FSRS and the Hermes compiler
 
-В корне проекта выполните
+Run the following from the project root
 
 ```sh
 docker compose build fsrs-smoke
 docker compose run --rm fsrs-smoke
 ```
 
-Отдельный сервис для Linux x86-64 скачивает зависимости при сборке по
-`tools/fsrs-smoke/package-lock.json`. Основной сервис `check` их не использует.
-При запуске сеть отключена. Проверка сверяет версии React, React Native и
-expo-sqlite с Expo, а компилятор Hermes с React Native. Затем esbuild собирает
-браузерный пакет ES2019 с ts-fsrs. Node выполняет его с фиксированным временем
-и проверяет, что для новой карточки Again назначает повторение раньше Good.
-Hermes компилирует тот же пакет в HBC. Исполнение байткода, работа SQLite
-на устройстве и офлайн-запуск APK требуют отдельной проверки на Android.
+A separate Linux x86-64 service downloads build dependencies from
+`tools/fsrs-smoke/package-lock.json`. The main `check` service does not use them.
+Networking is disabled at runtime. The check compares React, React Native and
+expo-sqlite versions against Expo and the Hermes compiler against React Native. Then esbuild creates
+an ES2019 browser bundle with ts-fsrs. Node runs it with a fixed clock
+and verifies that Again schedules a new card for review sooner than Good.
+Hermes compiles the same bundle to HBC. Bytecode execution, on-device SQLite
+and offline APK launch require separate Android verification.
 
-## Диагностический APK для эмулятора x86_64
+## Diagnostic APK for the x86_64 emulator
 
 ```sh
 docker compose run --rm --build android-smoke
 ```
 
-Сборка использует тот же lockfile, локальный шаблон Expo, Android SDK 37.0
-и именованный том для кэша Gradle. Сеть нужна для загрузки образов и
-зависимостей. В каждом новом контейнере Gradle дополнительно скачивает
-NDK 27.1.12297006 и CMake 3.22.1. После проверки подписи, имени пакета и
-отсутствия разрешения INTERNET скрипт копирует release APK в
+The build uses the same lockfile, a local Expo template, Android SDK 37.0
+and a named Gradle cache volume. Network access is required to download images and
+dependencies. In every new container Gradle also downloads
+NDK 27.1.12297006 and CMake 3.22.1. After verifying the signature, package name and
+absence of the INTERNET permission, the script copies the release APK to
 `artifacts/android-smoke/learning-cards-smoke.apk`.
 
-Это отдельное приложение `com.learningcards.offlinesmoke` для диагностики.
-Каждая сборка получает временный тестовый ключ. Для повторной установки при
-несовпадении подписей потребуется удалить предыдущий диагностический пакет
-с тестового эмулятора. На первом запуске в авиарежиме проверьте на экране
-`Hermes OK`, `FSRS Again +60s`, `FSRS Good +600s` и `SQLite <версия> OK`.
-Проверка SQLite записывает срок в базу в памяти и читает его обратно.
-Сохранение между запусками и пользовательские сценарии проверяются отдельно.
+The separate `com.learningcards.offlinesmoke` app provides diagnostics.
+Each build receives a temporary test key. If signatures differ, reinstalling
+requires uninstalling the previous diagnostic package
+from the test emulator. On first launch in airplane mode, check the screen for
+`Hermes OK`, `FSRS Again +60s`, `FSRS Good +600s` and `SQLite <версия> OK`.
+The SQLite check writes a due date to an in-memory database and reads it back.
+Verify persistence across launches and user scenarios separately.
