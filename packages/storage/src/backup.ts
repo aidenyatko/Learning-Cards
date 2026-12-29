@@ -190,9 +190,10 @@ export function backupRepository(db: LibraryDatabase, profile: string, transacti
       return {
         cards: data.cards.length, categories: data.categories.length, reviews: data.review_history.length,
         programs: data.study_programs.length,
-        confirm: () => {
+        confirm: (beforeReplace?: () => void) => {
           transaction(() => {
             check(!used && snapshot() === original)
+            beforeReplace?.()
             replace(data)
           })
           used = true

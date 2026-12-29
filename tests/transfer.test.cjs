@@ -62,6 +62,34 @@ test('overlapping programs keep independent schedules, reject foreign topics and
   assert.equal(library.listCards(child).length, 1)
 })
 
+test('same-ID restore requires consent reset after preview validation and before replacement', t => {
+  const { library } = setup(t)
+  const input = { ...sampleProgram(library.createCategory('Topic').id), reminder: true }
+  const id = library.programs.save(input)
+  const file = library.backup.exportFile()
+  const stale = library.backup.preview(file)
+  library.programs.save({ ...input, name: 'Existing' }, id)
+  let consent = [id]
+  let fail = true
+  function reset() {
+    if (fail) {
+      fail = false
+      throw new Error('KV write failed')
+    }
+    consent = []
+  }
+  assert.throws(() => stale.confirm(reset))
+  assert.equal(fail, true)
+  const preview = library.backup.preview(file)
+  assert.throws(() => preview.confirm(reset), /storage/)
+  assert.equal(fail, false)
+  assert.deepEqual(consent, [id])
+  assert.equal(library.programs.list()[0].name, 'Existing')
+  preview.confirm(reset)
+  assert.deepEqual(consent, [])
+  assert.deepEqual(library.programs.list(), [{ ...input, id }])
+})
+
 test('program backups restore across devices, invalidate stale previews and accept original v1', t => {
   const source = setup(t).library
   const dest = setup(t).library
