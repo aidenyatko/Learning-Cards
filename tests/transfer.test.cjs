@@ -21,6 +21,84 @@ function setup(t) {
 }
 
 const header = 'category_path,type,term,answer,wrong_1,wrong_2,wrong_3,explanation,tags\r\n'
+
+function sampleProgram(categoryId) {
+  return {
+    name: 'Утро', active: true, reminder: true, weekdays: 31, minute: 510, weeklyGoal: 3,
+    limitKind: 'cards', limitValue: 10, topics: [{ categoryId, priority: 2 }]
+  }
+}
+
+test('overlapping programs keep independent schedules, reject foreign topics and leave cards intact', t => {
+  const { library, db } = setup(t)
+  const category = library.createCategory('A').id
+  const child = library.createCategory('B', category).id
+  library.createCard(child, { type: 'flashcard', term: 'Question', answer: 'Answer' })
+  const programs = library.programs
+  const input = sampleProgram(category)
+  const id = programs.save(input)
+  const other = { ...input, name: 'Вечер', minute: 1200, limitKind: 'minutes',
+    topics: [...input.topics, { categoryId: child, priority: 3 }] }
+  const second = programs.save(other)
+  programs.save({ ...input, active: false }, id)
+  const expected = [{ ...input, id, active: false }, { ...other, id: second }]
+  assert.deepEqual(programs.list(), expected)
+  const owner = randomUUID()
+  const foreign = randomUUID()
+  db.prepare('INSERT INTO profiles VALUES (?,0,0)').run(owner)
+  db.prepare("INSERT INTO categories VALUES (?,?,NULL,'Other',0,0)").run(foreign, owner)
+  for (const invalid of [
+    { name: ' ' }, { weekdays: 128 }, { minute: -1 }, { active: 1 }, { limitKind: 'other' },
+    { weeklyGoal: 0 }, { limitValue: 1.5 }, { topics: [] }, { topics: [...input.topics, ...input.topics] },
+    { topics: [...input.topics, { categoryId: foreign, priority: 1 }] }
+  ]) {
+    assert.throws(() => programs.save({ ...input, ...invalid }, id))
+    assert.deepEqual(programs.list(), expected)
+  }
+  programs.remove(id)
+  assert.throws(() => programs.save(input, id))
+  assert.throws(() => programs.remove(id))
+  assert.deepEqual(programs.list(), expected.slice(1))
+  assert.equal(library.listCards(child).length, 1)
+})
+
+test('program backups restore across devices, invalidate stale previews and accept original v1', t => {
+  const source = setup(t).library
+  const dest = setup(t).library
+  const input = sampleProgram(source.createCategory('Topic').id)
+  const id = source.programs.save(input)
+  const text = source.backup.exportFile()
+  const preview = dest.backup.preview(text)
+  assert.equal(preview.programs, 1)
+  preview.confirm()
+  assert.deepEqual(dest.programs.list(), [{ ...input, id }])
+  const stale = dest.backup.preview(text)
+  dest.programs.save({ ...input, name: 'Updated' }, id)
+  assert.throws(() => stale.confirm())
+  const original = dest.backup.exportFile()
+  for (const mutate of [
+    x => { x.version = 1 },
+    x => { x.data.study_programs[0].minute = 1440 },
+    x => { x.data.study_programs[0].weekdays = 0 },
+    x => { x.data.program_topics = [] },
+    x => { x.data.program_topics[0].priority = 4 },
+    x => { x.data.program_topics[0].profile_id = randomUUID() },
+    x => { x.data.program_topics[0].category_id = randomUUID() }
+  ]) {
+    const bad = JSON.parse(text)
+    mutate(bad)
+    assert.throws(() => dest.backup.preview(JSON.stringify(bad)))
+    assert.equal(dest.backup.exportFile(), original)
+  }
+  const legacy = JSON.parse(text)
+  legacy.version = 1
+  delete legacy.data.study_programs
+  delete legacy.data.program_topics
+  dest.backup.preview(JSON.stringify(legacy)).confirm()
+  assert.deepEqual(dest.programs.list(), [])
+  assert.equal(dest.listCategories()[0].id, input.topics[0].categoryId)
+})
+
 const row = 'Root > Child,flashcard,"=2+2, ""text""\nnext",answer,,,,why,a;b'
 
 test('CSV preview, duplicate lines, quoting, formulas, round trip and stale confirmation', t => {

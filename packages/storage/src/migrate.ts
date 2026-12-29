@@ -5,7 +5,9 @@ export interface MigrationDatabase {
   isInTransactionSync(): boolean
 }
 
-const files = ['001_profiles_categories.sql', '002_cards.sql', '003_reviews.sql', '004_study.sql'] as const
+const files = [
+  '001_profiles_categories.sql', '002_cards.sql', '003_reviews.sql', '004_study.sql', '005_programs.sql'
+] as const
 export type MigrationFile = typeof files[number]
 
 function schemaVersion(db: MigrationDatabase): number {

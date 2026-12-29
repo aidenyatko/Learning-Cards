@@ -1,9 +1,10 @@
 import { normalizeCategoryName } from '@learning-cards/categories'
 import { validateCard } from './cards.ts'
 import type { LibraryDatabase } from './library.ts'
+import { maxPrograms, maxTopics, programName } from './programs.ts'
 import { algorithm, schedule, type Memory } from './schedule.ts'
 
-// Only this fixed schema supplies SQL identifiers. Programs have no storage in schema 4.
+// Only this fixed schema supplies SQL identifiers.
 const columns = {
   profiles: 'id created_at updated_at',
   categories: 'id profile_id parent_id name created_at updated_at',
@@ -12,14 +13,17 @@ const columns = {
   review_history: 'id profile_id card_id reviewed_at rating mode card_type algorithm_version',
   review_states: 'profile_id card_id due_at state_json parameters_json algorithm_version',
   study_sessions: 'profile_id id started_at finished_at',
-  study_items: 'profile_id session_id attempt_id card_id position mode'
+  study_items: 'profile_id session_id attempt_id card_id position mode',
+  study_programs: 'id profile_id name active reminder weekdays minute weekly_goal limit_kind limit_value created_at updated_at',
+  program_topics: 'profile_id program_id category_id priority'
 }
 type Table = keyof typeof columns
 type Row = Record<string, string | number | null>
 type Data = Record<Table, Row[]>
 const tables = Object.keys(columns) as Table[]
 const nullable = new Set(['parent_id', 'explanation', 'wrong_1', 'wrong_2', 'wrong_3', 'finished_at'])
-const version = 1
+const integerFields = new Set(['position', 'active', 'reminder', 'weekdays', 'minute', 'weekly_goal', 'limit_value', 'priority'])
+const version = 2
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/
 
 function check(value: unknown): asserts value {
@@ -38,8 +42,13 @@ function decode(text: string): Data {
     else if (!string && (ch === ']' || ch === '}')) depth--
   }
   const payload = JSON.parse(text)
-  check(payload.version === version && Object.keys(payload).length === 2)
+  check((payload.version === version || payload.version === 1) && Object.keys(payload).length === 2)
   const data: Data = payload.data
+  if (payload.version === 1) {
+    check(Object.keys(data).length === tables.length - 2)
+    data.study_programs = []
+    data.program_topics = []
+  }
   check(Object.keys(data).length === tables.length)
   const owner = data.profiles[0]?.id
   check(data.profiles.length === 1)
@@ -51,19 +60,28 @@ function decode(text: string): Data {
       for (const field of fields) {
         const value = row[field]
         if (value === null && nullable.has(field)) continue
-        if (field.endsWith('_at') || field === 'position') {
+        if (field.endsWith('_at') || integerFields.has(field)) {
           check(typeof value === 'number' && Number.isSafeInteger(value) && Math.abs(value) <= 8640000000000000)
         } else {
           check(typeof value === 'string' && !value.includes('\0') && value.length <= 131072)
           if (field === 'id' || field.endsWith('_id')) check(uuid.test(value))
           if (field === 'profile_id') check(value === owner)
-          if (field === 'name') check(normalizeCategoryName(value) === value)
+          if (field === 'name') check((table === 'study_programs' ? programName(value) : normalizeCategoryName(value)) === value)
           if (field === 'tag') check(value.trim() === value && value !== '' && value.normalize('NFC') === value)
           if (field === 'type' || field === 'card_type') check(value === 'flashcard')
           if (field === 'algorithm_version') check(value === algorithm)
         }
       }
     }
+  }
+  check(data.study_programs.length <= maxPrograms)
+  const topicCounts = new Map<unknown, number>()
+  for (const row of data.program_topics) {
+    topicCounts.set(row.program_id, (topicCounts.get(row.program_id) ?? 0) + 1)
+  }
+  for (const row of data.study_programs) {
+    const total = topicCounts.get(row.id) ?? 0
+    check(total > 0 && total <= maxTopics)
   }
   for (const row of data.cards) {
     validateCard({ type: 'flashcard', term: String(row.term), answer: String(row.answer),
@@ -165,6 +183,7 @@ export function backupRepository(db: LibraryDatabase, profile: string, transacti
       let used = false
       return {
         cards: data.cards.length, categories: data.categories.length, reviews: data.review_history.length,
+        programs: data.study_programs.length,
         confirm: () => {
           transaction(() => {
             check(!used && snapshot() === original)
