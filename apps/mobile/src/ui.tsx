@@ -17,11 +17,15 @@ export function useAppearance() {
   return value
 }
 
-export function Page({ title, children }: { title: string; children: ReactNode }) {
+export function Page({ title, children, bottomInset = false }: {
+  title: string
+  children: ReactNode
+  bottomInset?: boolean
+}) {
   const { colors } = useAppearance()
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.background }}>
-      <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1 }}>
+      <SafeAreaView edges={bottomInset ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']} style={{ flex: 1 }}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
           {children}

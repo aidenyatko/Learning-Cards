@@ -11,6 +11,7 @@
 !apps/mobile/modules/local-files/android/build.gradle
 !apps/mobile/modules/local-files/android/src/main/AndroidManifest.xml
 !apps/mobile/modules/local-files/android/src/main/java/cards/files/LocalFilesModule.kt
+!apps/mobile/modules/local-files/android/src/main/java/cards/files/Reminders.kt
 !apps/mobile/tests/**/*.test.cjs
 !apps/mobile/build.sh
 !apps/mobile/bundle-migrations.cjs

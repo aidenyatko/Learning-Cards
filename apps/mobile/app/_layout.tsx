@@ -1,11 +1,12 @@
 import { migrate } from '@learning-cards/storage/src/migrate'
 import { openLibrary } from '@learning-cards/storage/src/library'
 import { LibraryContext, ReloadContext, newId } from '../src/library'
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router'
+import { DarkTheme, DefaultTheme, ThemeProvider, useRouter } from 'expo-router'
+import { listenLessons } from '../src/reminders'
 import { Tabs } from 'expo-router/js-tabs'
 import { openDatabaseSync } from 'expo-sqlite'
 import Storage from 'expo-sqlite/kv-store'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { StatusBar, Text, useColorScheme } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import migrations from '../migrations.json'
@@ -21,6 +22,13 @@ const tabs = [
 ] as const
 
 function Navigation() {
+  const library = useContext(LibraryContext)
+  const router = useRouter()
+  useEffect(() => {
+    if (library) return listenLessons(library, id => router.navigate({
+      pathname: '/', params: { lesson: id, lessonTap: String(Date.now()) }
+    }))
+  }, [library, router])
   const { colors } = useAppearance()
   const insets = useSafeAreaInsets()
   return (

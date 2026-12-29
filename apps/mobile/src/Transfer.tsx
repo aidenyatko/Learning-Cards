@@ -5,6 +5,7 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from './icons'
 import { LibraryContext, ReloadContext } from './library'
+import { resetReminders } from './reminders'
 import { Action, useAppearance } from './ui'
 
 type Library = ReturnType<typeof openLibrary>
@@ -59,10 +60,11 @@ export function Transfer() {
     if (locked.current) return
     locked.current = true
     try {
-      item.confirm()
+      if ('reviews' in item) item.confirm(() => resetReminders(library!))
+      else item.confirm()
       changed.current = true
       setPreview(null)
-      notify('reviews' in item ? 'Данные восстановлены.' : 'Карточки импортированы.')
+      notify('reviews' in item ? 'Данные восстановлены. Напоминания можно включить в программах.' : 'Карточки импортированы.')
     } catch {
       notify('Не удалось сохранить данные. Повторите попытку или выберите файл заново.')
     } finally {

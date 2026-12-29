@@ -18,6 +18,21 @@ class LocalFilesModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("LocalFiles")
+    Events("lesson")
+    Function("notificationsAllowed") { Reminders.allowed(requireNotNull(appContext.reactContext)) }
+    Function("syncLessons") { plan: String ->
+      Reminders.sync(requireNotNull(appContext.reactContext), plan)
+    }
+    Function("initialLesson") {
+      val activity = appContext.currentActivity
+      val id = activity?.let { Reminders.tap(it, it.intent) }
+      activity?.intent?.removeExtra("lesson_token")
+      id
+    }
+    OnNewIntent { intent ->
+      val id = appContext.reactContext?.let { Reminders.tap(it, intent) }
+      if (id != null) sendEvent("lesson", mapOf("id" to id))
+    }
 
     AsyncFunction("pick") { csv: Boolean, text: String?, promise: Promise ->
       val activity = appContext.currentActivity

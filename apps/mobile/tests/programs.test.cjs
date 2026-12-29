@@ -2,6 +2,20 @@ const assert = require('node:assert/strict')
 const { test } = require('node:test')
 const { parseTime, clockTime, secondsLeft } = require('../src/programTime.ts')
 
+test('only active local opt-ins schedule alarms and resolve taps', () => {
+  const { reminderPlan, resolveTap } = require('../src/reminderPlan.ts')
+  const rows = [
+    { id: 'a', active: true, reminder: true, weekdays: 31, minute: 540, name: 'Private' },
+    { id: 'b', active: false, reminder: true, weekdays: 1, minute: 0 },
+    { id: 'c', active: true, reminder: false, weekdays: 2, minute: 60 }
+  ]
+  assert.deepEqual(reminderPlan(rows, []), [])
+  assert.deepEqual(reminderPlan(rows, ['a', 'b', 'c']), [{ id: 'a', weekdays: 31, minute: 540 }])
+  assert.equal(resolveTap(rows, ['a'], 'a'), 'a')
+  for (const id of ['b', 'c', 'deleted', null]) assert.equal(resolveTap(rows, ['a', 'b', 'c'], id), null)
+  assert.equal(resolveTap(rows, [], 'a'), null)
+})
+
 test('an expired submission never claims that the last answer was saved', () => {
   const { completionMessage } = require('../src/programTime.ts')
   assert.match(completionMessage(false), /не сохранён/)

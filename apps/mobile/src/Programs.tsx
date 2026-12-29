@@ -1,7 +1,9 @@
 import type { Program, ProgramInput } from '@learning-cards/storage/src/programs'
 import type { StudyOptions } from '@learning-cards/storage/src/study'
-import { type ContextType, useMemo, useState } from 'react'
-import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { type ContextType, useEffect, useMemo, useState } from 'react'
+import { Alert, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
+import { useLocalSearchParams } from 'expo-router'
+import { optedIn, reconcile, requestReminders } from './reminders'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import type { LibraryContext } from './library'
 import { Link } from './NodeCards'
@@ -31,11 +33,12 @@ function Choice({ label, selected, press }: { label: string, selected: boolean, 
   </Pressable>
 }
 
-function Editor({ topics, program, save, close }: Pick<Props, 'topics'> & {
+function Editor({ topics, program, save, close, library }: Pick<Props, 'topics' | 'library'> & {
   program: Program | null, save: (input: ProgramInput) => void, close: () => void
 }) {
   const { colors } = useAppearance()
-  const [draft, setDraft] = useState<ProgramInput>(program ?? initial)
+  const [draft, setDraft] = useState<ProgramInput>(() => program ?
+    { ...program, reminder: program.reminder && optedIn(library, program.id) } : initial)
   const [time, setTime] = useState(clockTime(draft.minute))
   const [goal, setGoal] = useState(String(draft.weeklyGoal))
   const [limit, setLimit] = useState(String(draft.limitValue))
@@ -54,7 +57,7 @@ function Editor({ topics, program, save, close }: Pick<Props, 'topics'> & {
   }
   return <Modal onRequestClose={close} statusBarTranslucent navigationBarTranslucent>
     <SafeAreaProvider>
-      <Page title={program ? 'Изменить программу' : 'Новая программа'}>
+      <Page bottomInset title={program ? 'Изменить программу' : 'Новая программа'}>
         <TextInput accessibilityLabel="Название" placeholder="Название" placeholderTextColor={colors.secondary}
           style={field} value={draft.name} maxLength={100} onChangeText={name => update({ name })} />
         <View style={styles.group}>
@@ -95,6 +98,24 @@ function Editor({ topics, program, save, close }: Pick<Props, 'topics'> & {
             Время идёт и на паузе. В занятии до 100 карточек.
           </Text>}
         </View>
+        <View style={styles.group}>
+          <Pressable accessibilityRole="switch" accessibilityLabel="Напоминание"
+            accessibilityState={{ checked: draft.reminder }}
+            style={{ flexDirection: 'row', minHeight: 48, alignItems: 'center' }}
+            onPress={async () => {
+              if (draft.reminder) return update({ reminder: false })
+              try {
+                if (await requestReminders()) return update({ reminder: true })
+              } catch { /* Show the same non-sensitive message for unavailable notification service. */ }
+              Alert.alert('Уведомления недоступны', 'Проверьте разрешение Android. Программу можно сохранить без напоминания.')
+            }}>
+            <Text style={[heading, { flex: 1 }]}>Напоминание</Text>
+            <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+              <Switch accessible={false} value={draft.reminder} />
+            </View>
+          </Pressable>
+          <Text style={{ color: colors.secondary, fontSize: 16 }}>В выбранные дни на этом устройстве. Android может задержать уведомление.</Text>
+        </View>
         <Action label="Сохранить" onPress={confirm} />
         <Link label="Отмена" press={close} />
       </Page>
@@ -106,6 +127,10 @@ export function Programs({ library, topics, pending, start, refresh }: Props) {
   const { colors } = useAppearance()
   const [editor, setEditor] = useState<Program | null>()
   const [selected, select] = useState('')
+  const { lesson, lessonTap } = useLocalSearchParams<{ lesson?: string, lessonTap?: string }>()
+  useEffect(() => {
+    if (typeof lesson === 'string') select(lesson)
+  }, [lesson, lessonTap])
   const rows = useMemo(() => {
     try {
       return library.programs.list().map(program => ({
@@ -116,7 +141,9 @@ export function Programs({ library, topics, pending, start, refresh }: Props) {
   const copy = { fontSize: 16, color: colors.secondary }
   function save(input: ProgramInput, id?: string) {
     try {
-      select(library.programs.save(input, id))
+      const saved = library.programs.save(input, id)
+      select(saved)
+      reconcile(library, editor !== undefined && input.reminder ? saved : undefined)
       setEditor(undefined)
       refresh()
     } catch { Alert.alert('Не удалось сохранить программу', 'Проверьте темы и расписание. Можно сохранить до 100 программ.') }
@@ -127,6 +154,7 @@ export function Programs({ library, topics, pending, start, refresh }: Props) {
       { text: 'Удалить', style: 'destructive', onPress: () => {
         try {
           library.programs.remove(program.id)
+          reconcile(library)
           select('')
           refresh()
         } catch { Alert.alert('Не удалось удалить программу') }
@@ -160,6 +188,7 @@ export function Programs({ library, topics, pending, start, refresh }: Props) {
         {expanded && <>
           <Text style={copy}>{days.filter((_, i) => p.weekdays & (1 << i)).join(', ')} · {clockTime(p.minute)}</Text>
           <Text style={copy}>Занятий за неделю · {progress.weekly} из {p.weeklyGoal}</Text>
+          <Text style={copy}>Напоминание · {p.active && p.reminder && optedIn(library, p.id) ? 'включено' : 'выключено'}</Text>
           <Text style={copy}>Лимит · {p.limitValue} {p.limitKind === 'cards' ? 'карт.' : 'мин.'}</Text>
           {!progress.total ? <Text style={copy}>Добавьте карточки в выбранные темы.</Text>
             : pending ? <Text style={copy}>Сначала завершите начатое занятие. Нажмите «Продолжить» вверху.</Text>
@@ -174,7 +203,7 @@ export function Programs({ library, topics, pending, start, refresh }: Props) {
       </View>
     })}
     <Link label="+ Программа" press={() => topics.length ? setEditor(null) : Alert.alert('Сначала создайте тему в библиотеке')} />
-    {editor !== undefined && <Editor topics={topics} program={editor} close={() => setEditor(undefined)}
+    {editor !== undefined && <Editor topics={topics} program={editor} library={library} close={() => setEditor(undefined)}
       save={input => save(input, editor?.id)} />}
   </View>
 }
