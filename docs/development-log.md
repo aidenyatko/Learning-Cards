@@ -537,3 +537,9 @@ LC-006c Reviewer passed log lines 1–92, including template and decimal formatt
 LC-006c Reviewer passed lines 93–180. Group 3 roadmaps passed parity and review, committed as 6bcfe97. Programmer verified English technical comments and test titles. Runtime and fixtures unchanged.
 
 LC-006c PM completed historical development log translation through line 396 in batches 181–259 and 260–396. UI labels retained. Final review and parity checks pending.
+
+## LC-006c accepted, 29 December 2026
+
+PM accepted 08d84208bc8f4f81282dd2a64fa6d52d08fecf35 on feature/lc-006c-english-docs. LC-001 through LC-005, LC-007 and LC-006a–c accepted. Reviewer passed through line 396 and appended logs. QA passed all 15 Markdown files against dev 30409bf after accounting for 20 decimal normalizations and the translated seven-field template. Only 13 documents changed. UI and runtime security N/A. Only this checkpoint remains uncommitted, with no outstanding runtime edits.
+
+Remaining quota is 20% over 5 hours (reset 2026-12-29 18:55:07 UTC) and 60% weekly (reset 2027-01-05 01:46:58 UTC). After committing this checkpoint, verify a clean tree and fast-forward local dev. Recheck quotas before full LC-006 RC acceptance checks.

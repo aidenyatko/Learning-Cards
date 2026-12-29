@@ -1,5 +1,11 @@
 # Learning Cards — project status
 
+## LC-006c accepted, 29 December 2026
+
+PM accepted 08d84208bc8f4f81282dd2a64fa6d52d08fecf35 on feature/lc-006c-english-docs. LC-001 through LC-005, LC-007 and LC-006a–c accepted. Reviewer passed through line 396 and appended logs. QA passed all 15 Markdown files against dev 30409bf after accounting for 20 decimal normalizations and the translated seven-field template. Only 13 documents changed. UI and runtime security N/A. Only this checkpoint remains uncommitted, with no outstanding runtime edits.
+
+Remaining quota is 20% over 5 hours (reset 2026-12-29 18:55:07 UTC) and 60% weekly (reset 2027-01-05 01:46:58 UTC). After committing this checkpoint, verify a clean tree and fast-forward local dev. Recheck quotas before full LC-006 RC acceptance checks.
+
 ## LC-006c English documentation, 29 December 2026
 
 PM verified clean dev at 30409bff3ffe58c9c8862809d0d3cc96919b0738 after the LC-006b fast-forward, including accepted code 0eb89fe. Opened feature/lc-006c-english-docs from that baseline. Remaining quota is 65% over five hours and 67% weekly.
