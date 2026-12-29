@@ -34,6 +34,8 @@ export default function Statistics() {
         description="После первого занятия здесь появятся результаты повторений." />}
     </Page>
   )
+  const first = data.days[0]
+  const last = data.days[27]
   const active = data.days.filter(day => day.attempts > 0)
   return (
     <Page title="Статистика">
@@ -53,7 +55,7 @@ export default function Statistics() {
       </View>
       <View style={card}>
         <Text accessibilityRole="header" style={heading}>Активность</Text>
-        <Text style={copy}>{dateLabel(data.days[0]!.start)} – {dateLabel(data.days[27]!.start)} · дней с занятиями {active.length} из 28</Text>
+        <Text style={copy}>{first && last && `${dateLabel(first.start)} – ${dateLabel(last.start)} · `}дней с занятиями {active.length} из 28</Text>
         {[0, 7, 14, 21].map(offset => (
           <View key={offset} style={styles.row}>
             {data.days.slice(offset, offset + 7).map(day => (

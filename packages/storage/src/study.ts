@@ -137,7 +137,11 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
            LEFT JOIN review_history h ON h.profile_id = ? AND h.card_type = 'flashcard'
              AND h.reviewed_at >= d.start AND h.reviewed_at < d.stop
            GROUP BY d.start ORDER BY d.start`,
-          ...dates.slice(1).flatMap((stop, i) => [dates[i]!, stop]), profile)
+          ...dates.slice(1).flatMap((stop, i) => {
+            const start = dates[i]
+            if (start === undefined) throw new Error('Missing activity interval')
+            return [start, stop]
+          }), profile)
         return { ...cards, ...answers, difficult, days }
       })
     },

@@ -10,7 +10,8 @@ export function flatten(categories: Category[]) {
   const pending = (children.get(null) ?? []).map(row => ({ ...row, path: row.name })).reverse()
   const result: (Category & { path: string })[] = []
   while (pending.length) {
-    const row = pending.pop()!
+    const row = pending.pop()
+    if (!row) break
     result.push(row)
     for (const child of (children.get(row.id) ?? []).reverse()) {
       pending.push({ ...child, path: row.path + ' > ' + child.name })

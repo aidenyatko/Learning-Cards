@@ -46,7 +46,7 @@ function decode(text: string): Data {
   check([1, 2, version].includes(payload.version) && Object.keys(payload).length === 2)
   const data: Data = payload.data
   if (payload.version < 3) {
-    check(!Object.prototype.hasOwnProperty.call(data, 'program_runs'))
+    check(!Object.keys(data).includes('program_runs'))
     data.program_runs = []
   }
   if (payload.version === 1) {
@@ -147,14 +147,20 @@ export function backupRepository(db: LibraryDatabase, profile: string, transacti
     for (const table of tables.slice(1).reverse()) {
       db.runSync(`DELETE FROM ${table} WHERE profile_id = ?`, profile)
     }
-    const source = data.profiles[0]!
+    const source = data.profiles[0]
+    check(source)
     db.runSync('UPDATE profiles SET created_at = ?, updated_at = ? WHERE id = ?',
       Number(source.created_at), Number(source.updated_at), profile)
     for (const table of tables.slice(1)) {
       const fields = columns[table].split(' ')
       const sql = `INSERT INTO ${table} (${fields.join(',')}) VALUES (${fields.map(() => '?').join(',')})`
       for (const row of data[table]) {
-        check(db.runSync(sql, ...fields.map(key => key === 'profile_id' ? profile : row[key]!)).changes === 1)
+        const values = fields.map(key => {
+          const value = key === 'profile_id' ? profile : row[key]
+          check(value !== undefined)
+          return value
+        })
+        check(db.runSync(sql, ...values).changes === 1)
       }
     }
     check(!db.getFirstSync('PRAGMA foreign_key_check'))

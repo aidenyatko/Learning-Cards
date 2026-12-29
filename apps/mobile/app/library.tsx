@@ -20,8 +20,9 @@ type Row = Category & Topic
 type Picker = 'topic' | 'tag' | 'create' | 'move'
 
 export default function Library() {
-  const library = useContext(LibraryContext)
-  if (!library) throw new Error('Missing library provider')
+  const provider = useContext(LibraryContext)
+  if (!provider) throw new Error('Missing library provider')
+  const library = provider
   const { colors } = useAppearance()
   const [node, setNode] = useState<{ topic: Row; initial?: Flashcard; create?: boolean } | null>(null)
   const [menu, setMenu] = useState<Row | null>(null)
@@ -83,8 +84,8 @@ export default function Library() {
     if (locked.current || !form) return
     locked.current = true
     try {
-      if (form.edit) library!.editCategory(form.edit.id, name, form.edit.parentId)
-      else library!.createCategory(name, form.parent?.id ?? null)
+      if (form.edit) library.editCategory(form.edit.id, name, form.edit.parentId)
+      else library.createCategory(name, form.parent?.id ?? null)
     } catch (cause) {
       locked.current = false
       setError(messages[cause instanceof LibraryError ? cause.code : 'storage'])
@@ -125,7 +126,7 @@ export default function Library() {
     function move(target: Row | null) {
       if (!menu) return
       confirmAction('Перенести категорию?', menu.path + ' → ' + (target?.path ?? 'Верхний уровень'), 'Перенести', () => {
-        try { library!.editCategory(menu.id, menu.name, target?.id ?? null) }
+        try { library.editCategory(menu.id, menu.name, target?.id ?? null) }
         catch (cause) { Alert.alert(messages[cause instanceof LibraryError ? cause.code : 'storage']); return }
         close()
       })

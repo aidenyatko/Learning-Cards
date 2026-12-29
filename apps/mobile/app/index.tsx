@@ -21,8 +21,9 @@ type Dashboard = StudySummary & { pending: Question | null; topics: ReturnType<t
 
 export default function Home() {
   const router = useRouter()
-  const library = useContext(LibraryContext)
-  if (!library) throw new Error('Missing library provider')
+  const provider = useContext(LibraryContext)
+  if (!provider) throw new Error('Missing library provider')
+  const library = provider
   const { colors } = useAppearance()
   const [data, setData] = useState<Dashboard | null>(null)
   const [question, setQuestion] = useState<Question | null>(null)
@@ -53,7 +54,7 @@ export default function Home() {
 
   function start(program?: StudyOptions) {
     try {
-      const first = data?.pending ? library!.study.resume() : library!.study.start(program ?? options)
+      const first = data?.pending ? library.study.resume() : library.study.start(program ?? options)
       if (first) setQuestion(first)
       else if (data?.pending) refresh('Занятие уже завершено. Выберите новое.')
       else refresh('В этом режиме пока нет карточек. Выберите другую тему или тренировку.')

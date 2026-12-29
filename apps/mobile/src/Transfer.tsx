@@ -57,10 +57,10 @@ export function Transfer() {
   }
 
   function confirm(item: Preview) {
-    if (locked.current) return
+    if (!library || locked.current) return
     locked.current = true
     try {
-      if ('reviews' in item) item.confirm(() => resetReminders(library!))
+      if ('reviews' in item) item.confirm(() => resetReminders(library))
       else item.confirm()
       changed.current = true
       setPreview(null)
