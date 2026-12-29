@@ -1,5 +1,9 @@
 # Learning Cards — состояние проекта
 
+## LC-006a integration checkpoint, 2026-12-29 09:39 Kyiv
+
+Clean local dev fast-forward verified from b1c9111 to 2bb70b7518cb9eacc8ff8c484cc8471f00927020. The checkpoint branch feature/lc-006a-flashcard-csv shares this HEAD. LC-001 through LC-005, LC-007 and LC-006a remain accepted with prior checks intact. No outstanding code changes. Only this journal update awaits integration. Remaining quota 17% for five hours and 73% for the week. Resets remain 29 December 2026 at 11:48:06 UTC and 5 January 2027 at 01:46:58 UTC. Recheck limits before LC-006 MVP UI scope verification, English documentation and RC gates.
+
 ## LC-006a checkpoint, 2026-12-29 09:37 Kyiv
 
 PM accepted flashcard-only CSV feedback and regression coverage at HEAD 8529f93561605cb6bcd5a2130f7dbd4b21ebf7f6 on feature/lc-006a-flashcard-csv. LC-001 through LC-005 and LC-007 remain accepted. The existing import guard already blocked unsupported types. Designer N/A for layout. Programmer passed 10/10 Docker tests, Reviewer approved, QA passed 3/3 and Security passed 1/1. No Android CSV run in this step. Only the journals remain uncommitted. After their commit, verify a clean tree and fast-forward local dev from b1c91118179ba655cbc12a0fed40e092de9f8b2f.

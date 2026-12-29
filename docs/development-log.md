@@ -460,3 +460,7 @@ PM accepted flashcard-only CSV feedback and regression coverage at HEAD 8529f935
 Quota remaining 20% for five hours and 74% for the week. Resets are 29 December 2026 at 11:48:06 UTC and 5 January 2027 at 01:46:58 UTC respectively. Recheck before further work. Next LC-006 steps are to verify V2 controls are hidden in MVP, translate technical documentation into English and complete the full offline APK, security and visual RC gates.
 
 Designer requested clear flashcard-only feedback and removal of references to answer options from malformed-row guidance. Reviewer noted the guidance omits the requirement to leave wrong_* fields empty. QA independently checked valid round trips, mixed-file rejection, feedback and rollback in offline Docker. Pentester modeled untrusted SAF files through preview and transactional confirmation into local SQLite. The isolated test forced confirmation of mixed input and observed no writes.
+
+## LC-006a integration checkpoint, 2026-12-29 09:39 Kyiv
+
+Clean local dev fast-forward verified from b1c9111 to 2bb70b7518cb9eacc8ff8c484cc8471f00927020. The checkpoint branch feature/lc-006a-flashcard-csv shares this HEAD. LC-001 through LC-005, LC-007 and LC-006a remain accepted with prior checks intact. No outstanding code changes. Only this journal update awaits integration. Remaining quota 17% for five hours and 73% for the week. Resets remain 29 December 2026 at 11:48:06 UTC and 5 January 2027 at 01:46:58 UTC. Recheck limits before LC-006 MVP UI scope verification, English documentation and RC gates.
