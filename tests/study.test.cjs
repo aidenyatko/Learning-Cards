@@ -78,10 +78,20 @@ test('timed queue survives restart and restore, expires without rating remaining
   library.backup.preview(library.backup.exportFile()).confirm()
   assert.deepEqual(open().study.resume(), pending)
   db.prepare('UPDATE study_sessions SET started_at = ?').run(Date.now() - 61000)
+  assert.deepEqual(study.submitResult(pending, 'again'), { next: null, saved: false })
   assert.equal(study.submit(pending, 'again'), null)
   assert.equal(study.resume(), null)
   assert.equal(study.summary().unseen, 2)
   assert.equal(JSON.parse(library.backup.exportFile()).data.review_history.length, 1)
+})
+
+test('timed final answer is acknowledged and replay remains successful', t => {
+  const { study, library, root } = setup(t)
+  const programId = library.programs.save({ ...plan(library, root), limitKind: 'minutes' })
+  const question = study.start({ ...options, programId })
+  assert.deepEqual(study.submitResult(question, 'good'), { next: null, saved: true })
+  assert.deepEqual(study.submitResult(question, 'good'), { next: null, saved: true })
+  assert.equal(study.statistics().attempts, 1)
 })
 
 function setup(t) {

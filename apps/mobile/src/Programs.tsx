@@ -1,0 +1,189 @@
+import type { Program, ProgramInput } from '@learning-cards/storage/src/programs'
+import type { StudyOptions } from '@learning-cards/storage/src/study'
+import { type ContextType, useMemo, useState } from 'react'
+import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import type { LibraryContext } from './library'
+import { Link } from './NodeCards'
+import { clockTime, parseTime } from './programTime'
+import { Action, Page, useAppearance } from './ui'
+import { Icon } from './icons'
+
+type Props = {
+  library: NonNullable<ContextType<typeof LibraryContext>>
+  topics: { id: string, path: string }[]
+  pending: boolean
+  refresh: () => void
+  start: (options: StudyOptions) => void
+}
+const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+const priorities = ['Низкий', 'Обычный', 'Высокий']
+const initial: ProgramInput = {
+  name: '', active: true, reminder: false, topics: [], weekdays: 31, minute: 540,
+  weeklyGoal: 3, limitKind: 'cards', limitValue: 20
+}
+
+function Choice({ label, selected, press }: { label: string, selected: boolean, press: () => void }) {
+  const { colors } = useAppearance()
+  return <Pressable accessibilityRole="button" accessibilityState={{ selected }} onPress={press}
+    style={[styles.choice, { backgroundColor: selected ? colors.tint : colors.card, borderColor: selected ? colors.primary : colors.border }]}>
+    <Text style={{ fontSize: 16, color: selected ? colors.primary : colors.text }}>{label}</Text>
+  </Pressable>
+}
+
+function Editor({ topics, program, save, close }: Pick<Props, 'topics'> & {
+  program: Program | null, save: (input: ProgramInput) => void, close: () => void
+}) {
+  const { colors } = useAppearance()
+  const [draft, setDraft] = useState<ProgramInput>(program ?? initial)
+  const [time, setTime] = useState(clockTime(draft.minute))
+  const [goal, setGoal] = useState(String(draft.weeklyGoal))
+  const [limit, setLimit] = useState(String(draft.limitValue))
+  const field = [styles.field, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]
+  const heading = [styles.heading, { color: colors.text }]
+  const update = (patch: Partial<ProgramInput>) => setDraft(last => ({ ...last, ...patch }))
+  function confirm() {
+    const minute = parseTime(time)
+    if (!draft.name.trim()) return Alert.alert('Введите название программы')
+    if (!draft.topics.length || draft.topics.length > 100) return Alert.alert('Выберите от 1 до 100 тем')
+    if (!draft.weekdays) return Alert.alert('Выберите дни занятий')
+    if (minute === null) return Alert.alert('Введите время от 00:00 до 23:59')
+    if (!/^[1-7]$/.test(goal)) return Alert.alert('Укажите от 1 до 7 занятий в неделю')
+    if (!/^(100|[1-9]\d?)$/.test(limit)) return Alert.alert('Укажите лимит от 1 до 100')
+    save({ ...draft, minute, weeklyGoal: Number(goal), limitValue: Number(limit) })
+  }
+  return <Modal onRequestClose={close} statusBarTranslucent navigationBarTranslucent>
+    <SafeAreaProvider>
+      <Page title={program ? 'Изменить программу' : 'Новая программа'}>
+        <TextInput accessibilityLabel="Название" placeholder="Название" placeholderTextColor={colors.secondary}
+          style={field} value={draft.name} maxLength={100} onChangeText={name => update({ name })} />
+        <View style={styles.group}>
+          <Text style={heading}>Темы и приоритет</Text>
+          <Text style={{ color: colors.secondary, fontSize: 16 }}>Подтемы включаются автоматически. При пересечении действует наибольший приоритет.</Text>
+          {topics.map(topic => {
+            const current = draft.topics.find(t => t.categoryId === topic.id)
+            const rest = draft.topics.filter(t => t.categoryId !== topic.id)
+            return <View key={topic.id} style={styles.group}>
+              <Choice label={topic.path} selected={!!current} press={() =>
+                update({ topics: current ? rest : [...rest, { categoryId: topic.id, priority: 2 }] })} />
+              {current && <View style={styles.row}>{priorities.map((label, i) =>
+                <Choice key={label} label={label} selected={current.priority === i + 1}
+                  press={() => update({ topics: [...rest, { categoryId: topic.id, priority: i + 1 }] })} />)}</View>}
+            </View>
+          })}
+        </View>
+        <View style={styles.group}>
+          <Text style={heading}>Дни занятий</Text>
+          <View style={styles.row}>{days.map((label, i) =>
+            <Choice key={label} label={label} selected={!!(draft.weekdays & (1 << i))}
+              press={() => update({ weekdays: draft.weekdays ^ (1 << i) })} />)}</View>
+          <Text style={{ color: colors.text, fontSize: 16 }}>Местное время (ЧЧ:ММ)</Text>
+          <TextInput accessibilityLabel="Время занятия" style={field} maxLength={5} value={time} onChangeText={setTime} />
+          <Text style={{ color: colors.text, fontSize: 16 }}>Цель на неделю (1–7 занятий)</Text>
+          <TextInput accessibilityLabel="Цель на неделю" keyboardType="number-pad" style={field}
+            value={goal} onChangeText={setGoal} maxLength={1} />
+        </View>
+        <View style={styles.group}>
+          <Text style={heading}>Лимит занятия (1–100)</Text>
+          <View style={styles.row}>
+            <Choice label="Карточки" selected={draft.limitKind === 'cards'} press={() => update({ limitKind: 'cards' })} />
+            <Choice label="Минуты" selected={draft.limitKind === 'minutes'} press={() => update({ limitKind: 'minutes' })} />
+          </View>
+          <TextInput accessibilityLabel="Лимит занятия" keyboardType="number-pad" style={field}
+            value={limit} onChangeText={setLimit} maxLength={3} />
+          {draft.limitKind === 'minutes' && <Text style={{ color: colors.secondary, fontSize: 16 }}>
+            Время идёт и на паузе. В занятии до 100 карточек.
+          </Text>}
+        </View>
+        <Action label="Сохранить" onPress={confirm} />
+        <Link label="Отмена" press={close} />
+      </Page>
+    </SafeAreaProvider>
+  </Modal>
+}
+
+export function Programs({ library, topics, pending, start, refresh }: Props) {
+  const { colors } = useAppearance()
+  const [editor, setEditor] = useState<Program | null>()
+  const [selected, select] = useState('')
+  const rows = useMemo(() => {
+    try {
+      return library.programs.list().map(program => ({
+        program, progress: library.study.progress(program.id), next: library.programs.nextLesson(program)
+      }))
+    } catch { return null }
+  }, [library, topics])
+  const copy = { fontSize: 16, color: colors.secondary }
+  function save(input: ProgramInput, id?: string) {
+    try {
+      select(library.programs.save(input, id))
+      setEditor(undefined)
+      refresh()
+    } catch { Alert.alert('Не удалось сохранить программу', 'Проверьте темы и расписание. Можно сохранить до 100 программ.') }
+  }
+  function remove(program: Program) {
+    Alert.alert('Удалить программу?', 'Карточки и история сохранятся.', [
+      { text: 'Отмена', style: 'cancel' },
+      { text: 'Удалить', style: 'destructive', onPress: () => {
+        try {
+          library.programs.remove(program.id)
+          select('')
+          refresh()
+        } catch { Alert.alert('Не удалось удалить программу') }
+      } }
+    ])
+  }
+  return <View style={{ borderTopWidth: 1, borderColor: colors.border, paddingTop: 16, gap: 12 }}>
+    <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Учебные программы</Text>
+    {!rows && <Text style={copy}>Не удалось загрузить программы.</Text>}
+    {rows?.map(({ program: p, progress, next }) => {
+      const expanded = selected === p.id
+      const date = next === null ? null : new Date(next)
+      function launch(mode: StudyOptions['mode']) {
+        start({ mode, programId: p.id, limit: 100, categoryId: null })
+      }
+      return <View key={p.id} style={styles.group}>
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => select(expanded ? '' : p.id)}
+          style={{ flexDirection: 'row', gap: 12, alignItems: 'center', minHeight: 48 }}>
+          <Icon name="cards" color={colors.primary} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{p.name}</Text>
+            <Text style={copy}>Изучено {progress.learned} из {progress.total}</Text>
+            <View style={{ height: 4, backgroundColor: colors.border, borderRadius: 4 }}>
+              <View style={{ height: 4, backgroundColor: colors.primary, borderRadius: 4,
+                width: `${progress.total ? progress.learned * 100 / progress.total : 0}%` }} />
+            </View>
+            <Text style={copy}>{date ? `Далее · ${date.getDate()}.${String(date.getMonth() + 1).padStart(2, '0')} в ${clockTime(p.minute)}` : 'На паузе'}</Text>
+          </View>
+          <View style={{ transform: [{ rotate: expanded ? '-90deg' : '180deg' }] }}><Icon name="back" color={colors.secondary} /></View>
+        </Pressable>
+        {expanded && <>
+          <Text style={copy}>{days.filter((_, i) => p.weekdays & (1 << i)).join(', ')} · {clockTime(p.minute)}</Text>
+          <Text style={copy}>Занятий за неделю · {progress.weekly} из {p.weeklyGoal}</Text>
+          <Text style={copy}>Лимит · {p.limitValue} {p.limitKind === 'cards' ? 'карт.' : 'мин.'}</Text>
+          {!progress.total ? <Text style={copy}>Добавьте карточки в выбранные темы.</Text>
+            : pending ? <Text style={copy}>Сначала завершите начатое занятие. Нажмите «Продолжить» вверху.</Text>
+            : p.active && <>
+              <Action label="Начать занятие" onPress={() => launch('scheduled')} />
+              <Link label="Тренировка без изменения сроков" press={() => launch('practice')} />
+            </>}
+          <Link label={p.active ? 'Приостановить' : 'Активировать'} press={() => save({ ...p, active: !p.active }, p.id)} />
+          <Link label="Редактировать" press={() => setEditor(p)} />
+          <Link label="Удалить программу" press={() => remove(p)} />
+        </>}
+      </View>
+    })}
+    <Link label="+ Программа" press={() => topics.length ? setEditor(null) : Alert.alert('Сначала создайте тему в библиотеке')} />
+    {editor !== undefined && <Editor topics={topics} program={editor} close={() => setEditor(undefined)}
+      save={input => save(input, editor?.id)} />}
+  </View>
+}
+
+const styles = StyleSheet.create({
+  heading: { fontSize: 20, fontWeight: '600' },
+  field: { minHeight: 48, borderRadius: 12, borderWidth: 1, fontSize: 16, padding: 12 },
+  choice: { minHeight: 48, minWidth: 48, paddingHorizontal: 8, paddingVertical: 8, justifyContent: 'center',
+    alignItems: 'center', borderWidth: 1, borderRadius: 12 },
+  group: { gap: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }
+})

@@ -107,7 +107,7 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
       profile, categoryId, profile, programId ?? null, profile, profile, categoryId ?? programId ?? null, mode, now, now, limit)
   }
 
-  return {
+  const repository = {
     statistics() {
       return transaction(() => {
         const now = Date.now()
@@ -215,7 +215,11 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
       })
     },
 
-    submit(question: Question, rating: Answer) {
+    submit(question: Question, rating: Answer): Question | null {
+      return repository.submitResult(question, rating).next
+    },
+
+    submitResult(question: Question, rating: Answer) {
       return transaction(() => {
         const { attemptId, sessionId, cardId, mode } = question
         const saved = db.getFirstSync<{ rating: Answer }>(
@@ -226,11 +230,13 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
         const pending = current()
         if (saved) {
           if (saved.rating !== rating) throw new Error('Conflicting answer')
-          return pending?.sessionId === sessionId ? pending : null
+          return { next: pending?.sessionId === sessionId ? pending : null, saved: true }
         }
         if (!pending && db.getFirstSync(`SELECT 1 FROM program_runs p JOIN study_sessions s
           ON p.session_id = s.id AND p.profile_id = s.profile_id
-          WHERE p.profile_id = ? AND s.id = ? AND p.duration > 0 AND s.finished_at IS NOT NULL`, profile, sessionId)) return null
+          WHERE p.profile_id = ? AND s.id = ? AND p.duration > 0 AND s.finished_at IS NOT NULL`, profile, sessionId)) {
+          return { next: null, saved: false }
+        }
         if (!pending || pending.sessionId !== sessionId || pending.attemptId !== attemptId ||
             pending.cardId !== cardId || pending.mode !== mode || pending.term !== question.term ||
             pending.answer !== question.answer || (rating !== 'again' && rating !== 'good')) {
@@ -255,8 +261,9 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
         }
         const next = current()
         if (!next) db.runSync(finish, now, profile)
-        return next
+        return { next, saved: true }
       })
     }
   }
+  return repository
 }

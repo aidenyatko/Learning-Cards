@@ -1,6 +1,7 @@
 import type { Answer } from '@learning-cards/storage/src/schedule'
 import type { Question } from '@learning-cards/storage/src/study'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { secondsLeft } from './programTime'
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { Icon } from './icons'
@@ -18,6 +19,19 @@ function Attempt({ question, submit, close }: Props) {
   const [retry, setRetry] = useState<Answer | null>(null)
   const locked = useRef(false)
   const index = question.completed + 1
+  const [now, setNow] = useState(Date.now)
+  const deadline = question.expiresAt
+  const left = deadline === null ? null : secondsLeft(deadline, now)
+  useEffect(() => {
+    if (deadline === null) return
+    const tick = () => {
+      const time = Date.now()
+      setNow(time)
+      if (time >= deadline) close()
+    }
+    const interval = setInterval(tick, 1000)
+    return () => clearInterval(interval)
+  }, [deadline, close])
 
   function save(rating: Answer) {
     if (locked.current) return
@@ -38,6 +52,9 @@ function Attempt({ question, submit, close }: Props) {
         <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Повторение</Text>
         <Text style={[styles.count, { color: colors.secondary }]}>{index} / {question.total}</Text>
       </View>
+      {left !== null && <Text style={[styles.copy, { color: colors.secondary }]}>
+        Осталось {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
+      </Text>}
       <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: question.total, now: index }}
         style={{ borderRadius: 4, backgroundColor: colors.border }}>
         <View style={{ height: 8, borderRadius: 4, backgroundColor: colors.primary,

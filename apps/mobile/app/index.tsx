@@ -5,6 +5,8 @@ import { Text, View } from 'react-native'
 import { LibraryContext } from '../src/library'
 import { Link } from '../src/NodeCards'
 import { Study } from '../src/Study'
+import { Programs } from '../src/Programs'
+import { completionMessage } from '../src/programTime'
 import { flatten } from '../src/topics'
 import { Action, EmptyState, Page, useAppearance } from '../src/ui'
 
@@ -49,10 +51,11 @@ export default function Home() {
     return () => clearInterval(timer)
   }, [refresh, question, picker, message]))
 
-  function start() {
+  function start(program?: StudyOptions) {
     try {
-      const first = library!.study.start(options)
+      const first = data?.pending ? library!.study.resume() : library!.study.start(program ?? options)
       if (first) setQuestion(first)
+      else if (data?.pending) refresh('Занятие уже завершено. Выберите новое.')
       else refresh('В этом режиме пока нет карточек. Выберите другую тему или тренировку.')
     } catch {
       refresh('Не удалось начать занятие. Попробуйте ещё раз.')
@@ -69,6 +72,8 @@ export default function Home() {
     <Text style={{ color: colors.text, fontSize: 16 }}>{message}</Text>
     <Action label="Попробовать снова" onPress={() => refresh()} />
   </>}</Page>
+  const programs = <Programs library={library} topics={data.topics} pending={!!data.pending}
+    refresh={() => refresh()} start={start} />
   if (data.total) return (
     <Page title="Главная">
       <Text style={{ color: colors.text, fontSize: 20, fontWeight: '600' }}>Сегодня</Text>
@@ -82,8 +87,9 @@ export default function Home() {
             </View>
           ))}
       </View>
-      <Action label={data.pending ? 'Продолжить' : 'Начать повторение'} onPress={start} />
+      <Action label={data.pending ? 'Продолжить' : 'Начать повторение'} onPress={() => start()} />
       {!!message && <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontSize: 16 }}>{message}</Text>}
+      {programs}
       {data.pending ?
         <Text style={{ color: colors.secondary, fontSize: 16 }}>
           Пройдено {data.pending.completed} из {data.pending.total}
@@ -105,11 +111,11 @@ export default function Home() {
         </View>}
       {question && <Study question={question} close={() => {
         setQuestion(null)
-        refresh()
+        refresh(question.expiresAt !== null && Date.now() >= question.expiresAt ? 'Время занятия истекло.' : '')
       }} submit={(item, rating) => {
-        const next = library.study.submit(item, rating)
+        const { next, saved } = library.study.submitResult(item, rating)
         setQuestion(next)
-        if (!next) refresh('Занятие завершено. Все ответы сохранены.')
+        if (!next) refresh(completionMessage(saved))
       }} />}
     </Page>
   )
@@ -119,6 +125,7 @@ export default function Home() {
         description="В библиотеке будут храниться ваши карточки и темы для повторения.">
         <Action label="Открыть библиотеку" onPress={() => router.navigate('/library')} />
       </EmptyState>
+      {programs}
     </Page>
   )
 }
