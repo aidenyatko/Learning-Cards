@@ -15,7 +15,8 @@ const columns = {
   study_sessions: 'profile_id id started_at finished_at',
   study_items: 'profile_id session_id attempt_id card_id position mode',
   study_programs: 'id profile_id name active reminder weekdays minute weekly_goal limit_kind limit_value created_at updated_at',
-  program_topics: 'profile_id program_id category_id priority'
+  program_topics: 'profile_id program_id category_id priority',
+  program_runs: 'profile_id session_id program_id duration'
 }
 type Table = keyof typeof columns
 type Row = Record<string, string | number | null>
@@ -23,7 +24,7 @@ type Data = Record<Table, Row[]>
 const tables = Object.keys(columns) as Table[]
 const nullable = new Set(['parent_id', 'explanation', 'wrong_1', 'wrong_2', 'wrong_3', 'finished_at'])
 const integerFields = new Set(['position', 'active', 'reminder', 'weekdays', 'minute', 'weekly_goal', 'limit_value', 'priority'])
-const version = 2
+const version = 3
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/
 
 function check(value: unknown): asserts value {
@@ -42,8 +43,12 @@ function decode(text: string): Data {
     else if (!string && (ch === ']' || ch === '}')) depth--
   }
   const payload = JSON.parse(text)
-  check((payload.version === version || payload.version === 1) && Object.keys(payload).length === 2)
+  check([1, 2, version].includes(payload.version) && Object.keys(payload).length === 2)
   const data: Data = payload.data
+  if (payload.version < 3) {
+    check(!Object.prototype.hasOwnProperty.call(data, 'program_runs'))
+    data.program_runs = []
+  }
   if (payload.version === 1) {
     check(Object.keys(data).length === tables.length - 2)
     data.study_programs = []
@@ -60,7 +65,8 @@ function decode(text: string): Data {
       for (const field of fields) {
         const value = row[field]
         if (value === null && nullable.has(field)) continue
-        if (field.endsWith('_at') || integerFields.has(field)) {
+        if (table === 'program_runs' && field === 'program_id' && value === null) continue
+        if (field.endsWith('_at') || integerFields.has(field) || field === 'duration') {
           check(typeof value === 'number' && Number.isSafeInteger(value) && Math.abs(value) <= 8640000000000000)
         } else {
           check(typeof value === 'string' && !value.includes('\0') && value.length <= 131072)

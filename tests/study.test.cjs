@@ -10,6 +10,58 @@ const { migrate } = require('../packages/storage/src/migrate.ts')
 
 const options = { categoryId: null, mode: 'scheduled', limit: 10 }
 
+function plan(library, root) {
+  const child = library.listCategories().find(c => c.parentId === root.id)
+  return { name: 'Study', active: true, reminder: false, weekdays: 1, minute: 540, weeklyGoal: 2,
+    limitKind: 'cards', limitValue: 1,
+    topics: [{ categoryId: root.id, priority: 1 }, { categoryId: child.id, priority: 3 }] }
+}
+
+test('program subtrees share FSRS, honor priority and limits, retain history after removal', t => {
+  const { study, library, add, root, db } = setup(t)
+  add('Root', root.id)
+  add('Excluded', library.createCategory('Other').id)
+  const input = plan(library, root)
+  const programs = library.programs
+  const first = programs.save(input)
+  const second = programs.save({ ...input, name: 'Second', limitValue: 5 })
+  const monday = new Date(2026, 11, 28, 9)
+  assert.equal(programs.nextLesson(input, monday.getTime()), new Date(2027, 0, 4, 9).getTime())
+  assert.equal(programs.nextLesson({ ...input, active: false }), null)
+  assert.equal(study.progress(first).total, 2)
+  const question = study.start({ ...options, programId: first })
+  assert.equal(question.term, 'Q1')
+  assert.equal(question.total, 1)
+  assert.equal(study.submit(question, 'good'), null)
+  assert.equal(study.progress(first).weekly, 1)
+  assert.equal(study.progress(second).weekly, 0)
+  assert.equal(study.progress(second).learned, 1)
+  programs.remove(first)
+  assert.equal(db.prepare('SELECT count(*) AS n FROM review_history').get().n, 1)
+  programs.save({ ...input, active: false }, second)
+  assert.throws(() => study.start({ ...options, programId: second }))
+  programs.save(input, second)
+  assert.equal(study.start({ ...options, programId: second }).term, 'Root')
+})
+
+test('timed queue survives restart and restore, expires without rating remaining cards', t => {
+  const { study, library, add, root, open, db } = setup(t)
+  add('Root', root.id)
+  const programId = library.programs.save({ ...plan(library, root), limitKind: 'minutes' })
+  const first = study.start({ ...options, mode: 'practice', programId })
+  assert.equal(first.total, 2)
+  assert.ok(first.expiresAt > Date.now())
+  const pending = study.submit(first, 'good')
+  library.programs.remove(programId)
+  library.backup.preview(library.backup.exportFile()).confirm()
+  assert.deepEqual(open().study.resume(), pending)
+  db.prepare('UPDATE study_sessions SET started_at = ?').run(Date.now() - 61000)
+  assert.equal(study.submit(pending, 'again'), null)
+  assert.equal(study.resume(), null)
+  assert.equal(study.summary().unseen, 2)
+  assert.equal(JSON.parse(library.backup.exportFile()).data.review_history.length, 1)
+})
+
 function setup(t) {
   const dir = mkdtempSync(join(tmpdir(), 'lc-study-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))

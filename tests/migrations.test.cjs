@@ -41,13 +41,13 @@ test('fresh install and reopen preserve data and re-enable foreign keys without 
   assert.equal(port.getFirstSync('PRAGMA foreign_keys').foreign_keys, 0)
   migrate(port, () => assert.fail('No pending migration'))
   assert.equal(port.getFirstSync('PRAGMA foreign_keys').foreign_keys, 1)
-  assert.equal(port.getFirstSync('PRAGMA user_version').user_version, 5)
+  assert.equal(port.getFirstSync('PRAGMA user_version').user_version, 6)
   assert.equal(port.getFirstSync('SELECT id FROM profiles').id, id)
   assert.equal(port.getFirstSync('SELECT count(*) AS n FROM review_history').n, 0)
   db.close()
 })
 
-test('version 2 loads migrations 003 through 005 and retains existing cards', t => {
+test('version 2 loads migrations 003 through 006 and retains existing cards', t => {
   const { db, port } = setupV2(t)
   const owner = randomUUID()
   const category = randomUUID()
@@ -57,10 +57,10 @@ test('version 2 loads migrations 003 through 005 and retains existing cards', t 
   db.prepare(`INSERT INTO cards (id, profile_id, category_id, type, term, answer, created_at, updated_at)
     VALUES (?, ?, ?, 'flashcard', 'Question', 'Answer', 0, 0)`).run(card, owner, category)
   migrate(port, file => {
-    assert.ok(['003_reviews.sql', '004_study.sql', '005_programs.sql'].includes(file))
+    assert.ok(['003_reviews.sql', '004_study.sql', '005_programs.sql', '006_program_runs.sql'].includes(file))
     return loadSql(file)
   })
-  assert.equal(port.getFirstSync('PRAGMA user_version').user_version, 5)
+  assert.equal(port.getFirstSync('PRAGMA user_version').user_version, 6)
   assert.equal(port.getFirstSync('SELECT id FROM cards').id, card)
   assert.equal(port.getFirstSync('PRAGMA foreign_key_check'), null)
 })
@@ -74,12 +74,12 @@ test('a conflict halfway through 003 rolls back DDL and leaves version 2 retryab
   assert.equal(port.getFirstSync("SELECT name FROM sqlite_schema WHERE name='review_states'"), null)
   db.exec('DROP TABLE review_history')
   migrate(port, loadSql)
-  assert.equal(port.getFirstSync('PRAGMA user_version').user_version, 5)
+  assert.equal(port.getFirstSync('PRAGMA user_version').user_version, 6)
 })
 
 test('unknown schema versions are never upgraded or downgraded', t => {
   const { db, port } = open(t)
-  for (const version of [-1, 6]) {
+  for (const version of [-1, 7]) {
     db.exec(`PRAGMA user_version = ${version}`)
     assert.throws(() => migrate(port, assert.fail), /Unsupported SQLite schema version/)
     assert.equal(port.getFirstSync('PRAGMA user_version').user_version, version)

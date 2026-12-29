@@ -92,6 +92,9 @@ test('program backups restore across devices, invalidate stale previews and acce
   }
   const legacy = JSON.parse(text)
   legacy.version = 1
+  delete legacy.data.program_runs
+  const v2 = JSON.stringify({ ...legacy, version: 2 })
+  assert.equal(dest.backup.preview(v2).programs, 1)
   delete legacy.data.study_programs
   delete legacy.data.program_topics
   dest.backup.preview(JSON.stringify(legacy)).confirm()

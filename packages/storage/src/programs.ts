@@ -22,6 +22,16 @@ export interface Program extends ProgramInput {
 }
 
 export const maxPrograms = 100
+export function nextLesson(program: Program, now = Date.now()): number | null {
+  if (!program.active) return null
+  for (let offset = 0; offset <= 7; offset++) {
+    const day = new Date(now)
+    day.setDate(day.getDate() + offset)
+    day.setHours(0, program.minute, 0, 0)
+    if ((program.weekdays & (1 << ((day.getDay() + 6) % 7))) && day.getTime() > now) return day.getTime()
+  }
+  return null
+}
 export const maxTopics = 100
 
 export function programName(raw: string) {
@@ -92,11 +102,12 @@ export function programRepository(db: LibraryDatabase, profile: string, uuid: ()
 
   function remove(id: string) {
     transaction(() => {
+      db.runSync('UPDATE program_runs SET program_id = NULL WHERE profile_id = ? AND program_id = ?', profile, id)
       if (db.runSync('DELETE FROM study_programs WHERE profile_id = ? AND id = ?', profile, id).changes !== 1) {
         throw new Error('Program unavailable')
       }
     })
   }
 
-  return { list, save, remove }
+  return { list, save, remove, nextLesson }
 }
