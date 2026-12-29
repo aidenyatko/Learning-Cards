@@ -1,39 +1,39 @@
-# Learning Cards — V2: банк вопросов карточки
+# Learning Cards V2 — per-card question bank
 
-Решение владельца от 27.12.2026, 21:22 (Киев). Уточнение владельца 28.12.2026 11:49 Киев: **все тесты с вариантами ответа (даже один вопрос) и Markdown/подсветка кода — только V2**. Сейчас учитывать расширяемость модели, историю повторений и CSV; не реализовывать интерфейс банка вопросов, дополнительную функциональность или смену схемы без необходимости для MVP.
+Owner decision of 27.12.2026, 21:22 (Kyiv). Owner clarification on 28.12.2026 at 11:49 Kyiv time. **All multiple-choice tests (even a single question) and Markdown/code highlighting belong exclusively to V2**. Account for model extensibility, review history and CSV now. Avoid question bank UI, extra functionality and schema changes unless essential for the MVP.
 
-## Подтверждённое поведение
+## Confirmed behavior
 
-- Карточка остаётся одной единицей знаний и одним объектом расписания FSRS. В V2 автор может по материалу одной карточки самостоятельно создать один или несколько вопросов с вариантами ответа.
-- При каждом новом повторении случайно выбирается один вопрос из её банка. При наличии одного вопроса выбирается он. Выбор сохраняется в текущей попытке: возврат, перезапуск или повтор транзакции не должны менять вопрос.
-- Верный ответ означает «Помню» (good), неверный — «Не помню» (again). Одна попытка даёт ровно одно событие review_history и обновляет единственное состояние карточки; отдельные FSRS-состояния для вопросов не создаются. Для практики действуют существующие правила без изменения FSRS.
-- Автор редактирует вопросы/варианты отдельно от основного материала. Прежние карточки и их прогресс не теряются. Повтор одного и того же случайного вопроса допустим; улучшение распределения может быть отдельным решением.
+- A card remains one unit of knowledge and one FSRS scheduling object. In V2 the author can manually create one or more multiple-choice questions from the material on a single card.
+- Randomly select one question from its bank for each new review. If only one exists, select it. Keep the selection stable throughout the current attempt, including navigation back, restart and transaction retry.
+- A correct answer means «Помню» (good), an incorrect answer «Не помню» (again). Each attempt creates exactly one review_history event and updates the card's single state. Questions have no separate FSRS states. Existing practice rules keep FSRS unchanged.
+- Authors edit questions and choices separately from the main material. Preserve existing cards and progress. Random selection may repeat a question. Distribution improvements can be decided separately.
 
-## Архитектура для расширения (предложение, не DDL MVP)
+## Extension architecture (proposal outside MVP DDL)
 
-- Сохранить стабильный card_id и границы profile_id. В V2 добавить дочерние card_questions (question_id, profile_id, card_id, stem, explanation/revision) и question_options (option_id, question_id, text, is_correct); индекс по (profile_id, card_id). Не дублировать карточки ради вопроса и не хранить весь банк в фиксированных колонках карточки. Связи и проверка вариантов на уровне домена/транзакций: один правильный вариант, два-три неправильных согласно текущему формату; модель позволяет развить число вариантов позднее.
-- Текущая SQLite миграция 002 содержит term/answer/wrong_1..wrong_3 и view answer_options; не переписывать уже принятые миграции. Будущая миграция переносит существующую multiple_choice-карточку в один дочерний вопрос и его варианты с сохранением идентификатора карточки, категорий, тегов, review_states и review_history. Для flashcard без вопросов остаётся прежний режим.
-- В V2 история/активная сессия может ссылаться на выбранный question_id и его ревизию либо неизменяемый снимок вопроса/ответа; старые события имеют nullable question_id. Удаление/редактирование вопроса не меняет исторический результат. Стабильный submission ID обеспечивает идемпотентность. Выбор вопроса не зависит от даты расчёта FSRS; тестировать генератор случайности с управляемым seed.
+- Preserve stable card_id and profile_id boundaries. In V2 add child records in card_questions (question_id, profile_id, card_id, stem, explanation/revision) and question_options (option_id, question_id, text, is_correct), with an index on (profile_id, card_id). Never duplicate cards for questions or store the entire bank in fixed card columns. Enforce relationships and option validation in the domain and transactions. Require one correct answer and two or three incorrect answers under the current format, allowing future expansion.
+- Current SQLite migration 002 includes term/answer/wrong_1..wrong_3 and the answer_options view. Never rewrite accepted migrations. A future migration converts an existing multiple_choice card into a single child question with options, preserving the card identifier, categories, tags, review_states and review_history. Preserve existing behavior for a flashcard without questions.
+- In V2 history and active sessions may reference the selected question_id and revision or an immutable question/answer snapshot. Older events have nullable question_id. Deleting or editing a question preserves historical results. A stable submission ID ensures idempotency. Select questions independently of the FSRS calculation date and test the random generator with a controlled seed.
 
-## CSV: совместимость и масштабирование (проект формата V2)
+## CSV compatibility and scaling (draft V2 format)
 
-- Текущий формат MVP сохраняет заголовки без изменений (V1 принимает только flashcard, multiple_choice отклоняется в preview как V2): category_path,type,term,answer,wrong_1,wrong_2,wrong_3; необязательные explanation,tags. В V2 импорт legacy multiple_choice создаёт один вопрос, flashcard — карточку с исходным материалом. Не ломать существующие файлы.
-- Предложение V2: UTF-8 CSV, явная schema_version=2, одна строка = один вопрос, повторяющийся card_key группирует строки в одну карточку, question_key однозначно отличает вопросы. Категория, основной материал и теги должны совпадать у строк с одинаковым card_key; несовпадения и дубли показывать с номерами строк до импорта. Не ограничивать количество строк (вопросов) на карточку фиксированными полями. Строки карточки без вопросов допустимы с пустыми полями вопроса.
-- Пример заголовка: schema_version,card_key,category_path,term,answer,question_key,question,correct_answer,wrong_1,wrong_2,wrong_3,question_explanation,tags
-- Пример (две строки относятся к одной карточке, не к двум):
+- Preserve current MVP headers (V1 accepts only flashcard and rejects multiple_choice in preview as V2). Required columns are category_path,type,term,answer,wrong_1,wrong_2,wrong_3 with optional explanation,tags. In V2 importing legacy multiple_choice creates one question, while flashcard creates a card with the original material. Preserve compatibility with existing files.
+- Proposed V2 format uses UTF-8 CSV with explicit schema_version=2 and one row per question. A repeated card_key groups rows into one card and question_key uniquely identifies questions. Category, main material and tags must match across rows sharing a card_key. Show mismatches and duplicates with row numbers before import. Avoid fixed fields limiting rows (questions) per card. Allow rows for cards without questions if question fields are empty.
+- Example header is schema_version,card_key,category_path,term,answer,question_key,question,correct_answer,wrong_1,wrong_2,wrong_3,question_explanation,tags
+- In this example both rows belong to one card.
   2,acid-atomicity,Python > Базы данных,Атомарность,Транзакция выполняется полностью или не выполняется,acid-q1,Что означает Atomicity?,Всё или ничего,Шифрование,Многопоточность,,,
   2,acid-atomicity,Python > Базы данных,Атомарность,Транзакция выполняется полностью или не выполняется,acid-q2,Что произойдёт при откате транзакции?,Изменения отменятся,Изменения сохранятся,Создастся новая база,,,
-- CSV reader/preview должен группировать по ключам вне порядка строк, проверять уникальность вариантов и наличие правильного, поддерживать quoting и многострочный текст; импорт карточки с её банком атомарен. Использовать стабильные UUID при экспорте; при пользовательском CSV с человекочитаемыми ключами разрешать их как импортные групповые идентификаторы (не PK). Не объединять по тексту или категории, не перезаписывать существующий прогресс при повторном импорте без явного решения владельца. В полном версионированном backup сохранять банк, ключи, историю и выбранный вопрос в активной сессии. Старый backup должен импортироваться без потери данных.
-- До фиксации окончательного CSV V2 согласовать точные заголовки и политику обновления/конфликтов. Отдельный пример и тест round-trip добавляются в V2, не в текущий MVP.
+- The CSV reader/preview must group by keys regardless of row order, check option uniqueness and presence of the correct answer, and support quoting and multiline text. Import a card and its bank atomically. Export stable UUIDs. Accept human-readable keys in user CSV as import grouping identifiers only, never as primary keys. Never merge by text or category or overwrite existing progress on reimport without explicit owner choice. The full versioned backup must preserve the bank, keys, history and selected question in the active session. Import old backups without data loss.
+- Agree on exact headers and update/conflict policy before finalizing CSV V2. Add a separate sample and round-trip test in V2, outside the current MVP.
 
-## Критерии V2
+## V2 criteria
 
-1. Импорт двух и более вопросов с одним card_key даёт одну карточку и N вопросов, а не N карточек.
-2. Для каждого повторения выбор одного вопроса из банка; тесты контролируемого генератора, возобновление попытки не меняет вопрос.
-3. Ответ переводится в good/again; две разных формулировки одной карточки используют одно FSRS-состояние. Retry не создаёт второй review; история и прогресс сохраняются после перезапуска.
-4. Миграция MVP → V2 и CSV v1/v2 + backup round-trip сохраняют карточки, UUID, прогресс, категории, теги и историю, ошибки импорта не оставляют частичных записей.
-5. Весь сценарий работает офлайн. V2 реализация после завершения MVP.
+1. Importing two or more questions sharing one card_key creates one card with N questions, never N cards.
+2. Select one question from the bank per review. Test with a controlled generator. Resuming an attempt preserves its question.
+3. Map answers to good/again. Two different formulations on one card share one FSRS state. Retry creates no second review. History and progress survive restart.
+4. The MVP → V2 migration, CSV v1/v2 and backup round-trips preserve cards, UUIDs, progress, categories, tags and history. Import errors leave no partial records.
+5. The entire flow works offline. Implement V2 after completing the MVP.
 
 
-## Markdown и код (V2)
-Рендеринг Markdown и подсветка блоков кода для технических карточек. Локально, без выполнения кода, удалённых ресурсов и скриптов; безопасный plain-text fallback, сохранение исходного текста при CSV/backup round-trip. До V2 показывать обычный текст.
+## Markdown and code (V2)
+Render Markdown and highlight code blocks for technical cards locally without executing code, loading remote resources or using scripts. Provide a safe plain-text fallback and preserve source text across CSV/backup round-trips. Display plain text until V2.
