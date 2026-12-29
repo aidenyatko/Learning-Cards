@@ -101,7 +101,7 @@ export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => 
         continue
       }
       if (get('type') !== 'flashcard') {
-        issues.push({ line, reason: 'Тип карточки не поддерживается' })
+        issues.push({ line, reason: 'Можно импортировать только карточки с вопросом и ответом' })
         continue
       }
       const term = get('term')
@@ -119,7 +119,7 @@ export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => 
         if (!Array.isArray(tags) || (!escaped && tags.length > 128) ||
             tags.some(t => typeof t !== 'string' || !t.trim() || t !== t.trim() || t.includes('\0'))) throw new Error()
       } catch {
-        issues.push({ line, reason: 'Проверьте путь, вопрос, ответ, варианты и теги' })
+        issues.push({ line, reason: 'Проверьте путь, вопрос, ответ и теги' })
         continue
       }
       let parent: string | null = null

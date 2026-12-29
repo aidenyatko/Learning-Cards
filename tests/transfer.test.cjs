@@ -150,6 +150,24 @@ test('CSV preview, duplicate lines, quoting, formulas, round trip and stale conf
   assert.equal(other.searchCards()[0].term, '=2+2, "text"\nnext')
 })
 
+test('CSV feedback describes supported flashcards and rejects mixed imports atomically', t => {
+  const { library } = setup(t)
+  const unsupported = 'A,multiple_choice,x,y,,,,,'
+  const reason = 'Можно импортировать только карточки с вопросом и ответом'
+  const original = library.backup.exportFile()
+  for (const text of [header + unsupported, header + row + '\n' + unsupported,
+    header.trimEnd() + ',lc_escaped_v1\nA,flashcard,q,a,,,,,[],1\n' + unsupported + '[],1']) {
+    const preview = library.csv.preview(text)
+    assert.deepEqual(preview.issues.map(issue => issue.reason), [reason])
+    assert.throws(preview.confirm)
+    assert.equal(library.backup.exportFile(), original)
+  }
+  const invalid = library.csv.preview(header + 'A,flashcard,x,,,,,,')
+  assert.equal(invalid.issues[0].reason, 'Проверьте путь, вопрос, ответ и теги')
+  library.csv.preview(header + row).confirm()
+  assert.equal(library.listCategories().length, 2)
+})
+
 test('invalid rows and late failure do not write partial data', t => {
   const { library, db } = setup(t)
   for (const invalid of ['A,multiple_choice,x,y,,,,,', 'A>,flashcard,x,y,,,,,', 'bad']) {
