@@ -464,3 +464,56 @@ Designer requested clear flashcard-only feedback and removal of references to an
 ## LC-006a integration checkpoint, 2026-12-29 09:39 Kyiv
 
 Clean local dev fast-forward verified from b1c9111 to 2bb70b7518cb9eacc8ff8c484cc8471f00927020. The checkpoint branch feature/lc-006a-flashcard-csv shares this HEAD. LC-001 through LC-005, LC-007 and LC-006a remain accepted with prior checks intact. No outstanding code changes. Only this journal update awaits integration. Remaining quota 17% for five hours and 73% for the week. Resets remain 29 December 2026 at 11:48:06 UTC and 5 January 2027 at 01:46:58 UTC. Recheck limits before LC-006 MVP UI scope verification, English documentation and RC gates.
+
+## LC-006b flashcard UI scope, 29 December 2026
+
+PM verified a clean local dev at 348c2a0f3ecb4af303aaf7b4592bfbb2b355c5cb including 2bb70b7 and the LC-006a checkpoint commit. No remote-tracking refs were present. Created feature/lc-006b-flashcard-ui at that SHA. LC-001 through LC-005, LC-007 and LC-006a remain accepted. Starting quota remaining was 99% over five hours and 72% weekly.
+
+Verify that Android creation, editing and review offer only plain-text flashcards with reveal and recall controls. Close any exposed V2 path with minimal changes. Preserve stored cards, schedules and history. One local profile has access to its own SQLite data. Treat entered and restored text as untrusted at the UI boundary. No schema changes, network access or new V2 work.
+
+PM consulted requirements, decisions, architecture, the MVP design checklist and approved Apple / Notion Minimal mock. Initial search under apps found no literal multiple_choice, wrongAnswers or wrongOptions references. Acceptance still requires independent evidence.
+
+Programmer to check reachable paths and cover gaps using test-driven-development-safe and mobile-app-security as applicable. Reviewer to assess the diff. QA to use qa-e2e-testing for targeted Docker checks and real Android interactions for UI changes. Designer to use ui-ux-design-review on both themes for changed Android screens against the approved reference, checking 16 dp margins, 8/4 dp rhythm, axes, typography, 12 dp radii, 48 dp targets, compact layouts, keyboard and larger text. N/A if UI unchanged. Security Reviewer to use secure-development-pentester for scoped data integrity and negative checks. Verdicts pending. English documentation and final RC acceptance remain separate steps.
+
+## LC-006b scope update, 29 December 2026
+
+Programmer verified flashcard-only creation, editing and review, then identified a missing optional explanation in the study query and Study.tsx. The coordinator approved adding plain text only after reveal, protecting against stale edits and adding targeted regression tests. Designer agreed to secondary text below the answer with wrapping, scrolling and accessible recall controls. Visual acceptance is BLOCKED pending real screenshots in both themes, including compact and enlarged text layouts and cards without explanations.
+
+QA found an older .lc007 build on emulator-5560 in airplane mode at 840 × 1764 px, 420 dpi, font scale 1.3. QA requested an isolated .lc006b build from Programmer. Remaining quota is 90% over five hours and 71% weekly. Implementation and independent checks are pending.
+
+## LC-006b implementation checkpoint, 29 December 2026
+
+Programmer added the nullable explanation to study retrieval, stale checks and the revealed answer. The regression first failed on undefined versus null. An isolated Docker run with networking disabled and read-only source and test mounts passed 9/9 study tests including stale edits and resume. Programmer used learningcards-mobile because the older check image lacked ts-fsrs even after offline reinstall.
+
+Reviewer passed with no findings. Pentester passed the source review of reveal-only native text, profile isolation and transactional stale checks. The negative case covered a change from null to literal markup, rejection without history writes and a successful retry. APK verification remains pending. The coordinator inspected staged content and checks and committed 0eb89fe75577fbc949c798a819c4ca7d7dbba2b2 on feature/lc-006b-flashcard-ui. The isolated build, QA and visual acceptance remain pending. No integration into dev. Remaining quota is 82% over five hours and 70% weekly.
+
+## LC-006b isolated APK checkpoint, 29 December 2026
+
+The first Gradle run completed 623 tasks. The manifest gate rejected the isolated application ID against the production expectation before copying artifacts. Programmer aligned the package and exact expected ID in the temporary build workspace only. No repository build changes. The repeat completed 623 tasks in 4m35s. Both APKs passed manifest, signature and bundled JavaScript gates. QA and Security received the artifacts. Their Android checks and visual acceptance remain pending. Remaining quota is 77% over five hours and 69% weekly.
+
+PM confirmed both paths under artifacts/lc006b. Programmer reported these SHA-256 values.
+
+- learning-cards-release.apk, com.learningcards.mobile.lc006b, 44AE23F03E670EA87EF9711F5769DA4E22B9DF89A5A0AB086987797E9521D19F
+- learning-cards-qa.apk, com.learningcards.mobile.lc006b.qa, 0E9BEF49FE2B45C8EB515C35CDFCE440EAB821D6894AF184DD1A65E416E6A919
+
+PM inventoried 13 tracked Markdown files containing Cyrillic. Plan the English documentation work after LC-006b acceptance on a separate branch from clean dev. Review in batches by approximate total character count.
+
+1. AGENTS and requirements (37k).
+2. README, architecture, decisions, Docker development, design acceptance and UI design (23k).
+3. V2 onboarding, V2 question bank and V3 AI learning (16k).
+4. Development log (110k) in chronological sections of roughly 20k each, then project status (30k) in two sections.
+5. Audit technical comments and remaining Cyrillic. Preserve historical facts, identifiers, hashes, commands, links, examples, UI localization and fixtures. Review the documentation diff before a scoped commit. No translation branch created yet.
+
+Pentester subsequently reported PASS with no verified findings. Independent offline Docker apkanalyzer checks confirmed both isolated APKs lack INTERNET and backup rules, disable backup and enable debugging only in QA.
+
+## LC-006b Android checks in progress, 29 December 2026
+
+QA installed 44ae23f0 offline, created two cards and edited Alpha. Its four explanation lines stayed hidden until reveal. Recall controls were reachable by scrolling. Designer checked both themes at 840 × 1764 px, 420 dpi. Margins measured 42 px and targets measured 126 px at font scale 1.0 and 136 px at 1.3 after 137 px of scrolling. No persistent clipping. Standard layout and cards without explanations remain pending. Remaining quota is 72% over five hours and 68% weekly.
+
+## LC-006b accepted, 29 December 2026
+
+PM accepted 0eb89fe75577fbc949c798a819c4ca7d7dbba2b2 on feature/lc-006b-flashcard-ui after 9/9 Docker study tests, Reviewer approval and independent Security, QA and Designer passes. QA verified the isolated release APK 44ae23f0 offline on emulator-5560. In Proof, Alpha showed its explanation only after reveal and Beta showed none. No V2 controls appeared. Both ratings persisted after force-stop and restart with two studied and one remembered (50%). QA restored display settings.
+
+Designer passed both themes at 1080 × 2400 and 840 × 1764 px, 420 dpi, including compact font scale 1.3 and a centered answer without explanation. TalkBack and full RC regression were outside this check. Remaining quota is 67% over five hours and 67% weekly. Next, commit the journals, verify a clean tree and fast-forward local dev from 348c2a0. Begin the scoped English documentation translation from clean dev before RC acceptance.
+
+QA also confirmed session resume after a font change, one Proof error and completion. Designer reviewed local lc006b screenshots including scroll endpoints, aligned axes, 16 dp margins, approximately 12 dp corners and controls of at least 48 dp.
