@@ -9,7 +9,8 @@ Working title for a personal app for studying with flashcards and quizzes, prepa
 - [Decisions and open questions](docs/decisions.md)
 - [Agent instructions](AGENTS.md)
 - [Current status](docs/project-status.md)
-- [Sample CSV](examples/cards.csv)
+- [MVP flashcard sample](examples/flashcards.csv)
+- [Mixed card fixture for rejection tests](examples/cards.csv)
 
 ## LC-001 scaffold verification
 

@@ -43,7 +43,7 @@ Separate domain/application/persistence/presentation. Depend on contracts withou
 Desktop will use the same core with a SQLite adapter, web the same core with local browser storage (choose the specific adapter separately). Share interfaces and contract tests. Reuse UI components where platform UX is preserved. Future online microservices must retain local mode. Design authentication, sync conflict resolution and server schema migrations in a separate phase.
 
 ## Verification
-During development run targeted unit and integration tests, plus manual and Maestro UI checks for affected scenarios. Before release run full regression, build the APK and verify airplane mode, absence of INTERNET permission, persistence/import/restore, program scheduling and FSRS persistence. Record separate results from five roles as described in AGENTS.md.
+During development run targeted unit and integration tests, plus manual and Maestro UI checks for affected scenarios. Before release run full regression, build the APK and verify airplane mode, absence of INTERNET permission, persistence/import/restore, program scheduling and FSRS persistence. Record separate results from six roles as described in AGENTS.md.
 
 ## V3 optional AI service
 
