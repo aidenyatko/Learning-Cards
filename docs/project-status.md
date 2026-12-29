@@ -1,4 +1,10 @@
-# Learning Cards — состояние проекта
+# Learning Cards — project status
+
+## LC-006c English documentation, 29 December 2026
+
+PM verified clean dev at 30409bff3ffe58c9c8862809d0d3cc96919b0738 after the LC-006b fast-forward, including accepted code 0eb89fe. Opened feature/lc-006c-english-docs from that baseline. Remaining quota is 65% over five hours and 67% weekly.
+
+Translate technical documentation and comments into English without changing meaning, structure, historical evidence, commands, identifiers, links or examples. Preserve localization, fixtures and executable behavior. Use separate reviewed commits for governance and requirements, core guides, roadmaps, journals and remaining technical comments as applicable. PM owns journal translation. Final RC checks remain pending.
 
 ## LC-006b accepted, 29 December 2026
 
@@ -80,153 +86,153 @@ Branch feature/lc-007-programs at e99be0ce84120981946082fa29eba6419c12dacf inclu
 
 Finish offline reminders for the current local profile. Both P2 fixes passed static review. Pending gates include independent security review, focused Docker tests and an APK build, offline Android checks of alarm recovery, repeated taps and timer lifecycle, and Designer approval of both themes including the editor gesture inset (P3).
 
-## Контрольная точка LC-007
+## LC-007 checkpoint
 
-29.12.2026 04:24 Киев. Ночной запуск №1. Ветка feature/lc-007-programs, HEAD e99be0ce84120981946082fa29eba6419c12dacf. LC-001–005 приняты, последняя интеграция в dev 9518db501e3e5a855276252f92fd7510c6054fe9. LC-007 не принята, изменения напоминаний и журналы не закоммичены. LC-006 ещё не начата. Сброс окон 29.12.2026 06:46:56 UTC и 05.01.2027 01:46:56 UTC соответственно.
+29.12.2026 04:24 Kyiv. Overnight run №1. Branch feature/lc-007-programs, HEAD e99be0ce84120981946082fa29eba6419c12dacf. LC-001–005 accepted, last integration into dev at 9518db501e3e5a855276252f92fd7510c6054fe9. LC-007 not accepted, reminder changes and journals uncommitted. LC-006 has yet to start. Windows reset on 29.12.2026 06:46:56 UTC and 05.01.2027 01:46:56 UTC respectively.
 
-QA на предыдущем APK подтвердил занятие 2/2 и статистику 50% в обеих темах. Designer BLOCKED до новых снимков. P3 — индикатор жеста перекрывает подпись времени в lc007-editor.png.
+QA confirmed a 2/2 session and 50% statistics in both themes on the previous APK. Designer BLOCKED pending new screenshots. P3 — the gesture indicator overlaps the time label in lc007-editor.png.
 
-04:27 Киев. Итоговая точка запуска №1. Остатки 12% за 5 ч и 86% за неделю. HEAD и сроки сброса без изменений. Programmer исправил оба P2 в рабочем дереве — повторная постановка всех будильников и lessonTap при повторном нажатии. Reviewer APPROVED по статическому ревью обеих правок. После правок выполнен только git diff --check без ошибок. Далее Pentester проверяет изменения, QA повторяет тесты Docker, сборку Kotlin и APK. Затем эмулятор и Designer, включая P3 с нижним отступом. LC-007 не принята.
+04:27 Kyiv. Final checkpoint for run №1. Remaining quota was 12% over 5 hours and 86% weekly. HEAD and reset times unchanged. Programmer fixed both P2 issues in the working tree, covering rescheduling all alarms and lessonTap on a repeated tap. Reviewer APPROVED both changes by static review. Only git diff --check ran after the fixes and passed. Next, Pentester checks the changes and QA repeats Docker tests, Kotlin and APK builds. Emulator and Designer checks follow, including the bottom padding P3. LC-007 not accepted.
 
-### Предыдущие этапы
+### Earlier stages
 
-**29.12.2026 04:22 Киев. LC-007, feature/lc-007-programs.** Интерфейс с исправлением P2 в e99be0ce84120981946082fa29eba6419c12dacf. QA подтвердил 11/11 в Docker. На APK до исправления проверены офлайн-манифест, пустая статистика в обеих темах и CSV. Идёт реализация напоминаний. Далее проверить их и P2 на обновлённом APK. Остатки 28% за 5 ч и 89% за неделю.
+**29.12.2026 04:22 Kyiv. LC-007, feature/lc-007-programs.** UI with P2 fix in e99be0ce84120981946082fa29eba6419c12dacf. QA confirmed 11/11 in Docker. The pre-fix APK checks covered the offline manifest, empty statistics in both themes and CSV. Reminders in progress. Next, verify reminders and P2 on the updated APK. Remaining quota was 28% over 5 hours and 89% weekly.
 
-**29.12.2026 04:17 Киев. LC-007.** P2 по истечению таймера исправлена. Programmer 11/11 и tsc PASS, Reviewer APPROVED, Pentester 4/4 PASS. Gradle ещё собирает версию до исправления. Далее собрать обновлённый APK и проверить сообщения на Android. Остатки 35% за 5 ч и 90% за неделю.
+**29.12.2026 04:17 Kyiv. LC-007.** Timer expiry P2 fixed. Programmer 11/11 and tsc PASS, Reviewer APPROVED, Pentester 4/4 PASS. Gradle is still building the pre-fix version. Next, build the updated APK and verify messages on Android. Remaining quota was 35% over 5 hours and 90% weekly.
 
-**29.12.2026 04:14 Киев. LC-007, интерфейс программ.** Reviewer запросил исправление P2. При истечении таймера экран может ошибочно подтвердить сохранение ответа. Далее исправить сообщение, добавить тест и повторить ревью. Programmer получил 7/7 и прошёл typecheck, Pentester PASS 2/2. QA готовит APK. Остатки 46% за 5 ч и 92% за неделю.
+**29.12.2026 04:14 Kyiv. LC-007, programs UI.** Reviewer requested a P2 fix. On timer expiry the screen may incorrectly confirm that an answer was saved. Next, correct the message, add a test and repeat review. Programmer passed 7/7 and typecheck, Pentester PASS 2/2. QA is preparing the APK. Remaining quota was 46% over 5 hours and 92% weekly.
 
-**29.12.2026 04:10 Киев. LC-007, feature/lc-007-programs.** Статистика зафиксирована в f70420fc5a98eebb014f34dacd91f7d26d7d0d43. QA и Pentester независимо прошли по одному целевому тесту, Reviewer APPROVED. P3 — возможная нестабильность теста при смене даты. Начат интерфейс программ. Android QA и Designer ожидают общий APK. LC-007 ещё не принята. Остатки 54% за 5 ч и 93% за неделю.
+**29.12.2026 04:10 Kyiv. LC-007, feature/lc-007-programs.** Statistics committed in f70420fc5a98eebb014f34dacd91f7d26d7d0d43. QA and Pentester independently passed one targeted test each, Reviewer APPROVED. P3 — possible test instability at date rollover. Programs UI started. Android QA and Designer await a shared APK. LC-007 not yet accepted. Remaining quota was 54% over 5 hours and 93% weekly.
 
-**29.12.2026 04:08 Киев. LC-007, статистика.** Programmer подтвердил typecheck и 7/7 study в Docker. Офлайн-сборка mobile checked остановилась на npm ci без кэша зависимостей. В сохранённом образе прошли bundle-migrations, tsc и 5/5 мобильных тестов. Далее независимые проверки и Android в обеих темах. Остатки 64% за 5 ч и 94% за неделю.
+**29.12.2026 04:08 Kyiv. LC-007, statistics.** Programmer confirmed typecheck and 7/7 study tests in Docker. The offline mobile checked build stopped at npm ci without a dependency cache. The saved image passed bundle-migrations, tsc and 5/5 mobile tests. Next, independent checks and Android in both themes. Remaining quota was 64% over 5 hours and 94% weekly.
 
-29.12.2026 04:04 Киев. LC-007, feature/lc-007-programs. Координатор зафиксировал занятия по программам в 839292c904fd20b29d4e67ac36a98addb1b02ce3. Следующий шаг — выборки SQLite и экран статистики по требованиям LC-007. Проверить изученные и ожидающие повторения карточки, правильные ответы, сложные темы, календарь активности по местным датам и пустое состояние. Для приёмки нужны снимки Android в обеих темах. Остатки 67% за 5 ч и 95% за неделю.
+29.12.2026 04:04 Kyiv. LC-007, feature/lc-007-programs. The coordinator committed program sessions in 839292c904fd20b29d4e67ac36a98addb1b02ce3. Next, SQLite queries and the statistics screen per LC-007 requirements. Check studied cards and cards due for review, correct answers, difficult topics, the activity calendar by local date and the empty state. Acceptance requires Android screenshots in both themes. Remaining quota was 67% over 5 hours and 95% weekly.
 
-**29.12.2026 04:04 Киев. LC-007, занятия по программам.** Рабочие изменения от f8c835f включают миграцию 006, приоритеты, таймер с учётом паузы, недельный прогресс и backup v3 с чтением v1/v2. Programmer и QA независимо прошли 19/19, Reviewer APPROVED, Pentester PASS 11/11. Далее зафиксировать этап. В UI явно предложить продолжение имеющегося занятия и учесть P3 удаления категории. Android ожидается. Остатки 69% за 5 ч и 95% за неделю.
+**29.12.2026 04:04 Kyiv. LC-007, program sessions.** Working changes from f8c835f include migration 006, priorities, a pause-aware timer, weekly progress and backup v3 with v1/v2 reading. Programmer and QA independently passed 19/19, Reviewer APPROVED, Pentester PASS 11/11. Next, commit this stage. Explicitly offer to resume an existing session in the UI and address the category deletion P3. Android pending. Remaining quota was 69% over 5 hours and 95% weekly.
 
-**29.12.2026 03:59 Киев. LC-007, feature/lc-007-programs.** Хранение зафиксировано в f8c835f2e0b05e699eb428c96a818329bfdc8afd. Pentester PASS по хранению, 4/4 в Docker без сети. Programmer начинает логику занятий по программам. Открыты P3 по подсказке удаления категории и проверки Android. LC-007 ещё не принята. Остатки 75% за 5 ч и 96% за неделю.
+**29.12.2026 03:59 Kyiv. LC-007, feature/lc-007-programs.** Storage committed in f8c835f2e0b05e699eb428c96a818329bfdc8afd. Pentester PASS for storage, 4/4 in offline Docker. Programmer is starting program session logic. Category deletion hint P3 and Android checks remain open. LC-007 not yet accepted. Remaining quota was 75% over 5 hours and 96% weekly.
 
-**29.12.2026 03:58 Киев. LC-007, хранение.** Миграция 005, управление программами и backup v2 с чтением v1. Programmer подтвердил typecheck, QA независимо подтвердил 13/13 в Docker без сети, Reviewer APPROVED. Открыта P3 по подсказке удаления категории. Далее проверка Pentester и исправление подсказки до приёмки UI. Эмулятор 5560 в авиарежиме, новый APK ещё не проверен. Остатки 80% за 5 ч и 97% за неделю.
+**29.12.2026 03:58 Kyiv. LC-007, storage.** Migration 005, program management and backup v2 with v1 reading. Programmer confirmed typecheck, QA independently confirmed 13/13 in offline Docker, Reviewer APPROVED. Category deletion hint P3 open. Next, Pentester check and hint fix before UI acceptance. Emulator 5560 in airplane mode, new APK untested. Remaining quota was 80% over 5 hours and 97% weekly.
 
-**29.12.2026 03:50 Киев. LC-005 принята и интегрирована локально через fast-forward.** Код 777b049, отдельный документ V2 4bb6440, журналы 8e0e976, правила 9518db5. Ветка `feature/lc-007-programs` создана от чистой `dev` на `9518db501e3e5a855276252f92fd7510c6054fe9`. Осталось 95% за 5 ч и 99% за неделю по данным координатора.
+**29.12.2026 03:50 Kyiv. LC-005 accepted and integrated locally via fast-forward.** Code 777b049, separate V2 document 4bb6440, journals 8e0e976, rules 9518db5. Branch `feature/lc-007-programs` created from clean `dev` at `9518db501e3e5a855276252f92fd7510c6054fe9`. The coordinator reported 95% remaining over 5 hours and 99% weekly.
 
-LC-007 на этапе планирования. Следующий шаг — модель угроз и согласование дизайна, затем хранение программ и запуск занятий, статистика, локальные напоминания. Приёмка ожидается. LC-006 остаётся финальной проверкой MVP. Без изменения main и remotes.
+LC-007 in planning. Next, threat model and design agreement, followed by program storage and session launch, statistics and local reminders. Acceptance pending. LC-006 remains the final MVP check. Leave main and remotes unchanged.
 
-### Начало запуска
+### Run start
 
-**29.12.2026 03:47 Киев. Ночной запуск №1.** Проверены принятая LC-005 на `feature/lc-005-transfer` (`777b0492037c7d910c03cc22b59ba1c1f6ad0391`) и база `dev` (`17117ef`). Владелец разрешил локальную интеграцию принятых задач в dev через fast-forward. Впереди отдельная фиксация документа V2, журналов и правил, затем интеграция и LC-007 от обновлённой dev. На старте по данным координатора оставалось 100% за 5 ч и 100% за неделю.
+**29.12.2026 03:47 Kyiv. Overnight run №1.** Verified accepted LC-005 on `feature/lc-005-transfer` (`777b0492037c7d910c03cc22b59ba1c1f6ad0391`) and base `dev` (`17117ef`). The owner authorized local fast-forward integration of accepted tasks into dev. Next, separate commits for the V2 document, journals and rules, then integration and LC-007 from updated dev. The coordinator reported 100% remaining over 5 hours and 100% weekly at startup.
 
-### Предыдущая остановка
+### Previous stop
 
-**28.12.2026 23:13 Киев. LC-005 принята на 777b0492037c7d910c03cc22b59ba1c1f6ad0391.** QA Android офлайн и Designer PASS. Восстановление истории FSRS и активной сессии проверено только в Docker. Нет отдельного снимка успеха CSV в тёмной теме. Отмена и подтверждение одинаково акцентированы. Остановка на feature/lc-005-transfer без интеграции и публикации. Стоп при остатке 10% за 5 ч, последняя недельная оценка 46%, сброс первого окна 29.12 в 01:14 UTC. Журналы не закоммичены. Далее проверить лимиты, зафиксировать журналы и сверить базу dev перед отдельно разрешённой интеграцией.
+**28.12.2026 23:13 Kyiv. LC-005 accepted at 777b0492037c7d910c03cc22b59ba1c1f6ad0391.** Offline Android QA and Designer PASS. FSRS history and active session restoration tested only in Docker. No separate dark-theme CSV success screenshot. Cancel and confirm have equal emphasis. Stopped on feature/lc-005-transfer without integration or publication. Stopped at 10% remaining over 5 hours, last weekly estimate 46%, first window resets 29.12 at 01:14 UTC. Journals uncommitted. Next, check quotas, commit journals and verify dev base before separately authorized integration.
 
-### LC-004 принята и интегрирована
+### LC-004 accepted and integrated
 
-Код 33de27cd609488179c795f466389ec23e3db9c19 на feature/lc-004-study от dev cc6a869. Reviewer, QA, Designer и Pentester прошли свои проверки.
+Code 33de27cd609488179c795f466389ec23e3db9c19 on feature/lc-004-study from dev cc6a869. Reviewer, QA, Designer and Pentester passed their checks.
 
-- Локальные сессии FSRS сохраняют историю, состояние и прогресс одной транзакцией. Откат и повторную отправку проверили в Docker. На Android сбой записи не имитировали.
-- В авиарежиме на Android проверили обе темы, двойное нажатие, восстановление после остановки, повторение и тренировку. На экране шириной 320 dp со шрифтом 1,3 длинный ответ прокручивается до кнопок.
-- Осталось замечание P3. На главной после успешного автообновления может сохраниться старое сообщение об ошибке.
+- Local FSRS sessions save history, state and progress in one transaction. Rollback and resubmission tested in Docker. Write failure was not simulated on Android.
+- Android airplane mode checks covered both themes, double taps, recovery after a stop, review and practice. At 320 dp width and font scale 1.3, long answers scroll down to the buttons.
+- One P3 remains. An old error message may persist on Home after a successful automatic refresh.
 
 
-## Архив предыдущих этапов
+## Earlier stages archive
 
-## Что сделано
-- Согласованы полностью офлайн Android MVP, SQLite, React Native/TypeScript и FSRS на устройстве.
-- Добавлены учебные программы, масштабируемая вложенность, экспорт/резервные копии, структура экранов и критерии приёмки.
-- Зафиксированы два будущих репозитория: общее ядро всех клиентов и отдельно онлайн-микросервисы FastAPI/PostgreSQL.
-- Определены шесть независимых ролей (добавлен Pentester), технический журнал, краткая контрольная точка и security gate PM.
+## Completed work
+- Agreed on a fully offline Android MVP, SQLite, React Native/TypeScript and on-device FSRS.
+- Added study programs, scalable nesting, export/backups, screen structure and acceptance criteria.
+- Documented two future repositories, one for the shared client core and one for online FastAPI/PostgreSQL microservices.
+- Defined six independent roles (Pentester added), a technical log, a short checkpoint and the PM security gate.
 
-- Зафиксирован поэтапный Git-процесс: атомарные коммиты, Conventional Commits, feature-ветки и проверка каждого этапа.
+- Documented the staged Git process with atomic commits, Conventional Commits, feature branches and checks at every stage.
 
-- Установлена граница автономной разработки Codex CLI: контрольная точка заранее и стоп при 10% остатка.
+- Set the Codex CLI autonomous development boundary with an early checkpoint and a stop at 10% remaining.
 
-- Code Reviewer одобрил четыре файла каркаса npm workspaces (7f8b048) по результатам статической проверки. Programmer подтвердил установку и обнаружение storage в Docker без сети. QA PASS для 7f8b048 по npm ci и npm ls в изолированном контейнере.
+- Code Reviewer approved four npm workspaces scaffold files (7f8b048) after static review. Programmer confirmed installation and storage discovery in offline Docker. QA PASS for 7f8b048 using npm ci and npm ls in an isolated container.
 
-- Docker Compose aa405a7 получил APPROVED и QA PASS. Один тест из одного прошёл, сеть отключена, node_modules изолирован. Проверка касается только Node.
+- Docker Compose aa405a7 received APPROVED and QA PASS. One test out of one passed, network disabled, node_modules isolated. Node only.
 
-- Миграция 001 для профилей и дерева категорий SQLite (4192a65). Code Reviewer APPROVED. QA PASS 4/4 в контейнере. Для LC-003 проверить имена из пробельных символов на уровне домена.
+- Migration 001 for SQLite profiles and the category tree (4192a65). Code Reviewer APPROVED. QA PASS 4/4 in the container. Check whitespace-only names at the domain level for LC-003.
 
-- Миграция 002 карточек и тегов (13bae8c). Code Reviewer APPROVED. Programmer 8/8 в Docker. QA PASS 8/8, включая три теста миграции 002.
+- Migration 002 for cards and tags (13bae8c). Code Reviewer APPROVED. Programmer 8/8 in Docker. QA PASS 8/8, including three migration 002 tests.
 
-- Миграция 003 для review_states и review_history (2d0b8ea). После исправления восстановления истории при смене формата Code Reviewer дал APPROVED, QA PASS 13/13 в Docker. UI N/A. Принято 2d0b8ea.
+- Migration 003 for review_states and review_history (2d0b8ea). After fixing history restoration on format changes, Code Reviewer APPROVED, QA PASS 13/13 in Docker. UI N/A. Accepted 2d0b8ea.
 
-- Принят 9c9bbf3. Code Reviewer APPROVED и QA PASS для fsrs-smoke в Docker. При фиксированном времени в Node без сети Again дал +60 с, Good +600 с. Байт-код Hermes получен без исполнения.
+- Accepted 9c9bbf3. Code Reviewer APPROVED and QA PASS for fsrs-smoke in Docker. At a fixed time in offline Node, Again yielded +60 s and Good +600 s. Hermes bytecode generated without execution.
 
-- Диагностический APK 6011b81 подтвердил исполнение ts-fsrs 6.0.1 в Hermes в авиарежиме. Again +60 с и Good +600 с совпали с Node.
-- Запуск миграций 001–003 при открытии SQLite (fc32723). Code Reviewer APPROVED, QA PASS 18/18 и typecheck в Docker.
-- Коммит ec68bc7 подключает файловую expo-sqlite в apps/mobile. Code Reviewer APPROVED. Сборка двух APK заняла 2 мин 38 с. Подписи проверены, allowBackup=false, INTERNET отсутствует, отладка только в QA.
-- QA PASS на emulator-5560 в авиарежиме. Release показал готовность. В QA хеш файла базы совпал после двух запусков. Подмена файла вызвала ошибку. После восстановления файла «Повторить» сработало в том же процессе, хеш совпал. Designer PASS для экранов готовности и ошибки.
+- Diagnostic APK 6011b81 confirmed ts-fsrs 6.0.1 execution in Hermes in airplane mode. Again +60 s and Good +600 s matched Node.
+- Run migrations 001–003 on SQLite open (fc32723). Code Reviewer APPROVED, QA PASS 18/18 and typecheck in Docker.
+- Commit ec68bc7 connects file-backed expo-sqlite in apps/mobile. Code Reviewer APPROVED. Building both APKs took 2 min 38 s. Signatures verified, allowBackup=false, INTERNET absent, debugging only in QA.
+- QA PASS on emulator-5560 in airplane mode. Release showed readiness. In QA, the database file hash matched after two launches. Substituting the file caused an error. After restoring the file, «Повторить» worked in the same process and the hash matched. Designer PASS for ready and error screens.
 
-- Коммит 0f5b668 добавил Docker lint и команду в README. Code Reviewer APPROVED, QA PASS, Designer N/A. Проверены 11 файлов, семь информационных рекомендаций, ошибок и предупреждений нет.
+- Commit 0f5b668 added Docker lint and the command in README. Code Reviewer APPROVED, QA PASS, Designer N/A. Checked 11 files, seven informational suggestions, no errors or warnings.
 
-- QA PASS в чистом клоне 0f5b668 без хостового npm. Пройдены typecheck, check 18/18 и lint. Получены release и QA APK без повторной установки, Git в клоне чист. Настройка CI остаётся отдельной задачей.
+- QA PASS in a clean clone of 0f5b668 without host npm. Passed typecheck, check 18/18 and lint. Produced release and QA APKs without reinstalling, clean Git tree in the clone. CI setup remains a separate task.
 
-- Коммит 7158b15 (LC-002) — владелец согласовал [минималистичный интерфейс и четыре вкладки](ui-design.md). Повторное ревью APPROVED. В Docker прошли typecheck, 3/3 тестов, lint по 19 файлам и сборка обоих APK. Android QA PASS в авиарежиме для навигации, сохранения темы после force-stop, экрана 320 dp при масштабе шрифта 1,3 и повтора открытия БД. Designer PASS по пяти скриншотам. Полировка и фирменное оформление позже.
+- Commit 7158b15 (LC-002) — the owner approved the [minimalist UI and four tabs](ui-design.md). Repeat review APPROVED. Docker passed typecheck, 3/3 tests, lint on 19 files and both APK builds. Android QA PASS in airplane mode for navigation, theme persistence after force-stop, a 320 dp screen at font scale 1.3 and retrying database opening. Designer PASS based on five screenshots. Polish and branding deferred.
 
-- Последний принятый код 7d5e953 проверяет имена и пути тем, включая пробельные символы Unicode, пустые имена, NUL, разделитель > и 10 000 уровней. Reviewer APPROVED, Designer N/A. QA PASS в Docker — typecheck, 22/22, lint 21 файла с семью рекомендациями и mobile checked 3/3. APK LC-003 не собирали. AVD закрыт.
+- Latest accepted code 7d5e953 validates topic names and paths, including Unicode whitespace, empty names, NUL, the > separator and 10 000 levels. Reviewer APPROVED, Designer N/A. QA PASS in Docker — typecheck, 22/22, lint on 21 files with seven suggestions and mobile checked 3/3. No LC-003 APK built. AVD closed.
 
-## Контрольная точка
-- 28.12 в 02:24 по Киеву владелец возобновил работу. В 03:03 остаток 14%, обновление в 07:18:06. Стартовая точка ad1f5d5.
-- Ветка feat/lc-003-categories от e3f5f23. Вне коммитов остаются AGENTS.md, docs/architecture.md, docs/requirements.md, docs/docker-development.md и docs/v2-question-bank.md.
-- Транзакция FSRS ещё не реализована. Сохранение истории повторений после перезапуска Android не проверено.
+## Checkpoint
+- On 28.12 at 02:24 Kyiv time the owner resumed work. At 03:03, 14% remained with reset at 07:18:06. Starting point ad1f5d5.
+- Branch feat/lc-003-categories from e3f5f23. AGENTS.md, docs/architecture.md, docs/requirements.md, docs/docker-development.md and docs/v2-question-bank.md remain uncommitted.
+- FSRS transaction not yet implemented. Review history persistence after Android restart unverified.
 
-## Что предстоит
-1. По команде владельца сверить лимит. LC-003 — локальный профиль, создание и просмотр тем в SQLite. До первого импорта добавить packages/categories/package.json в этап deps файла apps/mobile/Dockerfile.
-2. LC-003 — категории и карточки. LC-004 — за одну транзакцию записать историю и обновить срок. Проверить повтор со стабильным ID без двойного учёта, откат между записями, перезапуск и сравнение оценок при заданном времени.
-3. LC-005 — CSV и резервные копии. LC-007 — программы, напоминания и статистика. LC-006 — полный регресс и сборка автономного APK.
+## Next steps
+1. Check quota on the owner's instruction. LC-003 — local profile, SQLite topic creation and viewing. Before the first import, add packages/categories/package.json to the deps stage of apps/mobile/Dockerfile.
+2. LC-003 — categories and cards. LC-004 — write history and update the due date in one transaction. Verify retry with a stable ID without double counting, rollback between writes, restart and rating comparison at a fixed time.
+3. LC-005 — CSV and backups. LC-007 — programs, reminders and statistics. LC-006 — full regression and offline APK build.
 
-После MVP — банк вопросов V2 (локальный документ docs/v2-question-bank.md). Миграции 002/003 и CSV v1 остаются без изменений. Для пары профиль и карточка сохраняется одно состояние, попытка имеет отдельный стабильный идентификатор. В V2 выбранный вопрос сохраняется до завершения попытки, включая перезапуск и retry.
+After MVP — V2 question bank (local document docs/v2-question-bank.md). Migrations 002/003 and CSV v1 remain unchanged. Each profile and card pair retains one state, and each attempt has a separate stable identifier. In V2, the selected question persists until the attempt ends, including across restart and retry.
 
-Подробности — [development-log.md](development-log.md), архитектура — [architecture.md](architecture.md).
+Details in [development-log.md](development-log.md), architecture in [architecture.md](architecture.md).
 
-V3 (только будущий план): [v3-ai-learning.md](v3-ai-learning.md), опциональные AI-функции, local Ollama/mock и независимость от провайдера. MVP и V2 без изменений.
+V3 (future plan only) — [v3-ai-learning.md](v3-ai-learning.md), optional AI features, local Ollama/mock and provider independence. MVP and V2 unchanged.
 
-## Возобновление 28.12.2026 10:53 (Киев)
+## Resumed 28.12.2026 10:53 (Kyiv)
 
-LC-003 в работе на feat/lc-003-categories. HEAD d6aa52e, принят 7d5e953. При старте оставалось 100% пятичасового и 86% недельного окна. Первый шаг — подключить categories в Docker deps и checked до импорта. Независимые проверки ожидаются. Затем локальный профиль и темы SQLite. Документы с локальными изменениями остаются вне коммита кода.
+LC-003 in progress on feat/lc-003-categories. HEAD d6aa52e, accepted 7d5e953. Initial remaining quota was 100% over five hours and 86% weekly. First, connect categories in Docker deps and checked before import. Independent checks pending. Then local profile and SQLite topics. Locally modified documents stay outside the code commit.
 
-28.12.2026 10:56 (Киев) — LC-003 Docker. Programmer сообщил о прохождении tsc и 4/4 тестов checked. Reviewer APPROVED, Designer N/A, Pentester PASS по статической проверке. Ожидаются экспорт образа и QA. Остаток 94% / 85%.
-28.12.2026 10:56 (Киев) — сборка checked завершена, QA PASS, включая разбор пути без сети. Следующий шаг — атомарный локальный коммит Docker.
+28.12.2026 10:56 (Kyiv) — LC-003 Docker. Programmer reported tsc and 4/4 checked tests passed. Reviewer APPROVED, Designer N/A, Pentester PASS on static review. Image export and QA pending. Remaining 94% / 85%.
+28.12.2026 10:56 (Kyiv) — checked build complete, QA PASS including offline path parsing. Next, atomic local Docker commit.
 
-28.12.2026 10:57 (Киев) — принят LC-003 Docker 3687f79, остаток 91% / 84%. Далее LC-003 storage — один локальный профиль, создание и чтение дерева тем, тесты SQLite на повторы и изоляцию. UI отдельным шагом после приёмки хранения.
+28.12.2026 10:57 (Kyiv) — accepted LC-003 Docker 3687f79, remaining 91% / 84%. Next, LC-003 storage with one local profile, topic tree creation and reading, SQLite duplicate and isolation tests. UI follows storage acceptance as a separate step.
 
-28.12.2026 11:01 (Киев) — LC-003 storage в работе. Programmer сообщил о typecheck и 4/4 PASS в Docker без сети. Designer N/A, Reviewer APPROVED и Pentester PASS по коду. Ожидается QA. Последний принятый код 3687f79. Остаток 89% / 84%.
+28.12.2026 11:01 (Kyiv) — LC-003 storage in progress. Programmer reported typecheck and 4/4 PASS in offline Docker. Designer N/A, Reviewer APPROVED and Pentester PASS on code. QA pending. Last accepted code 3687f79. Remaining 89% / 84%.
 
-28.12.2026 11:02 (Киев) — принят LC-003 storage ebe4a8d. QA PASS в Docker, включая повторное открытие файла SQLite. Сохраняется предупреждение Node о типе пакета categories. Остаток 84% / 83%. Далее Библиотека с созданием и просмотром тем, проверка APK в авиарежиме и после перезапуска. Android пока не проверен.
+28.12.2026 11:02 (Kyiv) — accepted LC-003 storage ebe4a8d. QA PASS in Docker, including reopening the SQLite file. Node warning about categories package type persists. Remaining 84% / 83%. Next, Library with topic creation and viewing, APK checks in airplane mode and after restart. Android untested so far.
 
-28.12.2026 11:07 (Киев) — LC-003 UI. Docker checked 5/5 PASS, Reviewer APPROVED и Pentester PASS по коду. APK собирается. Эмулятор 5560 готов в авиарежиме с отключённым Wi-Fi. Ожидаются QA и Designer. Последний принятый код ebe4a8d. Остаток 82% / 83%.
+28.12.2026 11:07 (Kyiv) — LC-003 UI. Docker checked 5/5 PASS, Reviewer APPROVED and Pentester PASS on code. APK building. Emulator 5560 ready in airplane mode with Wi-Fi disabled. QA and Designer pending. Last accepted code ebe4a8d. Remaining 82% / 83%.
 
-28.12.2026 11:18 (Киев) — принят 9e9d20f. Библиотека прошла проверку release APK в авиарежиме после перезапуска, Designer одобрил обе палитры на 1080×2400. Остаток 68% / 81%. Далее LC-003 — создание и чтение flashcard и multiple_choice в SQLite для одного узла своего профиля. Локальные документы, включая V4, остаются вне коммитов кода.
+28.12.2026 11:18 (Kyiv) — accepted 9e9d20f. Library passed release APK checks in airplane mode after restart, Designer approved both palettes at 1080×2400. Remaining 68% / 81%. Next, LC-003 creation and reading of flashcard and multiple_choice in SQLite for one node in the current profile. Local documents including V4 stay outside code commits.
 
-28.12.2026 11:21 (Киев) — LC-003 cards storage. Docker typecheck и 10/10 тестов прошли, mobile checked прошёл после исправления настройки TypeScript. Designer N/A, Reviewer APPROVED и Pentester PASS по коду. Ожидается QA. Последний принятый код 9e9d20f. Остаток 63% / 80%.
+28.12.2026 11:21 (Kyiv) — LC-003 cards storage. Docker typecheck and 10/10 tests passed, mobile checked passed after fixing TypeScript configuration. Designer N/A, Reviewer APPROVED and Pentester PASS on code. QA pending. Last accepted code 9e9d20f. Remaining 63% / 80%.
 
-28.12.2026 11:22 (Киев) — принят 5a749ea. QA подтвердила сохранность двух типов карточек после повторного открытия SQLite, изоляцию тем и отказ для неверных вариантов. Остаток 59% / 79%. Следующий шаг LC-003 — создание и просмотр обоих типов в Библиотеке, проверка на Android в авиарежиме.
+28.12.2026 11:22 (Kyiv) — accepted 5a749ea. QA confirmed both card types persisted after reopening SQLite, topic isolation and rejection of invalid options. Remaining 59% / 79%. Next LC-003 step, create and view both types in Library and check Android in airplane mode.
 
-28.12.2026 11:26 (Киев) — LC-003 cards UI. Docker checked 5/5, Reviewer APPROVED, Pentester PASS по коду. Ожидаются QA и Designer. Принят 5a749ea. Остаток 55% / 79%. После приёмки остаются редактирование, удаление и перенос тем и карточек с защитой дерева и истории, поиск, фильтрация, теги, локальный Markdown и подсветка кода. docs/v2-visual-polish.md сохранён отдельно.
+28.12.2026 11:26 (Kyiv) — LC-003 cards UI. Docker checked 5/5, Reviewer APPROVED, Pentester PASS on code. QA and Designer pending. Accepted 5a749ea. Remaining 55% / 79%. After acceptance, outstanding work includes editing, deleting and moving topics and cards while protecting the tree and history, search, filtering, tags, local Markdown and syntax highlighting. docs/v2-visual-polish.md saved separately.
 
-28.12.2026 11:37 (Киев) — LC-003 cards UI не принят. Designer запросил единые интервалы и радиусы 12 dp. Исправление фокуса прошло Docker, требуется повторная проверка APK. Обязательна сверка всех изменённых экранов с утверждённым макетом в обеих темах, включая компактный экран и крупный шрифт. Последний принятый код 5a749ea. Остаток 42% / 77%.
+28.12.2026 11:37 (Kyiv) — LC-003 cards UI not accepted. Designer requested consistent spacing and 12 dp radii. Focus fix passed Docker, APK recheck required. Compare all changed screens against the approved mock in both themes, including compact screen and large font. Last accepted code 5a749ea. Remaining 42% / 77%.
 
-28.12.2026 11:41 (Киев) — LC-003 cards UI. Исправлены фокус, интервалы, радиусы и адаптация переключателя. Reviewer APPROVED, повторный Pentester PASS по коду. Designer предварительно подтвердил правки. Финальный APK в очереди. Приёмка ожидает повторного QA и сверки новых кадров с макетом. Последний принятый код 5a749ea. Остаток 34% / 76%.
+28.12.2026 11:41 (Kyiv) — LC-003 cards UI. Fixed focus, spacing, radii and responsive switch layout. Reviewer APPROVED, repeat Pentester PASS on code. Designer provisionally confirmed changes. Final APK queued. Acceptance awaits QA retest and comparison of new screenshots against the mock. Last accepted code 5a749ea. Remaining 34% / 76%.
 
-28.12.2026 11:59 (Киев) — LC-003 cards UI, пауза. Остаток 14% пятичасового окна и 72% недельного, обновления 28.12 в 15:39:49 и 04.01 в 02:18:06 соответственно. Последний принятый HEAD 5a749ea. Без staging, пять файлов в работе —  M apps/mobile/app/library.tsx,  M apps/mobile/src/ui.tsx,  M packages/storage/src/cards.ts,  M tests/library.test.cjs, ?? apps/mobile/src/NodeCards.tsx. AVD 5560 запущен.
-QA подтвердил исправление фокуса, просмотр, двойную отправку и холодный перезапуск. Обе темы проверены. QA CHANGES_REQUESTED, Designer FAIL medium. При 320 dp и шрифте 1,3 клавиатура перекрывает Сохранить и Отмена даже в конце прокрутки (gate-small-flashbottom.png и gate-small-flashdismiss.png). Правка Programmer в ui.tsx не принята, прежние вердикты её не покрывают.
-По решению владельца 11:49 MVP ограничен flashcard с обычным текстом и «Помню» / «Не помню». Отдельные проверки V2 прекращены. Схему и данные сохранить, перед релизом скрыть варианты ответов и исключить импорт multiple_choice. После разрешения и сверки лимитов проверить правку ui.tsx, повторно собрать release APK в Docker и передать QA и Designer для ретеста flashcard с открытой клавиатурой на 320 dp при 1,3 в обеих темах.
+28.12.2026 11:59 (Kyiv) — LC-003 cards UI paused. Remaining quota 14% over five hours and 72% weekly, resets 28.12 at 15:39:49 and 04.01 at 02:18:06 respectively. Last accepted HEAD 5a749ea. Nothing staged, five files in progress —  M apps/mobile/app/library.tsx,  M apps/mobile/src/ui.tsx,  M packages/storage/src/cards.ts,  M tests/library.test.cjs, ?? apps/mobile/src/NodeCards.tsx. AVD 5560 running.
+QA confirmed focus fix, viewing, double submission and cold restart. Both themes checked. QA CHANGES_REQUESTED, Designer FAIL medium. At 320 dp and font scale 1.3 the keyboard obscures Сохранить and Отмена even at the scroll limit (gate-small-flashbottom.png and gate-small-flashdismiss.png). Programmer's ui.tsx change is unaccepted and previous verdicts do not cover it.
+The owner's 11:49 decision limited MVP to plain-text flashcard with «Помню» / «Не помню». Separate V2 checks stopped. Preserve schema and data, hide answer choices and exclude multiple_choice import before release. After authorization and quota verification, check the ui.tsx fix, rebuild release APK in Docker and submit it to QA and Designer for flashcard retesting with keyboard open at 320 dp and 1.3 in both themes.
 
-28.12.2026 16:02 (Киев) — LC-003 возобновлена. Остаток по данным координатора 99% за 5 ч и 72% за неделю. feat/lc-003-categories и dev на принятом 5a749ea. Незавершённые изменения сохранены. QA CHANGES_REQUESTED и Designer FAIL остаются открытыми до независимого ретеста. Сначала проверить ui.tsx, собрать release APK в Docker и проверить из Библиотеки создание обычной текстовой карточки на Android в авиарежиме при 320 dp и масштабе шрифта 1,3. В обеих темах с открытой клавиатурой должны быть доступны Сохранить и Отмена, сохранение создаёт одну запись, отмена не создаёт записей. Нужны свежие вердикты Reviewer и Pentester.
+28.12.2026 16:02 (Kyiv) — LC-003 resumed. Coordinator reported 99% remaining over 5 hours and 72% weekly. feat/lc-003-categories and dev at accepted 5a749ea. Unfinished changes preserved. QA CHANGES_REQUESTED and Designer FAIL remain open pending independent retest. First check ui.tsx, build release APK in Docker and verify plain-text card creation from Library on Android in airplane mode at 320 dp and font scale 1.3. Сохранить and Отмена must be accessible with keyboard open in both themes. Saving creates one record and cancelling creates none. Fresh Reviewer and Pentester verdicts required.
 
-28.12.2026 16:26 (Киев) — LC-003. База 5a749ea. Остаток по данным координатора 75% / 68%. Docker release обычной текстовой формы 87729AAD, TypeScript PASS, mobile 5/5. Для проверки рядом с установленным приложением собран тот же исходный код с ID com.learningcards.mobile.lc003 (DC2CD439). Reviewer PASS, ручная проверка Pentester PASS. Приёмка открыта до независимых QA и Designer на 320 dp при 1,3 с клавиатурой в обеих темах.
+28.12.2026 16:26 (Kyiv) — LC-003. Base 5a749ea. Coordinator reported 75% / 68% remaining. Docker release of the plain-text form 87729AAD, TypeScript PASS, mobile 5/5. The same source was built with ID com.learningcards.mobile.lc003 (DC2CD439) for testing alongside the installed app. Reviewer PASS, manual Pentester check PASS. Acceptance pending independent QA and Designer checks at 320 dp and 1.3 with keyboard in both themes.
 
-28.12.2026 16:29 (Киев) — LC-003. PM принимает создание и просмотр текстовых карточек, HEAD fa26bda969f12fd801ddacac2155f1d500b39359 после 5a749ea. Reviewer, ручная проверка Pentester, QA и Designer PASS. Android проверен только на сборке DC2CD439 с суффиксом ID из-за несовпадения подписей. Остаток 67% / 67%. Задача продолжается в feat/lc-003-categories, далее SQLite CRUD, перенос, теги, поиск и фильтры. Интеграции в dev пока нет.
+28.12.2026 16:29 (Kyiv) — LC-003. PM accepts text card creation and viewing, HEAD fa26bda969f12fd801ddacac2155f1d500b39359 after 5a749ea. Reviewer, manual Pentester check, QA and Designer PASS. Android tested only on build DC2CD439 with ID suffix due to signature mismatch. Remaining 67% / 67%. Work continues on feat/lc-003-categories with SQLite CRUD, moves, tags, search and filters next. No integration into dev yet.
 
-28.12.2026 16:34 (Киев) — LC-003. PM принимает слой SQLite 8abc5285fca4b6189da0ae65bac351db9cae59c9. Reviewer, QA и Pentester PASS, Designer N/A. Остаток 56% / 65%. Далее интерфейс Библиотеки для управления категориями и карточками, переноса, тегов, поиска и фильтров. Приёмка UI и интеграция в dev впереди.
+28.12.2026 16:34 (Kyiv) — LC-003. PM accepts SQLite layer 8abc5285fca4b6189da0ae65bac351db9cae59c9. Reviewer, QA and Pentester PASS, Designer N/A. Remaining 56% / 65%. Next, Library UI for category and card management, moves, tags, search and filters. UI acceptance and integration into dev pending.
 
-28.12.2026 16:45 (Киев) — LC-003 UI управления библиотекой. База 8abc528. Docker TypeScript и mobile 5/5 PASS, APK A5EDA83D с суффиксом .lc003. Reviewer и Pentester PASS по коду. Ожидаются QA и Designer. Остаток 45% / 63%. Интеграция в dev заблокирована до приёмки и чистого рабочего дерева, имеются ранее созданные изменения вне задачи.
+28.12.2026 16:45 (Kyiv) — LC-003 Library management UI. Base 8abc528. Docker TypeScript and mobile 5/5 PASS, APK A5EDA83D with .lc003 suffix. Reviewer and Pentester PASS on code. QA and Designer pending. Remaining 45% / 63%. Integration into dev blocked pending acceptance and a clean working tree due to pre-existing unrelated changes.
 
-28.12.2026 16:57 (Киев) — LC-003 принята PM на feat/lc-003-categories, 65b57dca81b1d568d0529080e201ec72cdf8e609. Reviewer, QA, Designer и локальная проверка Pentester PASS. Android проверен на APK с суффиксом .lc003, системные диалоги визуально проверены только в светлой теме. Остаток 23% / 60%. Пауза до разрешения вопроса с прежними изменениями вне задачи. dev остаётся на 5a749ea, dev...HEAD 0/3. После подтверждения чистого дерева заново сверить историю, интегрировать локально в dev только fast-forward, затем начать LC-004 (атомарная запись FSRS) от обновлённой dev.
+28.12.2026 16:57 (Kyiv) — LC-003 accepted by PM on feat/lc-003-categories, 65b57dca81b1d568d0529080e201ec72cdf8e609. Reviewer, QA, Designer and local Pentester check PASS. Android verified on APK with .lc003 suffix, system dialogs visually reviewed only in light theme. Remaining 23% / 60%. Paused pending resolution of earlier unrelated changes. dev remains at 5a749ea, dev...HEAD 0/3. After confirming a clean tree, recheck history, integrate locally into dev by fast-forward only, then start LC-004 (atomic FSRS writes) from updated dev.
 
-28.12.2026 17:11 (Киев) — Владелец явно разрешил завершить LC-003 и интегрировать её локально в dev; LC-004 не начинать до следующего поручения. Проверены оставшиеся изменения документации и эталон UI, cards.ts совпадает с принятым Git blob. Фиксация документов отдельным коммитом; dev является предком принятой feature, интеграция только fast-forward. Следующая сессия: LC-004 от актуальной dev, атомарная запись review history/state и возобновление после сбоя. Main и удалённые ветки не изменять.
+28.12.2026 17:11 (Kyiv) — Owner explicitly authorized completing LC-003 and integrating it locally into dev. Do not start LC-004 until the next instruction. Remaining documentation changes and UI reference checked, cards.ts matches the accepted Git blob. Commit documents separately. dev is an ancestor of the accepted feature, fast-forward integration only. Next session, LC-004 from current dev with atomic review history/state writes and crash recovery. Leave Main and remote branches unchanged.
 
-### LC-007 — обновление 29.12.2026 03:52 Киев
+### LC-007 — update 29.12.2026 03:52 Kyiv
 
-Модель угроз и рекомендации Designer получены. Programmer начал хранение программ, QA готовит окружение. Следующий шаг — проверить хранение и совместимость резервных копий. Приёмка открыта. Остатки 92% за 5 ч и 99% за неделю.
+Threat model and Designer recommendations received. Programmer started program storage, QA is preparing the environment. Next, verify storage and backup compatibility. Acceptance open. Remaining quota was 92% over 5 hours and 99% weekly.
