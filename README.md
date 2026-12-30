@@ -1,6 +1,6 @@
 # Learning Cards
 
-**Current status:** local V1 MVP RC corrections are being prepared; not a public release. All post-MVP functionality is deferred. See [product roadmap](docs/product-roadmap.md), [current requirements](docs/requirements.md) and [project status](docs/project-status.md). The installed MVP remains offline; future clients reuse the shared core. The permanent production signer is a separate approval; existing dedicated persistent TEST identity is required for RC updates. Historical diagnostic APK instructions below do not authorize changing the signer.
+**Current status:** the [V1 ARM64 TEST candidate](docs/patch-notes.md) is ready for owner review. No public release has been made. All post-MVP functionality is deferred. See [product roadmap](docs/product-roadmap.md), [current requirements](docs/requirements.md) and [project status](docs/project-status.md). The installed MVP remains offline; future clients reuse the shared core. The permanent production signer is a separate approval; existing dedicated persistent TEST identity is required for RC updates. Historical diagnostic APK instructions below do not authorize changing the signer.
 
 Working title for a personal app for studying with flashcards and quizzes, preparing for interviews and reviewing material with FSRS. The Android MVP runs entirely offline with one local profile, SQLite, study programs, categories and subcategories, CSV, statistics and local reminders.
 

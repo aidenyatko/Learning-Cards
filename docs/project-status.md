@@ -1,5 +1,56 @@
 # Learning Cards — project status
 
+## LC-006d local TEST candidate accepted, 30 December 2026, 12:57 Kyiv
+
+PM PASS for owner review only on `fix/lc-006d-mvp`. Runtime `1dbfbcf07f95530286f77b18b097d0afffa9b55c`, scope documentation `7a226d21ce72f36d019ec2d6c29a7cefe61bc301`. All six roles passed the local TEST scope. ARM64 candidate `artifacts/lc006d-vc2/lc006d-release-arm64-v8a-TEST.apk` SHA-256 `DCB4AE67712F7B719129D39680931482D7C1FB3B05E21A2397F3D843E104BD09`. Upgrade, partial recovery and all 11 restored tables verified. See [patch notes](patch-notes.md) and technical log for coverage limits. Private Engineering Note saved outside Git. Remaining 26% five-hour and 76% weekly. Await owner review. No stable release, push or V2.
+
+## LC-006d progress, 30 December 2026, 12:52 Kyiv
+
+Local `fix/lc-006d-mvp` HEAD `1dbfbcf07f95530286f77b18b097d0afffa9b55c`. The historical withdrawal, CSV fix, ARM64 packaging and localization are committed. Security confirmed one remembered answer and one new card after upgrade, without a visible duplicate. TestWeek was created after upgrade. Storage and transfer checks passed 52/52. PM BLOCKED pending QA, remaining visual checks and final security evidence. No dev integration or release approval.
+
+## LC-006d progress, 30 December 2026, 12:48 Kyiv
+
+The TEST-signed ARM64 candidate 1.0.0-rc.1 (2) passed independent signature and manifest checks. The in-place emulator upgrade opened Home in airplane mode with one new card. PM BLOCKED pending full data, UI, regression and security verdicts. See [draft patch notes](patch-notes.md). The earlier all-screen credit instruction is superseded. Only cold startup and Settings show `by Aidenyatko`.
+
+## LC-006d progress, 30 December 2026, 12:43 Kyiv
+
+Branch `fix/lc-006d-mvp` at `97e56c088a193de1a816182c2dca75e4b6dd774e` plus working changes. Remaining 64% five-hour and 82% weekly. Reviewer PASS, clean Docker QA 57/57, mobile 11/11 and lint PASS. The x86_64 TEST baseline has one answered and one pending card. ARM64 diagnostic build succeeded with native library extraction enabled. The post-lint build of 1.0.0-rc.1 (code 2) is retrying after a Gradle lock. PM BLOCKED pending signed upgrade, recovery, Android regression, visual and security evidence.
+
+## LC-006d progress, 30 December 2026, 12:34 Kyiv
+
+Coordinator verified the TEST fingerprint in Docker. Programmer mobile typecheck and 11/11 tests PASS. Security scoped storage checks PASS 11/11. The TEST-signed ARM64 baseline installed but failed twice at launch on the x86_64 emulator (missing libreactnative.so). No uninstall. PM BLOCKED pending compatible runtime, independent Android, review, security and signed artifact evidence. The original baseline APK remains unchanged.
+
+## LC-006d resumed 30 December 2026, 12:29 Kyiv
+
+PM acceptance BLOCKED on `fix/lc-006d-mvp` at `97e56c088a193de1a816182c2dca75e4b6dd774e`. LC-001 through LC-008 retain prior acceptance. The 10:05 TEST identity supersedes previous signer requests. No uninstall or key replacement. Remaining at restart was 100% five-hour and 87% weekly (resets 2026-12-30T15:28:24Z and 2027-01-06T05:20:53Z). Both indexed journals and unfinished edits remain intact.
+
+Finish reminder and schedule localization. Verify Android startup, language selection, session recovery, transfers, upgrades, accessibility and both themes. Require independent role verdicts, full regression, security checks and signed offline ARM64 verification before owner review. V1 only.
+
+## LC-006d signing checkpoint, 30 December 2026, 10:05 Kyiv
+
+Owner explicitly approved creation of a separate durable TEST signer after the former signing identity could not be located. The new PKCS#12 identity is CN=Aidenyatko, alias aidenyatko-app-002, certificate SHA-256 4e0473d5696b2817fc1e3879ce5ab3d66d714245e6afa1c536aea15d57f0c3f5. Key generation/verification ran inside isolated Docker. Primary key and Windows-user-protected password are outside Git under the owner-specific .learningcards-signing directory; a separate restricted local backup was copied and byte-verified. No secret values in Git or logs. DPAPI password recovery verified. Do not use the RePixel key. Previous temporary-signed APK may require a separately approved backup/restore migration. This does not represent APK acceptance or a production signer.
+
+Current Codex run exited; latest observed remaining 19% five-hour, 87% weekly, primary reset at 12:20:53 Kyiv. Resume V1 only at the next permitted reset, using existing documented requirements and this verified identity. Keep the staged journals and other changes intact.
+
+
+## LC-006d checkpoint, 30 December 2026, 09:42 Kyiv
+
+PM BLOCKED on `fix/lc-006d-mvp` at `97e56c088a193de1a816182c2dca75e4b6dd774e`. LC-001 through LC-008 retain prior acceptance. Preserve staged journals, owner edits and uncommitted CSV and UI work. Remaining 20% over five hours (reset 2026-12-30T10:20:53Z), 88% weekly (reset 2027-01-06T05:20:53Z). Avoid large stages.
+
+QA CSV storage PASS 11/11 offline in Docker. Designer CSV N/A, UI BLOCKED pending Android captures. Programmer wired EN/UK/RU device default and SQLite preference, 1500 ms cold splash with database readiness and startup/Settings credit. After correcting TS2532, Docker mobile typecheck and 11/11 tests passed. Next localize Russian alerts in reminders.ts and Reminders.kt and update programTime summary tests. All independent UI checks, Android picker, full durability and upgrade regression, security and ARM64 RC verification remain pending. Await owner confirmation of the existing signer path.
+
+## LC-006d resumed 30 December 2026, 09:33 Kyiv
+
+09:36 Kyiv. CSV export correction passed 11/11 transfer tests, package typecheck, static review and independent scoped security checks. Localization is underway. Existing signer path requested from owner. Signing remains BLOCKED. Emulator advertises ARM64 support. Last reported quota 35%/90%.
+
+PM acceptance BLOCKED pending fresh evidence. LC-001 through LC-008 retain their prior acceptance. The revised V1 RC remains on `fix/lc-006d-mvp` at `97e56c088a193de1a816182c2dca75e4b6dd774e`, eight commits ahead of local dev. Preserve staged journals and owner documentation. First verify the existing dedicated test signer and backup. Then check EN/UK/RU, cold startup and Settings credit only, tag-free CSV and search, partial sessions, upgrades and data round trips. Require six independent verdicts and a verified offline ARM64 RC before owner review. No V2, push or stable integration.
+
+At preflight 40% remained over five hours (reset 2026-12-30T10:20:53Z) and 91% weekly (reset 2027-01-06T05:20:53Z). Stop at ≤10% over five hours or <20% weekly.
+
+## Current owner-approved documentation preflight, 30 December 2026, 09:29 Kyiv
+
+RePixel RP03 corrected APK was delivered following verified Android QA. The current Learning Cards fix/lc-006d-mvp branch remains based on 97e56c0. The staged development-log and project-status checkpoint plus uncommitted owner documentation must be preserved. This new documentation supersedes the older 02:46 footer/signer guidance; no new tests or code acceptance are claimed. Time/branch and old evidence below are historical. Read updated requirements, MVP visual acceptance and product roadmap before starting the visible CLI. Final V1 requires EN/UK/RU UI, cold splash and Settings credit, stable test signer, tag-free UI/search/export, sample CSV and durable data/partial sessions. V2+ remains deferred. No master/main/push. After independent acceptance, produce verified ARM64 APK for owner review; record actual quota and stop threshold.
+
 ## LC-006d acceptance withdrawn, 30 December 2026, 02:46 Kyiv
 
 The 02:43 owner addendum supersedes the 02:44 decision. PM withdraws RC acceptance and dev integration approval. LC-001 through LC-008 remain accepted. Branch fix/lc-006d-mvp at 97e56c088a193de1a816182c2dca75e4b6dd774e records interim evidence only. No dev integration. Preserve concurrent uncommitted owner changes to AGENTS.md, docs/requirements.md and docs/mvp-design-acceptance.md alongside these journal updates.

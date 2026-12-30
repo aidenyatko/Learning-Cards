@@ -640,3 +640,76 @@ The 02:43 owner addendum supersedes the 02:44 decision. PM withdraws RC acceptan
 - Prior Docker 57/57, lint, isolated x86 QA, visual and local security checks apply only to the interim build. ARM64 runtime remains untested. Require fresh Programmer, Reviewer, QA, Designer and Pentester verdicts before PM acceptance.
 
 Quota checkpoint at 16% remaining over five hours (reset 2026-12-30T04:59:37Z) and 33% weekly (reset 2027-01-05T01:46:58Z). Defer the large signing and all-screen verification phase. Resume on owner instruction or agreed schedule after quota verification. Next, reconcile the owner addendum and plan footer design and secure key custody. V2 remains on hold.
+
+## LC-006d V1 RC preflight, 30 December 2026, 09:33 Kyiv
+
+- Coordinator confirmed `fix/lc-006d-mvp` at `97e56c088a193de1a816182c2dca75e4b6dd774e`, eight commits ahead of dev `1c6ad427aea766e59408548098879f4b46e33a23`, no remote-tracking branches, Docker 29.6.1 and emulator-5560 available. Preserve staged journals and all owner edits. LC-001 through LC-008 remain accepted. Quota remaining 40% over five hours (reset 2026-12-30T10:20:53Z), 91% weekly (reset 2027-01-06T05:20:53Z).
+- PM reviewed status, roadmap, owner decisions, architecture, visual requirements and approved mockup. Goal is a verified offline ARM64 candidate for owner review only. LC-006d documentation review includes English consistency and any remaining legacy technical translations. No later runtime work or publication.
+- Access boundaries. One local profile controls SQLite and picker-selected files. Treat imports as untrusted. Preserve identifiers, cards, legacy tags, categories, programs, FSRS, history and statistics. Use synthetic fixtures. Keep signing material outside Git and logs. Verify existing dedicated test identity and backup first. No replacement or uninstall.
+- Programmer and Reviewer pending implementation and review. QA pending full Docker checks and airplane-mode Android regression including compatible upgrade, CSV and backup round trips, failure safety, modal setup, exactly-once answers, early Finish, resume and cold recovery. Require tag-free UI, search, sample and CSV with legacy input support.
+- Designer BLOCKED pending Android captures against the full MVP visual checklist in both themes, compact layouts and enlarged fonts. Verify EN/UK/RU default, fallback, persistence, errors and accessibility, branded cold startup for approximately 1.5 seconds without resume delay and exact `by Aidenyatko` only there and at the bottom of Settings.
+- Pentester pending independent release checks including storage, imports, dependencies, offline manifest, backup policy and signing. PM BLOCKED pending independent verdicts, exact candidate SHA, APK hash, public certificate fingerprint, package, versionCode, non-debug ARM64 verification and release evidence. Earlier tests cover only the interim build.
+- 09:33 Kyiv. Programmer reported 38% five-hour and 90% weekly remaining and began reviewing CSV escaping and legacy tag handling before Docker tests. PM checked journal whitespace and confirmed the staged blobs are unchanged.
+- 09:36 Kyiv, interim reports. Programmer reproduced legacy tag exposure in CSV export (10 passed, 1 failed). Both samples were already tag-free. After excluding tags from export, isolated offline Docker transfer tests passed 11/11 and package typecheck passed. The regression covers 129 legacy tags retained through backup/restore and omitted from CSV. Scoped whitespace check passed. Quota 36%/90%.
+- Reviewer PASS for static CSV working diff at 97e56c0. Legacy plain and escaped imports remain supported. Russian preview errors need localization review. Security review in progress. Programmer confirmed modal labels and down icon and started localization and cold startup work at 35%/90%.
+- Coordinator confirmed emulator-5560 advertises x86_64 and arm64-v8a. Existing test key absent from checked locations. Path requested from owner. Signing remains BLOCKED.
+- Security Reviewer PASS for CSV only. Independent read-only Docker run without networking passed 11/11 including formula handling, atomic rollback, stale confirmation, malformed backups and legacy tag separation. No new confirmed findings. Full RC verdict pending.
+
+## LC-006d checkpoint, 30 December 2026, 09:42 Kyiv
+
+PM BLOCKED on `fix/lc-006d-mvp` at `97e56c088a193de1a816182c2dca75e4b6dd774e`. LC-001 through LC-008 retain prior acceptance. Preserve staged journals, owner edits and uncommitted CSV and UI work. Remaining 20% over five hours (reset 2026-12-30T10:20:53Z), 88% weekly (reset 2027-01-06T05:20:53Z). Avoid large stages.
+
+QA CSV storage PASS 11/11 offline in Docker. Designer CSV N/A, UI BLOCKED pending Android captures. Programmer wired EN/UK/RU device default and SQLite preference, 1500 ms cold splash with database readiness and startup/Settings credit. After correcting TS2532, Docker mobile typecheck and 11/11 tests passed. Next localize Russian alerts in reminders.ts and Reminders.kt and update programTime summary tests. All independent UI checks, Android picker, full durability and upgrade regression, security and ARM64 RC verification remain pending. Await owner confirmation of the existing signer path.
+
+## LC-006d V1 resumption, 30 December 2026, 12:29 Kyiv
+
+- Coordinator confirmed owner authorization, 100% five-hour and 87% weekly remaining (resets 2026-12-30T15:28:24Z and 2027-01-06T05:20:53Z). Branch `fix/lc-006d-mvp` at `97e56c088a193de1a816182c2dca75e4b6dd774e` is eight commits ahead of ancestor dev `1c6ad427aea766e59408548098879f4b46e33a23`. No remote-tracking refs. Preserve both journal index entries, owner documentation and unfinished CSV and UI edits.
+- PM checked current roadmap, requirements and owner addendum, architecture, decisions, status, design criteria and approved mockup. The 10:05 signing checkpoint confirms the dedicated TEST certificate SHA-256 `4e0473d5696b2817fc1e3879ce5ab3d66d714245e6afa1c536aea15d57f0c3f5`. Restrict key access to local signing. No signer changes, uninstall or external uploads. Only the local profile controls SQLite content. Treat picker files as untrusted and use isolated synthetic data.
+- PM sent remaining work to the coordinator. Programmer to finish reminder and schedule localization with tests. Reviewer to check code and documentation fidelity. QA and Designer to verify Android EN/UK/RU defaults, fallback, persistence, errors and accessibility, both themes, compact layout, large fonts, spacing and targets against the reference. Check 1.5-second cold launch with readiness, retained resume, credit only there and at Settings bottom, and labeled session setup.
+- QA and Security to verify exactly-once answered reviews, early finish, process recovery, untouched remaining cards, tag-free search and CSV, offline sample and help, legacy tag preservation, CSV and full backup round trips, malformed inputs and compatible upgrades. Full Docker regression, independent security checks, airplane-mode Android evidence and ARM64 APK certificate, digest, package, version, non-debug and manifest checks remain open. PM BLOCKED pending independent verdicts on the corrected revision. No V2, publication, push or stable integration.
+
+### 12:34 Kyiv
+
+- Programmer reported 95% five-hour and 86% weekly remaining at resumption. Added explicit x86_64 and arm64-v8a selection, output separation and ABI validation. Shell syntax passed and invalid ABI exited 2. Offline Docker mobile tests moved from 9/11 to 11/11 after localized reminders, alerts and session summaries. Migration bundling and typecheck passed. Programmer also corrected refresh dependencies and CSV typing.
+- Coordinator verified the TEST fingerprint with Docker keytool. Baseline e80eb49 APK SHA-256 remains `864002A1C513F874B49CDA594027F984A211DDB6C83910176095341DF1555571`. Separate TEST-signed upgrade fixture SHA-256 `426CC51D2291728D3A64F5EB715FEB5EBF6926C451C02BF794A7ECCA9CF470CE`. QA seeding and ARM64 build in progress.
+- Security reported PASS 11/11 for isolated offline storage tests including preview reuse, rollback, formula handling, malformed backup and legacy tags. Static checks passed for reminder locale restrictions, private preferences, receiver, manifests, locks, signing isolation and ABI. Native security-diff-scan incomplete. Release BLOCKED pending full security and artifact checks.
+- Reviewer flagged stale README signing and runtime claims. PM checked the build script and database component and documented ARM64 selection, separate RC signing, connection lifetime and localized tabs. Independent recheck pending.
+- QA installed the TEST-signed ARM64 baseline with airplane mode enabled. Launch FAIL twice with `SoLoaderDSONotFoundError: couldn't find DSO to load: libreactnative.so`. DirectApkSoSource selected lib/x86_64 while the native directory was lib/arm64. QA notified the coordinator and did not uninstall.
+
+### 12:43 Kyiv
+
+- Programmer set versionCode 2 and version 1.0.0-rc.1 for upgrade from code 1. JSON parsing and diff checks passed.
+- QA ran `docker compose -p lc006d-qa1234 run --rm --build check` with a fresh isolated volume. Typecheck and 57/57 tests passed without skips. Local evidence in `.codex-local/qa-lc006d-1234.log`.
+- The ARM64 baseline contained the library but had extractNativeLibs=false. Programmer enabled legacy packaging only for ARM64 and required extractNativeLibs=true in both ARM64 manifests. Docker shell syntax passed. Designer reviewed the approved mockup and requested screenshots and UI hierarchy from QA. Visual gate BLOCKED pending captures.
+- QA installed the x86_64 TEST baseline with -r and no data reset. In airplane mode, QA created A006d with Maple / Leaf / Green and Apple / Fruit / Red, graded Maple Remember once and left Apple unanswered at 2/2 for cold recovery after upgrade.
+- Programmer removed four unused translation bindings. Biome passed across 46 files with 32 informational messages and no warnings. Offline mobile typecheck and 11/11 tests passed. Reviewer PASS including cleanup.
+- Coordinator confirmed ARM64 diagnostic build success with extractNativeLibs=true. A Gradle lock interrupted the post-lint build. Sequential retry underway. Remaining 64% five-hour and 82% weekly. Runtime and upgrade verdicts pending.
+
+### 12:48 Kyiv
+
+- Security reported synthetic storage 41/41 and transfer 11/11 PASS. Six external Docker bases pinned. Lock metadata and scoped credential checks passed. No local pinned Semgrep, Gitleaks, Trivy or ZAP, CVE database or hosted scan. History and license review remain pending before publication.
+- Coordinator reported `artifacts/lc006d-vc2/lc006d-release-arm64-v8a-TEST.apk` (21,662,642 bytes), SHA-256 `DCB4AE67712F7B719129D39680931482D7C1FB3B05E21A2397F3D843E104BD09`. Security independently verified the read-only APK offline after correcting the expected apksigner label. PASS for v2/v3 single TEST certificate, com.learningcards.mobile 1.0.0-rc.1 (2), arm64-v8a only, JS bundled, no INTERNET, debugging, testOnly or cleartext opt-in, backup disabled.
+- Coordinator reported install -r succeeded in airplane mode. Home opened in en-US showing one new card. Detailed recovery and durability checks still required.
+- PM drafted versioned patch notes. Existing release/v1.0.0 at 4727c04340e98ebffcb929d43c2f27b384f2dbbd is two commits behind dev. PM left refs and index intact. The staged 02:46 withdrawal stands as historical evidence. Its all-screen credit wording is superseded by the current owner decision limiting `by Aidenyatko` to startup and Settings.
+- Designer PASS for English light theme captures at 1080 × 2400, 420 dpi, font scale 1. Splash composition and credit, Home margins (16 dp), card spacing (8 dp), action height (48 dp), visible program controls, statistics and tabs passed. Other screens and conditions BLOCKED pending evidence.
+
+### 12:52 Kyiv
+
+PM verified the local commit sequence on `fix/lc-006d-mvp`:
+
+| Commit | Scope | Evidence |
+| --- | --- | --- |
+| `89c15c21706784c4c558a27d68f34b0c68317382` | Historical 02:46 withdrawal | Superseded credit wording preserved |
+| `c9774f58c2afe4cbf25379484600da4b62e96d8c` | Tag-free CSV and legacy backup preservation | Storage and transfer 52/52 |
+| `066f63d4841ed990ef70ef686217e78f625c0d7b` | ARM64 packaging and version code 2 | Signed artifact checks and in-place launch passed |
+| `1dbfbcf07f95530286f77b18b097d0afffa9b55c` | Offline localization and branding | Mobile 11/11, partial Android visual coverage |
+
+Security independently reviewed QA screenshots. Home showed 0 due, 1 new and 0 mistakes. Statistics showed 1 studied, 1/1 remembered and one daily answer without a visible duplicate. A006d remained visible. TestWeek showed 1 of 2 but was created after upgrade. File save confirmation does not establish a JSON round trip. Prior program migration, exact identifiers and FSRS state require separate evidence. No CVE database or hosted scan was available for these checks. PM BLOCKED pending QA, Designer and final Security verdicts.
+
+### 12:57 Kyiv · LC-006d local TEST acceptance
+
+- Programmer PASS for runtime `1dbfbcf07f95530286f77b18b097d0afffa9b55c`. Reviewer PASS for code and documentation including `7a226d21ce72f36d019ec2d6c29a7cefe61bc301`. Docker regression 57/57, mobile 11/11 and lint passed.
+- QA PASS on emulator-5560 in airplane mode for the 12:48 ARM64 artifact. Compatible TEST upgrade preserved progress. Warm resume retained Apple at 2/2 and Finish counted 1/2. Search found Green. Offline picker sample and exact CSV reimport gave two duplicates and zero errors. After an additional answer, restore and re-export produced identical JSON data across 11 tables including IDs, programs, history and FSRS. Evidence in `.codex-local/qa-lc006d-1234/LC006dQA`. Device settings restored.
+- Designer PASS for observed EN/UK/RU, light and dark captures including splash, Settings credit, lesson controls, study, transfer and keyboard states. English device default, Ukrainian restart and Russian restore verified. Compact 320 × 600 dp at 130% showed a nonblocking Russian Home label offset of about 4 dp. Coverage excludes TalkBack and some locale/theme combinations. Unsupported locale fallback unit-tested only.
+- Security PASS for this TEST artifact and runtime after independent review of duplicate detection, restore confirmation and reminder opt-in evidence. No confirmed High or Critical finding. Security relied on QA device evidence. No CVE database, hosted scan or exhaustive publication audit.
+- PM PASS for local TEST owner review only. Evidence supports the tested update path and full restore. Pre-existing program migration was not demonstrated by the device upgrade. Versioned patch notes updated and one private task/SHA Engineering Note saved outside Git. Remaining 26% five-hour and 76% weekly. Stable release and publication remain unauthorized.
