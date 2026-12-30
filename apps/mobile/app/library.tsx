@@ -161,7 +161,7 @@ export default function Library() {
 
   const create = <Action label={tr('Создать категорию')} onPress={() => start(null)} />
   return (
-    <Page key="library" title={tr('Библиотека')}>
+    <Page key="library" title={tr('Библиотека')} branded>
       {!topics.length ? (
         <><EmptyState icon="library" title={tr('Категорий пока нет')} description={tr('Создайте первую категорию, чтобы группировать карточки по темам.')}>
           {create}

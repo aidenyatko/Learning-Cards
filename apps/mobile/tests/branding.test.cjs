@@ -8,7 +8,8 @@ const config = require('../app.json').expo
 test('SovaDeck uses the same approved artwork in a padded Android launcher icon', () => {
   assert.equal(config.name, 'SovaDeck')
   assert.equal(config.android.package, 'com.learningcards.mobile')
-  assert.equal(config.android.versionCode, 5)
+  assert.equal(config.android.versionCode, 6)
+  assert.equal(config.version, '1.0.1')
   assert.equal(config.android.allowBackup, false)
   assert.ok(config.android.blockedPermissions.includes('android.permission.INTERNET'))
   const original = PNG.sync.read(readFileSync(join(__dirname, '..', config.icon)))
@@ -35,7 +36,8 @@ test('Startup and primary screen headers use the brand, not the Settings footer'
   assert.match(ui, /branded && <BrandLogo size=/)
   for (const file of ['index', 'library', 'stats', 'settings']) {
     const page = readFileSync(join(__dirname, '../app', file + '.tsx'), 'utf8')
-    assert.match(page, /<Page title=\{tr\(.+?\)\} branded/)
+    assert.match(page, /<Page(?: key="library")? title=\{tr\(.+?\)\} branded/)
+    if (file === 'library') assert.match(page, /<Page key="library" title=\{tr\(.+?\)\} branded/)
   }
   const settings = readFileSync(join(__dirname, '../app/settings.tsx'), 'utf8')
   assert.doesNotMatch(settings, /<BrandLogo/)
