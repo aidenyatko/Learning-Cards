@@ -12,6 +12,7 @@ import { StatusBar, Text, useColorScheme } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import migrations from '../migrations.json'
 import { Icon } from '../src/icons'
+import { appName, BrandLogo } from '../src/brand'
 import { palette, type Preference, readPreference, resolveTheme } from '../src/theme'
 import { Action, AppearanceContext, useAppearance } from '../src/ui'
 
@@ -98,9 +99,9 @@ function DatabaseGate() {
   if (!minimumElapsed || status === 'opening') return (
     <SafeAreaView style={{ flex: 1, padding: 16, gap: 12, justifyContent: 'center',
       alignItems: 'center', backgroundColor: colors.background }}>
-      <Icon name="cards" color={colors.primary} size={72} />
+      <BrandLogo size={112} />
       <Text accessibilityRole="header" style={{ fontSize: 28, fontWeight: '700', color: colors.text,
-        textAlign: 'center' }}>Learning Cards</Text>
+        textAlign: 'center' }}>{appName}</Text>
       <Text style={{ fontSize: 16, color: colors.secondary }}>by Aidenyatko</Text>
     </SafeAreaView>
   )

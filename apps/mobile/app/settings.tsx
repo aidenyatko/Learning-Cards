@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { choices } from '../src/theme'
 import { Transfer } from '../src/Transfer'
+import { appName, BrandLogo } from '../src/brand'
 import { Page, useAppearance } from '../src/ui'
 
 export default function Settings() {
@@ -46,6 +47,8 @@ export default function Settings() {
       </View>
       <Transfer />
       <View style={styles.credit}>
+        <BrandLogo size={56} />
+        <Text style={{ textAlign: 'center', fontSize: 16, fontWeight: '600', color: colors.text }}>{appName}</Text>
         <Text style={{ textAlign: 'center', fontSize: 14, color: colors.secondary }}>by Aidenyatko</Text>
       </View>
     </Page>
@@ -54,7 +57,7 @@ export default function Settings() {
 
 const styles = StyleSheet.create({
   section: { gap: 12 },
-  credit: { flexGrow: 1, justifyContent: 'flex-end' },
+  credit: { flexGrow: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 6 },
   heading: { fontSize: 18, fontWeight: '600' },
   group: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 56, padding: 16, gap: 12 },

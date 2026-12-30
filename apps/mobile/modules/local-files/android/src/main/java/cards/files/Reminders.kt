@@ -116,7 +116,7 @@ class Reminders : BroadcastReceiver() {
         val open = PendingIntent.getActivity(context, 0, launch.setAction(token), FLAGS or PendingIntent.FLAG_ONE_SHOT)
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CHANNEL) else Notification.Builder(context)
         val notice = builder.setSmallIcon(android.R.drawable.ic_popup_reminder)
-          .setContentTitle("Learning Cards").setContentText(when (language(context)) {
+          .setContentTitle("SovaDeck").setContentText(when (language(context)) {
             "ru" -> "Пора повторить карточки"
             "uk" -> "Час повторити картки"
             else -> "Time to review your cards"

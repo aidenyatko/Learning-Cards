@@ -3,6 +3,7 @@
 !package-lock.json
 !apps/mobile/package.json
 !apps/mobile/app.json
+!apps/mobile/assets/sovadeck-logo.png
 !apps/mobile/tsconfig.json
 !apps/mobile/app/**/*.tsx
 !apps/mobile/src/**/*.tsx
