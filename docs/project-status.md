@@ -1,10 +1,10 @@
 # Learning Cards — project status
 
-## LC-006d in progress, 30 December 2026, 02:01 Kyiv
+## LC-006d in progress, 30 December 2026, 02:20 Kyiv
 
 LC-001 through LC-008 are accepted. The previous journal checkpoint was committed and integrated. The coordinator created fix/lc-006d-mvp from clean dev at 1c6ad427aea766e59408548098879f4b46e33a23. Preserve the original release/v1.0.0 at 4727c04340e98ebffcb929d43c2f27b384f2dbbd and separate roadmap at 77fb53f. Only MVP corrections and the revised offline ARM64 candidate are authorized. V2 is on hold.
 
-Next, complete design and security planning, then implement and test legacy tag preservation, the offline CSV example, early finish and recovery, and Home session setup. All independent checks and RC gates remain pending. At branch creation 98% remained over five hours and 46% weekly.
+Planning commit 2d55560 records the initial scope. Recovery and weekly program progress landed in 6862d8c after Docker package typecheck and 27/27 targeted tests passed. Each committed program answer counts immediately, including repeats and Again. The weekly target is frequency × cards per session, with a separate default of 20 cards for timed programs. Tag removal (01f9348), the offline CSV sample (cce63da), Home and finish controls (ea0cf11) and migration coverage (a3b181d) are committed. Scoped security passed through cce63da. Next, verify the revised requirements, remaining changes and actual APK. QA confirmed emulator-5560 is ready in airplane mode. Independent acceptance and RC checks remain pending. At branch creation 98% remained over five hours and 46% weekly.
 
 ## LC-008 accepted, 29 December 2026
 
