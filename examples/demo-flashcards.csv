@@ -1,0 +1,10 @@
+category_path,type,term,answer,wrong_1,wrong_2,wrong_3,explanation
+Software Engineering > Backend,flashcard,What is idempotency?,Repeated requests produce the same intended effect.,,,,Useful for retrying payment or order requests safely.
+Software Engineering > Backend,flashcard,What is a database transaction?,A unit of work that commits or rolls back together.,,,,Protects consistency when multiple changes depend on each other.
+Software Engineering > Backend,flashcard,What is a REST API?,An API organized around resources and HTTP operations.,,,,Clients exchange representations of resources.
+Software Engineering > DevOps,flashcard,What is a container image?,A packaged filesystem and configuration for a container.,,,,An image can be built once and run consistently in compatible environments.
+Software Engineering > DevOps,flashcard,What is CI?,Continuous integration automatically builds and tests changes.,,,,Early feedback helps catch regressions.
+Software Engineering > DevOps,flashcard,What is infrastructure as code?,Infrastructure managed through versioned declarations or code.,,,,Repeatable configuration makes changes reviewable.
+Languages > English,flashcard,Resilient,Able to recover after difficulties.,,,,A resilient system can tolerate and recover from failures.
+Languages > English,flashcard,Consistent,Remaining the same or compatible over time.,,,,The results are consistent across trials.
+Languages > English,flashcard,Concise,Expressing an idea in few words without losing meaning.,,,,Concise explanations help with revision.

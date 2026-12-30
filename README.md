@@ -1,143 +1,80 @@
 # Learning Cards
 
-**MVP v1.0.0 — owner-approved portfolio release.** [Download the verified Android ARM64 APK](https://github.com/aidenyatko/Learning-Cards/releases/download/v1.0.0/Learning-Cards-MVP.apk). The distributed APK is the accepted build 3 (`1.0.0-rc.1`), signed with the dedicated persistent test certificate. No store publication or production signing is claimed. All post-MVP functionality is deferred.
-## License
+**Offline flashcards and spaced repetition for Android.** Organize what you want to learn, review it at the right time, and keep your learning history on your device.
 
-Original project code and documentation are source-available under [PolyForm Noncommercial 1.0.0](LICENSE). Preserve the attribution in [NOTICE](NOTICE). Third-party materials keep their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.txt). Commercial use outside permitted purposes requires separate written authorization. This is not an OSI-approved open-source license.
+[**Download APK — v1.0.0 (ARM64, 20.7 MiB)**](https://github.com/aidenyatko/Learning-Cards/releases/download/v1.0.0/Learning-Cards-MVP.apk) · [Release notes and SHA-256](https://github.com/aidenyatko/Learning-Cards/releases/tag/v1.0.0) · [Try the sample deck](examples/demo-flashcards.csv)
 
+No account, network connection or subscription is required. The published binary is the verified MVP build 3, Android version `1.0.0-rc.1`, signed with a dedicated persistent TEST certificate. It is a GitHub portfolio release, not a Google Play listing.
 
-Working title for a personal app for studying with flashcards and quizzes, preparing for interviews and reviewing material with FSRS. The Android MVP runs entirely offline with one local profile, SQLite, study programs, categories and subcategories, CSV, statistics and local reminders.
+## Screenshots
 
-**Selected architecture** uses React Native + Expo + TypeScript. A monorepo shares client logic with future web/desktop clients. A separate future client-independent microservice backend is planned; final stack and shared-domain service boundaries require owner approval. The MVP excludes backend development and network dependencies.
+<table>
+  <tr>
+    <td align="center"><strong>Daily study</strong><br/><img src="docs/screenshots/home.png" width="240" alt="Home with due and new cards, completed session message and study program"/></td>
+    <td align="center"><strong>Topic library</strong><br/><img src="docs/screenshots/topic.png" width="240" alt="Backend topic containing three flashcards and scoped search"/></td>
+    <td align="center"><strong>Flashcard review</strong><br/><img src="docs/screenshots/study-answer.png" width="240" alt="Revealed question, answer, explanation and remembered or forgot controls"/></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Session setup</strong><br/><img src="docs/screenshots/session.png" width="240" alt="Session topic, review mode and card limit"/></td>
+    <td align="center"><strong>Progress</strong><br/><img src="docs/screenshots/statistics.png" width="240" alt="Review statistics, difficult topics and activity calendar"/></td>
+    <td align="center"><strong>Dark mode and languages</strong><br/><img src="docs/screenshots/settings-dark.png" width="240" alt="Dark theme, language selection and author credit"/></td>
+  </tr>
+</table>
 
-- [MVP requirements](docs/requirements.md)
-- [Architecture](docs/architecture.md)
-- [Decisions and open questions](docs/decisions.md)
-- [Agent instructions](AGENTS.md)
-- [Current status](docs/project-status.md)
-- [MVP flashcard sample](examples/flashcards.csv)
-- [Mixed card fixture for rejection tests](examples/cards.csv)
+Actual screenshots of the published build on an Android test emulator, populated with synthetic demo cards. [See import and backup screen](docs/screenshots/transfer.png).
 
-## Study sessions
+## What it does
 
-Leaving the study screen or temporarily switching apps keeps a session available in the running app. Explicit finish, a time limit or the next cold application launch closes the queue. Cold recovery uses the last committed answer time, or the start time for an empty session, because Android may give no termination callback. A retained runtime can still resume until the next cold launch.
+- **Flashcards and categories:** create, edit and group plain-text cards into nested topics. Search questions, answers and explanations across the library or within a topic.
+- **Spaced repetition:** FSRS schedules reviewing cards based on remembered or forgotten responses. A practice mode does not change scheduled review dates.
+- **Study programs:** choose topics, priorities, study days, card or time limits, and weekly targets; optionally enable local reminders.
+- **Progress:** see due cards, challenging topics, activity and answer history. Committed answers are retained when a session is interrupted.
+- **Data portability:** UTF-8 CSV import with a preview and duplicate detection; export cards or create and restore JSON backups with review progress.
+- **Offline-first:** SQLite, no backend dependency, light/dark/system themes, English, Ukrainian and Russian interface languages.
 
-Every committed program answer counts once towards the local week starting on Monday, including repeated cards, mistakes, practice and partial sessions. Retrying a saved answer adds no credit. Practice leaves FSRS unchanged. The weekly target equals the planned sessions per week multiplied by cards per session. Timed programs use an independent target of 1–100 cards per session (default 20), without changing the timer.
+## Try it in a minute
 
-Partial sessions leave unanswered cards eligible. SQLite migration 007 and backup format 4 retain the planned count. For earlier databases and backups (formats 1–3), the surviving queue is the only available estimate of the original plan, particularly for expired timers.
+1. Download the ARM64 APK using the link above and install it on a compatible Android device.
+2. Download [the demo CSV](https://raw.githubusercontent.com/aidenyatko/Learning-Cards/main/examples/demo-flashcards.csv), then open **Library → Import and export → Import CSV**.
+3. Select the file, confirm the preview, and open **Home → Start session**. Choose a topic and review the cards.
 
-## LC-001 scaffold verification
+If updating from build 2 signed by the same TEST certificate, install over it. Export a backup before uninstalling or changing signing identity.
 
-From the project root, run the following with Docker Compose v2
+## Engineering overview
+
+| Area | Implementation |
+|---|---|
+| Mobile UI | React Native, Expo Router, TypeScript, Kotlin Android modules for local files and reminders |
+| Persistence | SQLite (expo-sqlite), versioned SQL migrations, transactional study-state changes, JSON backup/restore |
+| Learning logic | `ts-fsrs`, deterministic review scheduling, review and practice modes |
+| Architecture | Workspaces monorepo; UI separated from category and storage packages |
+| Quality | Docker-based builds and tests, manual Android QA, signature and upgrade checks |
+
+```text
+apps/mobile/          Expo screens, UI and Android integrations
+packages/categories/ Category hierarchy and path handling
+packages/storage/    SQLite access, migrations, scheduling, import and backup
+examples/            Portable CSV samples
+tests/               Domain and integration tests
+docs/                Architecture, requirements, release and development guides
+```
+
+The MVP is intentionally local-only. A cloud backend, multi-device sync, browser and smartwatch clients, and AI generation are not part of this release.
+
+## Development and verification
+
+Use Docker Compose v2 from the project root. No local Node dependency installation is required.
 
 ```sh
 docker compose build check
 docker compose up --abort-on-container-exit --exit-code-from check check
-```
-
-Rebuild after changing files. The initial build downloads the Node image and
-installs TypeScript from the lockfile. The offline service installs dependencies
-from the image cache into a named volume, type-checks the storage and category
-packages and tests SQLite and category path handling.
-For a separate type check after the first service run, use `docker compose run --rm check npm run typecheck`.
-No host Node installation is required.
-
-### JS and TypeScript linting
-
-Run the following from the project root
-
-```sh
 docker compose run --rm --build lint
 ```
 
-A separate image installs Biome 2.6.12 from `tools/lint/package-lock.json`.
-Networking is disabled at runtime. The linter checks JS, CJS, TS and TSX files in
-`apps/mobile`, `packages`, `tests` and `tools/fsrs-smoke`. Errors and warnings
-cause a nonzero exit code. Informational suggestions remain in the summary.
-Host files stay unchanged. Linting runs separately from `check`.
+For Android build details, signing, emulator testing and FSRS smoke tests, see the [development guide](docs/development-guide.md) and [Docker development](docs/docker-development.md). Read the [architecture](docs/architecture.md) for design decisions and the [requirements](docs/requirements.md) for acceptance criteria.
 
-## Mobile app
+MVP build 3 passed 58 Docker tests, targeted Android QA and in-place data retention checks, review and light/dark design verification. The final UI-only iteration did not repeat the full security review or regression suite; compact layouts and enlarged text were not reverified. Git history secret scanning found no leaks at the initial licensing commit. See [patch notes](docs/patch-notes.md) for detailed evidence and limitations.
 
-Build for the x86_64 test emulator from the project root
+## License and author
 
-```sh
-docker compose run --rm --build mobile
-```
-
-Docker installs dependencies from the root lockfile, bundles the original
-SQL from `packages/storage/migrations` as a local asset, checks TypeScript
-and runs theme selection and contrast tests offline. To run these checks without building an APK, use
-`docker build --target checked -f apps/mobile/Dockerfile .`.
-The Android build requires network access for Gradle dependencies, NDK and CMake.
-For ARM64, run `docker compose run --rm --build -e LC_ABI=arm64-v8a mobile`.
-Both filenames below gain the suffix `-arm64-v8a` before `.apk`.
-The build uses a temporary key for both local APKs with bundled JS.
-For an RC, separately sign the non-debug build with the persistent TEST
-identity outside the build container and verify its certificate and APK hash.
-Keep credentials outside Git and logs. A different signer prevents an
-in-place update. Uninstalling deletes local data and requires explicit
-approval and a verified backup.
-
-| File in `artifacts/mobile/` | Package | Purpose |
-| --- | --- | --- |
-| `learning-cards-release.apk` | `com.learningcards.mobile` | First launch in airplane mode with debugging disabled |
-| `learning-cards-qa.apk` | `com.learningcards.mobile.qa` | Separate debuggable build for checks via `run-as` |
-
-Before export, checks verify signatures, package names, bundled JS, debugging mode,
-absence of INTERNET and disabled Android Auto Backup in both manifests.
-At startup the app opens `files/SQLite/learning-cards.db`,
-applies missing migrations and recovers unfinished study sessions on cold launch.
-The connection stays open until the database component unmounts or retries.
-Startup opens Home. Library, Statistics and Settings share the navigation
-bar. Back follows tab history. Labels follow the saved interface language
-or the device language (English, Ukrainian or Russian), with English as fallback.
-Choose light, dark or system theme in settings. The choice is stored
-on the device in `expo-sqlite/kv-store` and survives a restart.
-
-For QA, use only the separate test package on the emulator.
-After successful launch, stop the app and use
-`run-as com.learningcards.mobile.qa` to inspect the file before and after restart.
-To test failure handling with the app stopped, temporarily rename the file
-to an unused name in the same directory and create an empty directory at the original path.
-Open the app, wait for the error message, remove only that
-empty directory, restore the original filename and tap «Повторить».
-«Главная» should open with the «Открыть библиотеку» button.
-
-## Verifying FSRS and the Hermes compiler
-
-Run the following from the project root
-
-```sh
-docker compose build fsrs-smoke
-docker compose run --rm fsrs-smoke
-```
-
-A separate Linux x86-64 service downloads build dependencies from
-`tools/fsrs-smoke/package-lock.json`. The main `check` service does not use them.
-Networking is disabled at runtime. The check compares React, React Native and
-expo-sqlite versions against Expo and the Hermes compiler against React Native. Then esbuild creates
-an ES2019 browser bundle with ts-fsrs. Node runs it with a fixed clock
-and verifies that Again schedules a new card for review sooner than Good.
-Hermes compiles the same bundle to HBC. Bytecode execution, on-device SQLite
-and offline APK launch require separate Android verification.
-
-## Diagnostic APK for the x86_64 emulator
-
-```sh
-docker compose run --rm --build android-smoke
-```
-
-The build uses the same lockfile, a local Expo template, Android SDK 37.0
-and a named Gradle cache volume. Network access is required to download images and
-dependencies. In every new container Gradle also downloads
-NDK 27.1.12297006 and CMake 3.22.1. After verifying the signature, package name and
-absence of the INTERNET permission, the script copies the release APK to
-`artifacts/android-smoke/learning-cards-smoke.apk`.
-
-The separate `com.learningcards.offlinesmoke` app provides diagnostics.
-Each build receives a temporary test key. If signatures differ, reinstalling
-requires uninstalling the previous diagnostic package
-from the test emulator. On first launch in airplane mode, check the screen for
-`Hermes OK`, `FSRS Again +60s`, `FSRS Good +600s` and `SQLite <версия> OK`.
-The SQLite check writes a due date to an in-memory database and reads it back.
-Verify persistence across launches and user scenarios separately.
+Created by **[Aidenyatko](https://github.com/aidenyatko)**. Original project code and documentation are source-available under [PolyForm Noncommercial 1.0.0](LICENSE). Preserve the [required attribution notice](NOTICE). Commercial use outside the license's permitted purposes requires separate written authorization. Third-party software retains its original licenses; see [third-party notices](THIRD_PARTY_NOTICES.txt).
