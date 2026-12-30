@@ -1,5 +1,11 @@
 # Learning Cards for Android
 
+## 1.0.1-rc.1 - TEST build 4 - 30 December 2026
+
+- Rename the published MVP's next candidate to SovaDeck. Add the owner-approved owl logo to Android launcher and installer resources, cold startup and the bottom of Settings. Keep the author credit by Aidenyatko and 1500 ms startup minimum.
+- Preserve the application ID, SQLite database name, schema, scheduling and signing identity. Update the reminder title. No new features, dependencies or network permissions.
+- Docker typechecks and 70 automated tests passed (58 core, 12 mobile); ARM64 release and QA builds succeeded. Release APK signature, app label, launcher resources, ABI and offline permissions verified. Owner requested personal visual and installation testing. Not yet accepted or published.
+
 ## 1.0.0 · TEST build 3 · 30 December 2026
 
 Signed ARM64 build for local review. Library still searches all cards. Open a topic to search its terms, answers and explanations directly. The separate Topic filter button has been removed. The Settings credit sits above the tab bar when space allows and scrolls with the page when needed.

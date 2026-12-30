@@ -1,5 +1,9 @@
 # Learning Cards — project status
 
+## SovaDeck branding candidate - 30 December 2026
+
+Local branch fix/lc-sovadeck-branding, runtime commit dad912e8de26581b8b951a23f9c78364fee5dd56. Owner approved the SovaDeck name and owl logo and requested direct implementation without Codex CLI, automated tests/build only, then personal visual review. Docker core 58/58 and mobile 12/12 passed, with successful ARM64 build. TEST build 4 signed with the same dedicated certificate; package com.learningcards.mobile, version 1.0.1-rc.1, adaptive launcher resources and offline manifest verified. Signed APK SHA-256 597ceaae04e501e5247825f4213d4e7e280e43af29310cbbe120bf4c6eb97645. No device installation or full independent role acceptance claimed. Await owner approval before integration/publication. No V2 changes.
+
 ## LC-006e local RC integration · 30 December 2026
 
 Local `dev` and existing `release/v1.0.0` advanced by fast-forward to `b784518d4bcf987fed1e9749383884b62aebc3f1`. The dev worktree at `.codex-local/dev-integration` is clean. Both journals remain uncommitted in the original checkout. TEST build 3 awaits owner approval as a scoped MVP RC. Security review and full regression were waived. Compact layouts and enlarged text remain unverified.

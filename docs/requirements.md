@@ -1,5 +1,9 @@
 # MVP requirements
 
+## Owner addendum - 30 December 2026, SovaDeck branding
+
+The original Learning Cards MVP is renamed SovaDeck for its branding-only candidate. Display the approved owl-and-cards logo in launcher/installer icon resources, startup screen and Settings footer, with the SovaDeck name and exact by Aidenyatko credit on startup and Settings. Reuse the same brand asset and size-aware component. Preserve application ID, signing identity, existing SQLite filename, schema, FSRS and content. The separate MuniDeck project is not affected. Owner requested automated checks and APK delivery for personal UI acceptance, not publication or development of V2.
+
 ## Current owner decisions and RC acceptance (30 December 2026)
 
 LC-006e Library correction keeps global card search in the Library. Opening a topic provides its own search over the term, answer and explanation of cards in that topic. Remove the Library Topic filter control. Clearing either search restores its corresponding list. The change leaves stored cards and progress unchanged.
