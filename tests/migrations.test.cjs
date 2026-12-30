@@ -65,6 +65,43 @@ test('version 2 loads migrations 003 through 007 and retains existing cards', t 
   assert.equal(port.getFirstSync('PRAGMA foreign_key_check'), null)
 })
 
+test('version 6 preserves an open queue and defaults the independent timed goal to 20', t => {
+  const { db, port } = setupV2(t)
+  for (const file of ['003_reviews.sql', '004_study.sql', '005_programs.sql', '006_program_runs.sql']) {
+    db.exec(loadSql(file))
+  }
+  const owner = randomUUID()
+  const category = randomUUID()
+  const program = randomUUID()
+  const session = randomUUID()
+  db.prepare('INSERT INTO profiles VALUES (?,0,0)').run(owner)
+  db.prepare("INSERT INTO categories VALUES (?,?,NULL,'Study',0,0)").run(category, owner)
+  db.prepare("INSERT INTO study_programs VALUES (?,?,'Morning',1,0,31,540,7,'minutes',5,0,0)").run(program, owner)
+  db.prepare('INSERT INTO program_topics VALUES (?,?,?,1)').run(owner, program, category)
+  db.prepare('INSERT INTO study_sessions VALUES (?,?,1000,NULL)').run(owner, session)
+  db.prepare('INSERT INTO program_runs VALUES (?,?,?,5)').run(owner, session, program)
+  for (const position of [0, 1]) {
+    const card = randomUUID()
+    db.prepare(`INSERT INTO cards (id, profile_id, category_id, type, term, answer, created_at, updated_at)
+      VALUES (?, ?, ?, 'flashcard', ?, 'Answer', 0, 0)`).run(card, owner, category, 'Q' + position)
+    db.prepare("INSERT INTO study_items VALUES (?,?,?,?,?,'new')").run(owner, session, randomUUID(), card, position)
+  }
+  migrate(port, file => {
+    assert.equal(file, '007_session_plan.sql')
+    return loadSql(file)
+  })
+  const queue = port.getFirstSync('SELECT * FROM study_sessions')
+  assert.equal(queue.id, session)
+  assert.equal(queue.planned_count, 2)
+  assert.equal(queue.finished_at, null)
+  const timed = port.getFirstSync('SELECT * FROM study_programs')
+  assert.equal(timed.cards_per_session, 20)
+  assert.equal(timed.weekly_goal, 7)
+  assert.equal(timed.limit_value, 5)
+  assert.equal(port.getFirstSync('SELECT count(*) AS n FROM study_items').n, 2)
+  assert.equal(port.getFirstSync('PRAGMA foreign_key_check'), null)
+})
+
 test('a conflict halfway through 003 rolls back DDL and leaves version 2 retryable', t => {
   const { db, port } = setupV2(t)
   db.exec('CREATE TABLE review_history (id TEXT)')
