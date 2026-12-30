@@ -3,8 +3,12 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } f
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Icon, type IconName } from './icons'
 import type { palette, Preference } from './theme'
+import type { Language, Message } from './locale'
 
 export const AppearanceContext = createContext<{
+  language: Language
+  changeLanguage: (value: Language) => void
+  tr: (key: Message) => string
   colors: typeof palette.light
   preference: Preference
   save: (value: Preference) => void

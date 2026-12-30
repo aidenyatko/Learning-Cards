@@ -15,7 +15,7 @@ interface Props {
 }
 
 function Attempt({ question, submit, close, finish }: Props) {
-  const { colors } = useAppearance()
+  const { colors, tr } = useAppearance()
   const [revealed, reveal] = useState(false)
   const [retry, setRetry] = useState<Answer | null>(null)
   const locked = useRef(false)
@@ -47,14 +47,14 @@ function Attempt({ question, submit, close, finish }: Props) {
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Назад" onPress={close} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel={tr('Назад')} onPress={close} style={styles.back}>
           <Icon name="back" color={colors.text} />
         </Pressable>
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>Повторение</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{tr('Повторение')}</Text>
         <Text style={[styles.count, { color: colors.secondary }]}>{index} / {question.total}</Text>
       </View>
       {left !== null && <Text style={[styles.copy, { color: colors.secondary }]}>
-        Осталось {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
+        {tr('Осталось')} {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}
       </Text>}
       <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: question.total, now: index }}
         style={{ borderRadius: 4, backgroundColor: colors.border }}>
@@ -73,9 +73,9 @@ function Attempt({ question, submit, close, finish }: Props) {
       </View>
       {retry ? <>
         <Text accessibilityRole="alert" style={[styles.copy, { color: colors.text }]}>
-          Не удалось подтвердить сохранение. Повторите попытку.
+          {tr('Не удалось подтвердить сохранение. Повторите попытку.')}
         </Text>
-        <Action label="Повторить сохранение" onPress={() => {
+        <Action label={tr('Повторить сохранение')} onPress={() => {
           locked.current = false
           save(retry)
         }} />
@@ -83,16 +83,16 @@ function Attempt({ question, submit, close, finish }: Props) {
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Pressable accessibilityRole="button" onPress={() => save('again')}
             style={[styles.again, { backgroundColor: colors.tint }]}>
-            <Text style={[styles.label, { color: colors.primary }]}>Не помню</Text>
+            <Text style={[styles.label, { color: colors.primary }]}>{tr('Не помню')}</Text>
           </Pressable>
           <View style={{ flex: 1, justifyContent: 'center' }}>
-            <Action label="Помню" onPress={() => save('good')} />
+            <Action label={tr('Помню')} onPress={() => save('good')} />
           </View>
         </View> :
-        <Action label="Показать ответ" onPress={() => reveal(true)} />}
+        <Action label={tr('Показать ответ')} onPress={() => reveal(true)} />}
       <Pressable accessibilityRole="button" onPress={finish}
         style={{ minHeight: 48, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border }}>
-        <Text style={[styles.label, { color: colors.primary }]}>Завершить сессию</Text>
+        <Text style={[styles.label, { color: colors.primary }]}>{tr('Завершить сессию')}</Text>
       </Pressable>
     </ScrollView>
   )

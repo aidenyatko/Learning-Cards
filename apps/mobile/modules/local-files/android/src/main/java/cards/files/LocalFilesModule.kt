@@ -20,6 +20,9 @@ class LocalFilesModule : Module() {
     Name("LocalFiles")
     Events("lesson")
     Function("notificationsAllowed") { Reminders.allowed(requireNotNull(appContext.reactContext)) }
+    Function("reminderLanguage") { language: String ->
+      Reminders.setLanguage(requireNotNull(appContext.reactContext), language)
+    }
     Function("syncLessons") { plan: String ->
       Reminders.sync(requireNotNull(appContext.reactContext), plan)
     }

@@ -8,13 +8,6 @@ import { LibraryContext } from '../src/library'
 import { NodeCards, Link, confirmAction, type Topic } from '../src/NodeCards'
 import { Action, EmptyState, Page, useAppearance } from '../src/ui'
 
-const messages = {
-  'invalid-name': 'Введите название без символа «>».',
-  duplicate: 'Такое название уже есть на этом уровне.',
-  'parent-unavailable': 'Категория недоступна. Отмените создание и выберите другую.',
-  storage: 'Не удалось сохранить. Попробуйте ещё раз.'
-}
-
 
 type Row = Category & Topic
 type Picker = 'topic' | 'create' | 'move'
@@ -23,7 +16,13 @@ export default function Library() {
   const provider = useContext(LibraryContext)
   if (!provider) throw new Error('Missing library provider')
   const library = provider
-  const { colors } = useAppearance()
+  const { colors, tr } = useAppearance()
+  const messages = {
+    'invalid-name': tr('Введите название без символа «>».'),
+    duplicate: tr('Такое название уже есть на этом уровне.'),
+    'parent-unavailable': tr('Категория недоступна. Отмените создание и выберите другую.'),
+    storage: tr('Не удалось сохранить. Попробуйте ещё раз.')
+  }
   const [node, setNode] = useState<{ topic: Row; initial?: Flashcard; create?: boolean } | null>(null)
   const [menu, setMenu] = useState<Row | null>(null)
   const [picker, setPicker] = useState<Picker | null>(null)
@@ -96,9 +95,9 @@ export default function Library() {
   const panel = { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16 }
   const input = { ...text, borderWidth: 1, borderColor: colors.primary, borderRadius: 12, minHeight: 48, padding: 12 }
   if (!data) return (
-    <Page title="Библиотека">
-      <Text style={text}>Не удалось загрузить библиотеку.</Text>
-      <Action label="Повторить" onPress={close} />
+    <Page title={tr('Библиотека')}>
+      <Text style={text}>{tr('Не удалось загрузить библиотеку.')}</Text>
+      <Action label={tr('Повторить')} onPress={close} />
     </Page>
   )
   const { topics } = data
@@ -106,15 +105,15 @@ export default function Library() {
     initial={node.initial} create={node.create} exit={close} />
 
   if (form) return (
-    <Page key="form" title={form.edit ? 'Переименовать' : form.parent ? 'Новая подкатегория' : 'Новая категория'}>
+    <Page key="form" title={form.edit ? tr('Переименовать') : form.parent ? tr('Новая подкатегория') : tr('Новая категория')}>
       <View style={[panel, { gap: 12 }]}>
         {form.parent && <Text style={secondary}>{form.parent.path}</Text>}
-        <Text style={text}>Название</Text>
-        <TextInput autoFocus accessibilityLabel="Название" value={name} returnKeyType="done"
+        <Text style={text}>{tr('Название')}</Text>
+        <TextInput autoFocus accessibilityLabel={tr('Название')} value={name} returnKeyType="done"
           onChangeText={value => { setName(value); setError('') }} onSubmitEditing={save} style={input} />
         {!!error && <Text accessibilityLiveRegion="assertive" style={text}>{error}</Text>}
-        <Action label={form.edit ? 'Сохранить' : 'Создать'} onPress={save} />
-        <Link label="Отмена" press={close} />
+        <Action label={form.edit ? tr('Сохранить') : tr('Создать')} onPress={save} />
+        <Link label={tr('Отмена')} press={close} />
       </View>
     </Page>
   )
@@ -122,7 +121,7 @@ export default function Library() {
   if (picker) {
     function move(target: Row | null) {
       if (!menu) return
-      confirmAction('Перенести категорию?', menu.path + ' → ' + (target?.path ?? 'Верхний уровень'), 'Перенести', () => {
+      confirmAction(tr, tr('Перенести категорию?'), menu.path + ' → ' + (target?.path ?? tr('Верхний уровень')), tr('Перенести'), () => {
         try { library.editCategory(menu.id, menu.name, target?.id ?? null) }
         catch (cause) { Alert.alert(messages[cause instanceof LibraryError ? cause.code : 'storage']); return }
         close()
@@ -131,11 +130,11 @@ export default function Library() {
     const options = !menu ? topics : topics.filter(t => t.id !== menu.parentId &&
       t.id !== menu.id && !t.path.startsWith(menu.path + ' > '))
     return (
-      <Page key="picker" title={picker === 'move' ? 'Куда перенести' : 'Выберите тему'}>
-        <Link label="Отмена" press={() => setPicker(null)} />
-        {picker === 'topic' && <Link label="Все темы" press={() => { setTopic(null); setPicker(null) }} />}
-        {picker === 'move' && menu?.parentId && <Link label="Верхний уровень" press={() => move(null)} />}
-        {picker === 'move' && !menu?.parentId && !options.length && <Text style={secondary}>Нет доступных тем.</Text>}
+      <Page key="picker" title={picker === 'move' ? tr('Куда перенести') : tr('Выберите тему')}>
+        <Link label={tr('Отмена')} press={() => setPicker(null)} />
+        {picker === 'topic' && <Link label={tr('Все темы')} press={() => { setTopic(null); setPicker(null) }} />}
+        {picker === 'move' && menu?.parentId && <Link label={tr('Верхний уровень')} press={() => move(null)} />}
+        {picker === 'move' && !menu?.parentId && !options.length && <Text style={secondary}>{tr('Нет доступных тем.')}</Text>}
         {options.map(row => <Link key={row.id} label={row.path} press={() => {
           if (picker === 'move') return move(row)
           if (picker === 'create') setNode({ topic: row, create: true })
@@ -147,38 +146,38 @@ export default function Library() {
   }
 
   if (menu) return (
-    <Page key="menu" title="Категория">
+    <Page key="menu" title={tr('Категория')}>
       <Text style={text}>{menu.path}</Text>
-      <Link label="Создать подкатегорию" press={() => start(menu)} />
-      <Link label="Переименовать" press={() => start(null, menu)} />
-      <Link label="Перенести" press={() => setPicker('move')} />
-      <Link label="Удалить" press={() => confirmAction('Удалить категорию?',
-        menu.path + '\nМожно удалить только пустую категорию.', 'Удалить', () => {
+      <Link label={tr('Создать подкатегорию')} press={() => start(menu)} />
+      <Link label={tr('Переименовать')} press={() => start(null, menu)} />
+      <Link label={tr('Перенести')} press={() => setPicker('move')} />
+      <Link label={tr('Удалить')} press={() => confirmAction(tr, tr('Удалить категорию?'),
+        menu.path + '\n' + tr('Можно удалить только пустую категорию.'), tr('Удалить'), () => {
           try { library.deleteCategory(menu.id) } catch {
-            Alert.alert('Не удалось удалить', 'Перенесите карточки и подкатегории. Если тема выбрана в учебной программе, сначала уберите её из программы.')
+            Alert.alert(tr('Не удалось удалить'), tr('Перенесите карточки и подкатегории. Если тема выбрана в учебной программе, сначала уберите её из программы.'))
             return
           }
           close()
         })} />
-      <Link label="Отмена" press={close} />
+      <Link label={tr('Отмена')} press={close} />
     </Page>
   )
 
-  const create = <Action label="Создать категорию" onPress={() => start(null)} />
+  const create = <Action label={tr('Создать категорию')} onPress={() => start(null)} />
   return (
-    <Page key="library" title="Библиотека">
+    <Page key="library" title={tr('Библиотека')}>
       {!topics.length ? (
-        <><EmptyState icon="library" title="Категорий пока нет" description="Создайте первую категорию, чтобы группировать карточки по темам.">
+        <><EmptyState icon="library" title={tr('Категорий пока нет')} description={tr('Создайте первую категорию, чтобы группировать карточки по темам.')}>
           {create}
         </EmptyState><Transfer /></>
       ) : <>
-        <TextInput accessibilityLabel="Поиск карточек" placeholder="Поиск карточек" placeholderTextColor={colors.secondary}
+        <TextInput accessibilityLabel={tr('Поиск карточек')} placeholder={tr('Поиск карточек')} placeholderTextColor={colors.secondary}
           value={query} onChangeText={setQuery} style={[input, { borderColor: colors.border, backgroundColor: colors.card }]} />
-        <Link label={topic ? 'Тема · ' + topic.path : 'Тема ▾'} press={() => { Keyboard.dismiss(); setPicker('topic') }} />
+        <Link label={topic ? tr('Тема ·') + ' ' + topic.path : tr('Тема ▾')} press={() => { Keyboard.dismiss(); setPicker('topic') }} />
         {results !== null ? <>
-          <Link label="Сбросить поиск и тему" press={clear} />
-          {!results ? <Text style={text}>Не удалось выполнить поиск.</Text> :
-            !results.length && <Text style={secondary}>Карточки не найдены</Text>}
+          <Link label={tr('Сбросить поиск и тему')} press={clear} />
+          {!results ? <Text style={text}>{tr('Не удалось выполнить поиск.')}</Text> :
+            !results.length && <Text style={secondary}>{tr('Карточки не найдены')}</Text>}
           {results?.map(card => {
             const row = topics.find(t => t.id === card.categoryId)
             return row && <Pressable key={card.id} accessibilityRole="button" style={[panel, { gap: 8 }]}
@@ -188,8 +187,8 @@ export default function Library() {
             </Pressable>
           })}
         </> : <>
-          <Action label="Создать карточку" onPress={() => setPicker('create')} />
-          <Link label="Создать категорию" press={() => start(null)} />
+          <Action label={tr('Создать карточку')} onPress={() => setPicker('create')} />
+          <Link label={tr('Создать категорию')} press={() => start(null)} />
           <Transfer />
           {topics.map(row => (
             <View key={row.id} style={[panel, { flexDirection: 'row', alignItems: 'center' }]}>
@@ -197,7 +196,7 @@ export default function Library() {
                 style={{ minHeight: 48, justifyContent: 'center', flex: 1 }}>
                 <Text style={[text, { fontWeight: '600' }]}>{row.path} ›</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={'Действия · ' + row.path} onPress={() => setMenu(row)}
+              <Pressable accessibilityRole="button" accessibilityLabel={tr('Действия ·') + ' ' + row.path} onPress={() => setMenu(row)}
                 style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: colors.primary, fontSize: 24 }}>⋯</Text>
               </Pressable>

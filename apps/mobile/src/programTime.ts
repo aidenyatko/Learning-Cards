@@ -1,9 +1,13 @@
-export function finishMessage({ completed, total }: { completed: number, total: number }) {
-  return `Отвечено ${completed} из ${total}`
+import type { Message } from './locale'
+
+type Translate = (key: Message) => string
+
+export function finishMessage({ completed, total }: { completed: number, total: number }, tr: Translate) {
+  return `${tr('Отвечено')} ${completed} ${tr('из')} ${total}`
 }
 
-export function completionMessage(saved: boolean) {
-  return saved ? 'Занятие завершено. Все ответы сохранены.' : 'Время занятия истекло. Последний ответ не сохранён.'
+export function completionMessage(saved: boolean, tr: Translate) {
+  return tr(saved ? 'Занятие завершено. Все ответы сохранены.' : 'Время занятия истекло. Последний ответ не сохранён.')
 }
 
 export function parseTime(value: string) {

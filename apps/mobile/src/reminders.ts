@@ -3,10 +3,12 @@ import { requireNativeModule } from 'expo'
 import Storage from 'expo-sqlite/kv-store'
 import { Alert, PermissionsAndroid, Platform } from 'react-native'
 import { reminderPlan, resolveTap } from './reminderPlan'
+import { translate, type Language } from './locale'
 
 type Library = ReturnType<typeof openLibrary>
 type Native = {
   notificationsAllowed(): boolean
+  reminderLanguage(language: Language): void
   syncLessons(plan: string): void
   initialLesson(): string | null
   addListener(name: 'lesson', listener: (data: { id: string }) => void): { remove(): void }
@@ -36,28 +38,30 @@ export function resetReminders(library: Library) {
   Storage.setItemSync(key(library), '[]')
 }
 
-export function reconcile(library: Library, approved?: string) {
+export function reconcile(library: Library, language: Language, approved?: string) {
   try {
+    native().reminderLanguage(language)
     const programs = library.programs.list()
     const prior = consent(library)
     const ids = programs.filter(p => p.reminder && (prior.includes(p.id) || p.id === approved)).map(p => p.id)
     Storage.setItemSync(key(library), JSON.stringify(ids))
     native().syncLessons(JSON.stringify(reminderPlan(programs, ids)))
   } catch {
-    Alert.alert('Не удалось обновить напоминания', 'Проверьте расписание после перезапуска приложения.')
+    Alert.alert(translate(language, 'Не удалось обновить напоминания'),
+      translate(language, 'Проверьте расписание после перезапуска приложения.'))
   }
 }
 
-export function listenLessons(library: Library, open: (id: string) => void) {
+export function listenLessons(library: Library, language: Language, open: (id: string) => void) {
   function receive(id: string | null) {
     if (!id) return
     try {
       const valid = resolveTap(library.programs.list(), consent(library), id)
       if (valid) open(valid)
-    } catch { Alert.alert('Не удалось открыть программу') }
+    } catch { Alert.alert(translate(language, 'Не удалось открыть программу')) }
   }
   const listener = native().addListener('lesson', event => receive(event.id))
   receive(native().initialLesson())
-  reconcile(library)
+  reconcile(library, language)
   return () => listener.remove()
 }

@@ -12,7 +12,7 @@ function dateLabel(start: number) {
 export default function Statistics() {
   const library = useContext(LibraryContext)
   if (!library) throw new Error('Missing library provider')
-  const { colors } = useAppearance()
+  const { colors, tr } = useAppearance()
   const [data, setData] = useState<ReturnType<typeof library.study.statistics> | null>()
   const refresh = useCallback(() => {
     try {
@@ -26,40 +26,40 @@ export default function Statistics() {
   const copy = [styles.copy, { color: colors.secondary }]
   const card = [styles.card, { backgroundColor: colors.card, borderColor: colors.border }]
   if (!data?.attempts) return (
-    <Page title="Статистика">
-      {data === null ? <EmptyState icon="stats" title="Не удалось загрузить статистику"
-        description="Повторите попытку.">
-        <Action label="Обновить" onPress={refresh} />
-      </EmptyState> : data && <EmptyState icon="stats" title="Пока нет повторений"
-        description="После первого занятия здесь появятся результаты повторений." />}
+    <Page title={tr('Статистика')}>
+      {data === null ? <EmptyState icon="stats" title={tr('Не удалось загрузить статистику')}
+        description={tr('Повторите попытку.')}>
+        <Action label={tr('Обновить')} onPress={refresh} />
+      </EmptyState> : data && <EmptyState icon="stats" title={tr('Пока нет повторений')}
+        description={tr('После первого занятия здесь появятся результаты повторений.')} />}
     </Page>
   )
   const first = data.days[0]
   const last = data.days[27]
   const active = data.days.filter(day => day.attempts > 0)
   return (
-    <Page title="Статистика">
+    <Page title={tr('Статистика')}>
       <View style={card}>
-        <Text accessibilityRole="header" style={heading}>За всё время</Text>
-        <Text style={copy}>Изучено карточек · {data.learned}</Text>
-        <Text style={copy}>К повторению сейчас · {data.due}</Text>
-        <Text style={copy}>Помню · {data.correct} из {data.attempts} ({Math.round(data.correct * 100 / data.attempts)}%)</Text>
-        <Text style={copy}>Тренировки учитываются в ответах и активности, но не меняют сроки повторения.</Text>
+        <Text accessibilityRole="header" style={heading}>{tr('За всё время')}</Text>
+        <Text style={copy}>{tr('Изучено карточек ·')} {data.learned}</Text>
+        <Text style={copy}>{tr('К повторению сейчас ·')} {data.due}</Text>
+        <Text style={copy}>{tr('Помню ·')} {data.correct} {tr('из')} {data.attempts} ({Math.round(data.correct * 100 / data.attempts)}%)</Text>
+        <Text style={copy}>{tr('Тренировки учитываются в ответах и активности, но не меняют сроки повторения.')}</Text>
       </View>
       <View style={card}>
-        <Text accessibilityRole="header" style={heading}>Сложные темы</Text>
-        {data.difficult.length === 0 && <Text style={copy}>Пока нет ошибок.</Text>}
+        <Text accessibilityRole="header" style={heading}>{tr('Сложные темы')}</Text>
+        {data.difficult.length === 0 && <Text style={copy}>{tr('Пока нет ошибок.')}</Text>}
         {data.difficult.map(topic => (
-          <Text key={topic.id} style={copy}>{topic.name} · ошибок {topic.errors}</Text>
+          <Text key={topic.id} style={copy}>{topic.name} {tr('· ошибок')} {topic.errors}</Text>
         ))}
       </View>
       <View style={card}>
-        <Text accessibilityRole="header" style={heading}>Активность</Text>
-        <Text style={copy}>{first && last && `${dateLabel(first.start)} – ${dateLabel(last.start)} · `}дней с занятиями {active.length} из 28</Text>
+        <Text accessibilityRole="header" style={heading}>{tr('Активность')}</Text>
+        <Text style={copy}>{first && last && `${dateLabel(first.start)} – ${dateLabel(last.start)} · `}{tr('дней с занятиями')} {active.length} {tr('из 28')}</Text>
         {[0, 7, 14, 21].map(offset => (
           <View key={offset} style={styles.row}>
             {data.days.slice(offset, offset + 7).map(day => (
-              <View key={day.start} accessible accessibilityLabel={`${dateLabel(day.start)}, ответов ${day.attempts}`}
+              <View key={day.start} accessible accessibilityLabel={`${dateLabel(day.start)}, ${tr('ответов')} ${day.attempts}`}
                 style={[styles.day, { backgroundColor: day.attempts ? colors.primary : colors.background }]}>
                 <Text style={{ color: day.attempts ? colors.onPrimary : colors.secondary }}>
                   {new Date(day.start).getDate()}
@@ -68,7 +68,7 @@ export default function Statistics() {
             ))}
           </View>
         ))}
-        {active.length > 0 && <Text style={copy}>Ответы по дням · {active.map(day =>
+        {active.length > 0 && <Text style={copy}>{tr('Ответы по дням ·')} {active.map(day =>
           `${dateLabel(day.start)} — ${day.attempts}`).join(', ')}</Text>}
       </View>
     </Page>

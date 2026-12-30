@@ -4,12 +4,12 @@ import { Transfer } from '../src/Transfer'
 import { Page, useAppearance } from '../src/ui'
 
 export default function Settings() {
-  const { colors, preference, save, error } = useAppearance()
+  const { colors, tr, language, changeLanguage, preference, save, error } = useAppearance()
   return (
-    <Page title="Настройки">
+    <Page title={tr('Настройки')}>
       <View style={styles.section}>
-        <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>Тема</Text>
-        <View accessibilityRole="radiogroup" accessibilityLabel="Тема"
+        <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>{tr('Оформление')}</Text>
+        <View accessibilityRole="radiogroup" accessibilityLabel={tr('Оформление')}
           style={[styles.group, { borderColor: colors.border }]}>
           {choices.map(({ id, label }) => {
             const checked = preference === id
@@ -20,14 +20,32 @@ export default function Settings() {
                 <View style={[styles.radio, { borderColor: checked ? colors.primary : colors.secondary }]}>
                   {checked && <View style={[styles.dot, { backgroundColor: colors.primary }]} />}
                 </View>
-                <Text style={[styles.label, { color: checked ? colors.primary : colors.text }]}>{label}</Text>
+                <Text style={[styles.label, { color: checked ? colors.primary : colors.text }]}>{tr(label)}</Text>
               </Pressable>
             )
           })}
         </View>
         {error && <Text accessibilityRole="alert" style={[styles.label, { color: colors.text }]}>{error}</Text>}
       </View>
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>{tr('Язык')}</Text>
+        <View accessibilityRole="radiogroup" accessibilityLabel={tr('Язык')}
+          style={[styles.group, { borderColor: colors.border }]}>
+          {([['en', 'English'], ['uk', 'Українська'], ['ru', 'Русский']] as const).map(([id, label]) => {
+            const checked = language === id
+            return <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked }}
+              onPress={() => changeLanguage(id)}
+              style={({ pressed }) => [styles.row, { backgroundColor: checked || pressed ? colors.tint : colors.card }]}>
+              <View style={[styles.radio, { borderColor: checked ? colors.primary : colors.secondary }]}>
+                {checked && <View style={[styles.dot, { backgroundColor: colors.primary }]} />}
+              </View>
+              <Text style={[styles.label, { color: checked ? colors.primary : colors.text }]}>{label}</Text>
+            </Pressable>
+          })}
+        </View>
+      </View>
       <Transfer />
+      <Text style={{ textAlign: 'center', fontSize: 14, color: colors.secondary }}>by Aidenyatko</Text>
     </Page>
   )
 }

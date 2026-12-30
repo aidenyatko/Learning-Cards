@@ -12,12 +12,6 @@ import { completionMessage, finishMessage } from '../src/programTime'
 import { flatten } from '../src/topics'
 import { Action, EmptyState, Page, useAppearance } from '../src/ui'
 
-const modes: Record<Mode, string> = {
-  scheduled: 'По расписанию и новые',
-  new: 'Только новые',
-  mistakes: 'Ошибки к повторению',
-  practice: 'Тренировка без изменения сроков'
-}
 const defaults: StudyOptions = { mode: 'scheduled', limit: 20, categoryId: null }
 type Dashboard = StudySummary & { pending: Question | null; topics: ReturnType<typeof flatten> }
 
@@ -60,7 +54,13 @@ export default function Home() {
   const provider = useContext(LibraryContext)
   if (!provider) throw new Error('Missing library provider')
   const library = provider
-  const { colors } = useAppearance()
+  const { colors, tr } = useAppearance()
+  const modes: Record<Mode, string> = {
+    scheduled: tr('По расписанию и новые'),
+    new: tr('Только новые'),
+    mistakes: tr('Ошибки к повторению'),
+    practice: tr('Тренировка без изменения сроков')
+  }
   const [data, setData] = useState<Dashboard | null>(null)
   const [question, setQuestion] = useState<Question | null>(null)
   const [message, setMessage] = useState('')
@@ -77,9 +77,9 @@ export default function Home() {
       setMessage(notice)
     } catch {
       setData(null)
-      setMessage('Не удалось загрузить занятие.')
+      setMessage(tr('Не удалось загрузить занятие.'))
     }
-  }, [library])
+  }, [library, tr])
   useFocusEffect(useCallback(() => {
     refresh()
   }, [refresh]))
@@ -95,10 +95,10 @@ export default function Home() {
     try {
       const first = data?.pending ? library.study.resume() : library.study.start(program ?? options)
       if (first) setQuestion(first)
-      else if (data?.pending) refresh('Занятие уже завершено. Выберите новое.')
-      else refresh('В этом режиме пока нет карточек. Выберите другую тему или тренировку.')
+      else if (data?.pending) refresh(tr('Занятие уже завершено. Выберите новое.'))
+      else refresh(tr('В этом режиме пока нет карточек. Выберите другую тему или тренировку.'))
     } catch {
-      refresh('Не удалось начать занятие. Попробуйте ещё раз.')
+      refresh(tr('Не удалось начать занятие. Попробуйте ещё раз.'))
     }
   }
 
@@ -113,17 +113,17 @@ export default function Home() {
     configure(false)
   }
 
-  if (!data) return <Page title="Главная">{!!message && <>
+  if (!data) return <Page title={tr('Главная')}>{!!message && <>
     <Text style={{ color: colors.text, fontSize: 16 }}>{message}</Text>
-    <Action label="Попробовать снова" onPress={() => refresh()} />
+    <Action label={tr('Попробовать снова')} onPress={() => refresh()} />
   </>}</Page>
   const programs = <Programs library={library} topics={data.topics} pending={!!data.pending}
     refresh={() => refresh()} start={start} />
   if (data.total) return (
-    <Page title="Главная">
-      <Text style={{ color: colors.text, fontSize: 20, fontWeight: '600' }}>Сегодня</Text>
+    <Page title={tr('Главная')}>
+      <Text style={{ color: colors.text, fontSize: 20, fontWeight: '600' }}>{tr('Сегодня')}</Text>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
-        {([['К повторению', data.due], ['Новых', data.unseen], ['Ошибок', data.mistakes]] as const)
+        {([[tr('К повторению'), data.due], [tr('Новых'), data.unseen], [tr('Ошибок'), data.mistakes]] as const)
           .map(([label, count]) => (
             <View key={label} style={{ flexGrow: 1, minWidth: 80, paddingHorizontal: 8, paddingVertical: 16,
               borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, borderRadius: 12, gap: 4 }}>
@@ -132,32 +132,32 @@ export default function Home() {
             </View>
           ))}
       </View>
-      <Action label={data.pending ? 'Продолжить сессию' : 'Начать сессию'}
+      <Action label={data.pending ? tr('Продолжить сессию') : tr('Начать сессию')}
         onPress={() => data.pending ? start() : configure(true)} />
       {!!message && <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontSize: 16 }}>{message}</Text>}
       {data.pending &&
         <Text style={{ color: colors.secondary, fontSize: 16 }}>
-          Пройдено {data.pending.completed} из {data.pending.total}
+          {tr('Пройдено')} {data.pending.completed} {tr('из')} {data.pending.total}
         </Text>}
       {programs}
       {configuring && <Modal statusBarTranslucent navigationBarTranslucent
         onRequestClose={() => picker ? setPicker(null) : cancel()}>
         <SafeAreaProvider>
-          <Page title="Новая сессия" bottomInset>
-            <Selector title="Тема" value={options.categoryId} expanded={picker === 'categoryId'}
+          <Page title={tr('Новая сессия')} bottomInset>
+            <Selector title={tr('Тема')} value={options.categoryId} expanded={picker === 'categoryId'}
               toggle={() => setPicker(picker === 'categoryId' ? null : 'categoryId')}
-              choices={[{ value: null, label: 'Все темы' }, ...data.topics.map(t => ({ value: t.id, label: t.path }))]}
+              choices={[{ value: null, label: tr('Все темы') }, ...data.topics.map(t => ({ value: t.id, label: t.path }))]}
               choose={categoryId => choose({ categoryId: categoryId as string | null })} />
-            <Selector title="Режим" value={options.mode} expanded={picker === 'mode'}
+            <Selector title={tr('Режим')} value={options.mode} expanded={picker === 'mode'}
               toggle={() => setPicker(picker === 'mode' ? null : 'mode')}
               choices={Object.entries(modes).map(([value, label]) => ({ value, label }))}
               choose={mode => choose({ mode: mode as Mode })} />
-            <Selector title="Лимит карточек" value={options.limit} expanded={picker === 'limit'}
+            <Selector title={tr('Лимит карточек')} value={options.limit} expanded={picker === 'limit'}
               toggle={() => setPicker(picker === 'limit' ? null : 'limit')}
               choices={[5, 10, 20, 50, 100].map(value => ({ value, label: String(value) }))}
               choose={limit => choose({ limit: Number(limit) })} />
-            <Action label="Начать" onPress={() => start()} />
-            <Link label="Отмена" press={cancel} />
+            <Action label={tr('Начать')} onPress={() => start()} />
+            <Link label={tr('Отмена')} press={cancel} />
           </Page>
         </SafeAreaProvider>
       </Modal>}
@@ -165,25 +165,25 @@ export default function Home() {
         try {
           const result = library.study.finish(question.sessionId)
           setQuestion(null)
-          refresh(finishMessage(result))
+          refresh(finishMessage(result, tr))
         } catch {
-          Alert.alert('Не удалось завершить сессию', 'Повторите попытку.')
+          Alert.alert(tr('Не удалось завершить сессию'), tr('Повторите попытку.'))
         }
       }} close={() => {
         setQuestion(null)
-        refresh(question.expiresAt !== null && Date.now() >= question.expiresAt ? 'Время занятия истекло.' : '')
+        refresh(question.expiresAt !== null && Date.now() >= question.expiresAt ? tr('Время занятия истекло.') : '')
       }} submit={(item, rating) => {
         const { next, saved } = library.study.submitResult(item, rating)
         setQuestion(next)
-        if (!next) refresh(completionMessage(saved))
+        if (!next) refresh(completionMessage(saved, tr))
       }} />}
     </Page>
   )
   return (
-    <Page title="Главная">
-      <EmptyState icon="cards" title="Начните с первой карточки"
-        description="В библиотеке будут храниться ваши карточки и темы для повторения.">
-        <Action label="Открыть библиотеку" onPress={() => router.navigate('/library')} />
+    <Page title={tr('Главная')}>
+      <EmptyState icon="cards" title={tr('Начните с первой карточки')}
+        description={tr('В библиотеке будут храниться ваши карточки и темы для повторения.')}>
+        <Action label={tr('Открыть библиотеку')} onPress={() => router.navigate('/library')} />
       </EmptyState>
       {programs}
     </Page>

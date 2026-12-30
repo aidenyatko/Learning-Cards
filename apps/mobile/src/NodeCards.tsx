@@ -17,12 +17,12 @@ export function Link({ label, press }: { label: string; press: () => void }) {
   )
 }
 
-export function confirmAction(title: string, message: string, label: string, perform: () => void) {
+export function confirmAction(tr: (key: import('./locale').Message) => string, title: string, message: string, label: string, perform: () => void) {
   Keyboard.dismiss()
   Alert.alert(title, message, [
-    { text: 'Отмена', style: 'cancel' },
+    { text: tr('Отмена'), style: 'cancel' },
     { text: label, onPress: () => {
-      try { perform() } catch { Alert.alert('Не удалось выполнить действие', 'Проверьте выбранную тему и повторите попытку.') }
+      try { perform() } catch { Alert.alert(tr('Не удалось выполнить действие'), tr('Проверьте выбранную тему и повторите попытку.')) }
     } }
   ])
 }
@@ -30,7 +30,7 @@ export function confirmAction(title: string, message: string, label: string, per
 export function NodeCards({ library, node, topics, initial, create, exit }: {
   library: Library; node: Topic; topics: Topic[]; initial?: Flashcard; create?: boolean; exit: () => void
 }) {
-  const { colors } = useAppearance()
+  const { colors, tr } = useAppearance()
   const [mode, setMode] = useState<'list' | 'detail' | 'editor' | 'move'>(initial ? 'detail' : create ? 'editor' : 'list')
   const [card, setCard] = useState<Flashcard | null>(initial ?? null)
   const back = useCallback(() => {
@@ -56,7 +56,7 @@ export function NodeCards({ library, node, topics, initial, create, exit }: {
   const panel = { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, padding: 16, gap: 8 }
   const path = <Text style={secondary}>{node.path}</Text>
   if (mode === 'editor') return (
-    <Page key="editor" title={card ? 'Изменить карточку' : 'Новая карточка'}>
+    <Page key="editor" title={card ? tr('Изменить карточку') : tr('Новая карточка')}>
       {path}
       <Editor card={card} cancel={back} save={input => {
         if (card) library.editCard(card.id, input)
@@ -67,12 +67,12 @@ export function NodeCards({ library, node, topics, initial, create, exit }: {
   )
 
   if (card && mode === 'move') return (
-    <Page key="move" title="Перенести карточку">
-      <Link label="Отмена" press={back} />
+    <Page key="move" title={tr('Перенести карточку')}>
+      <Link label={tr('Отмена')} press={back} />
       <Text style={text}>{card.term}</Text>
-      {topics.length === 1 && <Text style={secondary}>Сначала создайте другую тему.</Text>}
+      {topics.length === 1 && <Text style={secondary}>{tr('Сначала создайте другую тему.')}</Text>}
       {topics.filter(t => t.id !== node.id).map(t =>
-        <Link key={t.id} label={t.path} press={() => confirmAction('Перенести карточку?', t.path, 'Перенести', () => {
+        <Link key={t.id} label={t.path} press={() => confirmAction(tr, tr('Перенести карточку?'), t.path, tr('Перенести'), () => {
           library.moveCard(card.id, t.id)
           finish()
         })} />)}
@@ -80,21 +80,21 @@ export function NodeCards({ library, node, topics, initial, create, exit }: {
   )
 
   if (card) return (
-    <Page key="detail" title="Карточка">
-      <Link label={initial ? '‹ К результатам' : '‹ К карточкам'} press={back} />
+    <Page key="detail" title={tr('Карточка')}>
+      <Link label={initial ? tr('‹ К результатам') : tr('‹ К карточкам')} press={back} />
       {path}
-      {([['Вопрос', card.term], ['Ответ', card.answer], ['Объяснение', card.explanation]] as const).map(([label, value]) => value ? (
+      {([[tr('Вопрос'), card.term], [tr('Ответ'), card.answer], [tr('Объяснение'), card.explanation]] as const).map(([label, value]) => value ? (
         <View key={label} style={panel}>
           <Text style={secondary}>{label}</Text>
           <Text selectable style={text}>{value}</Text>
         </View>
       ) : null)}
-      <Action label="Изменить" onPress={() => setMode('editor')} />
-      <Link label="Перенести" press={() => setMode('move')} />
-      <Link label="Удалить" press={() => confirmAction('Удалить карточку?',
-        card.term + '\nКарточки с историей повторений защищены от удаления.', 'Удалить', () => {
+      <Action label={tr('Изменить')} onPress={() => setMode('editor')} />
+      <Link label={tr('Перенести')} press={() => setMode('move')} />
+      <Link label={tr('Удалить')} press={() => confirmAction(tr, tr('Удалить карточку?'),
+        card.term + '\n' + tr('Карточки с историей повторений защищены от удаления.'), tr('Удалить'), () => {
           try { library.deleteCard(card.id) } catch {
-            Alert.alert('Не удалось удалить', 'Карточки с историей или расписанием повторений удалить нельзя.')
+            Alert.alert(tr('Не удалось удалить'), tr('Карточки с историей или расписанием повторений удалить нельзя.'))
             return
           }
           finish()
@@ -105,30 +105,30 @@ export function NodeCards({ library, node, topics, initial, create, exit }: {
   let rows: Flashcard[] | null
   try { rows = library.searchCards('', node.id) } catch { rows = null }
   return (
-    <Page key="list" title="Карточки">
-      <Link label="‹ К категориям" press={back} />
+    <Page key="list" title={tr('Карточки')}>
+      <Link label={tr('‹ К категориям')} press={back} />
       {path}
       {rows ? <>
-        <Action label="Создать карточку" onPress={() => setMode('editor')} />
-        {!rows.length && <Text style={secondary}>Карточек пока нет</Text>}
+        <Action label={tr('Создать карточку')} onPress={() => setMode('editor')} />
+        {!rows.length && <Text style={secondary}>{tr('Карточек пока нет')}</Text>}
         {rows.map(row => (
           <Pressable key={row.id} accessibilityRole="button" onPress={() => { setCard(row); setMode('detail') }} style={panel}>
             <Text numberOfLines={3} style={text}>{row.term}</Text>
           </Pressable>
         ))}
-      </> : <Text style={text}>Не удалось загрузить карточки. Вернитесь в библиотеку и повторите попытку.</Text>}
+      </> : <Text style={text}>{tr('Не удалось загрузить карточки. Вернитесь в библиотеку и повторите попытку.')}</Text>}
     </Page>
   )
 }
-const errors = {
-  term: 'Введите термин или вопрос.',
-  answer: 'Введите правильный ответ.',
-  explanation: 'Проверьте текст объяснения.',
-  storage: 'Не удалось сохранить. Попробуйте ещё раз.'
-}
 
 function Editor({ card, save, cancel }: { card: Flashcard | null; save: (input: CardInput) => void; cancel: () => void }) {
-  const { colors } = useAppearance()
+  const { colors, tr } = useAppearance()
+  const errors = {
+    term: tr('Введите термин или вопрос.'),
+    answer: tr('Введите правильный ответ.'),
+    explanation: tr('Проверьте текст объяснения.'),
+    storage: tr('Не удалось сохранить. Попробуйте ещё раз.')
+  }
   const [values, setValues] = useState({ term: card?.term ?? '', answer: card?.answer ?? '', explanation: card?.explanation ?? '' })
   const [error, setError] = useState<keyof typeof errors | null>(null)
   const locked = useRef(false)
@@ -176,12 +176,12 @@ function Editor({ card, save, cancel }: { card: Flashcard | null; save: (input: 
 
   return (
     <>
-      {field('term', 'Вопрос')}
-      {field('answer', 'Ответ')}
-      {field('explanation', 'Объяснение (необязательно)')}
+      {field('term', tr('Вопрос'))}
+      {field('answer', tr('Ответ'))}
+      {field('explanation', tr('Объяснение (необязательно)'))}
       {warning('storage')}
-      <Action label="Сохранить" onPress={submit} />
-      <Link label="Отмена" press={cancel} />
+      <Action label={tr('Сохранить')} onPress={submit} />
+      <Link label={tr('Отмена')} press={cancel} />
     </>
   )
 }
