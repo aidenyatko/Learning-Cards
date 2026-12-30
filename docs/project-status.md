@@ -1,5 +1,11 @@
 # Learning Cards — project status
 
+## LC-006d in progress, 30 December 2026, 02:01 Kyiv
+
+LC-001 through LC-008 are accepted. The previous journal checkpoint was committed and integrated. The coordinator created fix/lc-006d-mvp from clean dev at 1c6ad427aea766e59408548098879f4b46e33a23. Preserve the original release/v1.0.0 at 4727c04340e98ebffcb929d43c2f27b384f2dbbd and separate roadmap at 77fb53f. Only MVP corrections and the revised offline ARM64 candidate are authorized. V2 is on hold.
+
+Next, complete design and security planning, then implement and test legacy tag preservation, the offline CSV example, early finish and recovery, and Home session setup. All independent checks and RC gates remain pending. At branch creation 98% remained over five hours and 46% weekly.
+
 ## LC-008 accepted, 29 December 2026
 
 PM accepted 77eeb8a56f693c34c2ee5a87bad2e937f44ea9c5 on feature/lc-008-question-bank-contract. Programmer added four English acceptance examples. Reviewer passed language and accuracy. QA verified CSV answers, retry and resume behavior, history counts and shared FSRS state by inspection. Designer and security checks were inapplicable. No runtime changes or tests.
