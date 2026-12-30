@@ -1,5 +1,9 @@
 # Learning Cards — project status
 
+## SovaDeck branding correction - 30 December 2026
+
+Owner asked to place the identical logo beside top-level screen headings, remove the Settings footer logo, and correct adaptive-mask cropping. Runtime commit c2947e479b95b00d06cdd1ca9908e80457837eb9; TEST build 5 (1.0.1-rc.2). Pixel-equality test verifies the padded launcher asset preserves original artwork. Docker 71/71 and both typechecks passed; ARM64 release/QA build successful. Dedicated signer fingerprint unchanged, offline permissions and existing application ID verified. Signed APK SHA-256 9a8a5f64a96f0ef58160357d81d0e06f619262699ee45cdd614ff821d6c43fc0. Owner requested personal visual/device validation rather than independent manual QA in this narrow iteration. Await owner acceptance. No stable merge, push, publication, schema or V2 changes.
+
 ## SovaDeck branding candidate - 30 December 2026
 
 Local branch fix/lc-sovadeck-branding, runtime commit dad912e8de26581b8b951a23f9c78364fee5dd56. Owner approved the SovaDeck name and owl logo and requested direct implementation without Codex CLI, automated tests/build only, then personal visual review. Docker core 58/58 and mobile 12/12 passed, with successful ARM64 build. TEST build 4 signed with the same dedicated certificate; package com.learningcards.mobile, version 1.0.1-rc.1, adaptive launcher resources and offline manifest verified. Signed APK SHA-256 597ceaae04e501e5247825f4213d4e7e280e43af29310cbbe120bf4c6eb97645. No device installation or full independent role acceptance claimed. Await owner approval before integration/publication. No V2 changes.

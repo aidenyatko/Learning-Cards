@@ -1,5 +1,11 @@
 # Learning Cards for Android
 
+## 1.0.1-rc.2 - TEST build 5 - 30 December 2026
+
+- Place the approved SovaDeck owl next to the Home, Library, Statistics and Settings screen headings. Keep only by Aidenyatko at the bottom of Settings.
+- Reuse the unmodified approved logo at startup and in the app; the Android adaptive foreground contains identical original pixels centered on a larger transparent canvas so the system mask has more clearance. Android controls the outside launcher icon shape.
+- Docker typechecks and 71 automated tests (58 core, 13 mobile) passed. ARM64 APK build, dedicated test certificate, app label, adaptive launcher and embedded logo resources verified. Owner will verify visual appearance and in-place update. Not published.
+
 ## 1.0.1-rc.1 - TEST build 4 - 30 December 2026
 
 - Rename the published MVP's next candidate to SovaDeck. Add the owner-approved owl logo to Android launcher and installer resources, cold startup and the bottom of Settings. Keep the author credit by Aidenyatko and 1500 ms startup minimum.

@@ -1,5 +1,9 @@
 # MVP requirements
 
+## Owner correction - SovaDeck logo placement, 30 December 2026
+
+This supersedes the earlier Settings-footer brand placement. Keep the approved owl artwork consistent across launcher, cold startup and primary screen headings (Home, Library, Statistics, Settings). Only by Aidenyatko belongs in the Settings footer. Derive Android adaptive-icon padding without altering the owl pixels; the system still controls the outer mask. Preserve application identity, signing and local data. Deliver an updated APK for owner review without remote publication.
+
 ## Owner addendum - 30 December 2026, SovaDeck branding
 
 The original Learning Cards MVP is renamed SovaDeck for its branding-only candidate. Display the approved owl-and-cards logo in launcher/installer icon resources, startup screen and Settings footer, with the SovaDeck name and exact by Aidenyatko credit on startup and Settings. Reuse the same brand asset and size-aware component. Preserve application ID, signing identity, existing SQLite filename, schema, FSRS and content. The separate MuniDeck project is not affected. Owner requested automated checks and APK delivery for personal UI acceptance, not publication or development of V2.
