@@ -1,4 +1,11 @@
 set -eu
+abi=${LC_ABI-x86_64}
+case "$abi" in
+  x86_64) suffix=''; legacy=false ;;
+  # Extract ARM64 libraries so translated processes can load them without direct APK lookup.
+  arm64-v8a) suffix="-$abi"; legacy=true ;;
+  *) echo 'LC_ABI must be x86_64 or arm64-v8a' >&2; exit 2 ;;
+esac
 modules="$PWD/../../node_modules"
 "$modules/.bin/expo" prebuild --platform android --no-install --template "$modules/expo/template.tgz"
 cd android
@@ -31,7 +38,8 @@ rm -f app/debug.keystore
 keytool -genkeypair -keystore app/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 \
   -storepass android -keypass android -validity 30 -dname "CN=Learning Cards Local"
 ./gradlew --no-daemon --build-cache --max-workers=2 :app:assembleRelease :app:assembleQa \
-  -PreactNativeArchitectures=x86_64 -Pandroid.enableMinifyInReleaseBuilds=false
+  -Pexpo.useLegacyPackaging="$legacy" \
+  -PreactNativeArchitectures="$abi" -Pandroid.enableMinifyInReleaseBuilds=false
 
 tools="$ANDROID_HOME/build-tools/37.0.0"
 for variant in release qa; do
@@ -42,6 +50,9 @@ for variant in release qa; do
   apkanalyzer manifest print "$apk" > /tmp/manifest.xml
   grep -F "package=\"$package\"" /tmp/manifest.xml
   grep -F 'android:allowBackup="false"' /tmp/manifest.xml
+  if [ "$abi" = arm64-v8a ]; then
+    grep -F 'android:extractNativeLibs="true"' /tmp/manifest.xml
+  fi
   if grep -Eq 'android\.permission\.INTERNET|android:dataExtractionRules|android:fullBackupContent' /tmp/manifest.xml; then
     echo "Unexpected network permission or backup rules in $apk" >&2
     exit 1
@@ -53,7 +64,8 @@ for variant in release qa; do
   fi
   "$tools/aapt" list "$apk" > /tmp/files
   grep -Fx 'assets/index.android.bundle' /tmp/files
+  test "$(awk -F/ '/^lib\/.*\.so$/ {print $2}' /tmp/files | sort -u)" = "$abi"
 done
 for variant in release qa; do
-  cp "app/build/outputs/apk/$variant/app-$variant.apk" "/out/learning-cards-$variant.apk"
+  cp "app/build/outputs/apk/$variant/app-$variant.apk" "/out/learning-cards-$variant$suffix.apk"
 done

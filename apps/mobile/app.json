@@ -2,10 +2,12 @@
   "expo": {
     "name": "Learning Cards",
     "slug": "learning-cards",
+    "version": "1.0.0-rc.1",
     "userInterfaceStyle": "automatic",
     "plugins": ["expo-router"],
     "android": {
       "package": "com.learningcards.mobile",
+      "versionCode": 2,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.INTERNET",
