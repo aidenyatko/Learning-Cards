@@ -17,7 +17,7 @@ const messages = {
 
 
 type Row = Category & Topic
-type Picker = 'topic' | 'tag' | 'create' | 'move'
+type Picker = 'topic' | 'create' | 'move'
 
 export default function Library() {
   const provider = useContext(LibraryContext)
@@ -32,25 +32,22 @@ export default function Library() {
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [topic, setTopic] = useState<Row | null>(null)
-  const [tag, setTag] = useState<string | null>(null)
   const [revision, refresh] = useState(0)
   const locked = useRef(false)
   const data = useMemo(() => {
     try {
       const topics = flatten(library.listCategories())
-      const tags = [...new Set(library.searchCards().flatMap(card => card.tags))].sort()
-      return { topics, tags }
+      return { topics }
     } catch { return null }
   }, [library, revision])
   const results = useMemo(() => {
-    if (!query.trim() && !topic && !tag) return null
-    try { return library.searchCards(query, topic?.id, tag) } catch { return undefined }
-  }, [library, query, topic, tag, revision])
+    if (!query.trim() && !topic) return null
+    try { return library.searchCards(query, topic?.id) } catch { return undefined }
+  }, [library, query, topic, revision])
 
   function clear() {
     setQuery('')
     setTopic(null)
-    setTag(null)
   }
 
   function close() {
@@ -104,7 +101,7 @@ export default function Library() {
       <Action label="Повторить" onPress={close} />
     </Page>
   )
-  const { topics, tags } = data
+  const { topics } = data
   if (node) return <NodeCards library={library} node={node.topic} topics={topics}
     initial={node.initial} create={node.create} exit={close} />
 
@@ -134,16 +131,12 @@ export default function Library() {
     const options = !menu ? topics : topics.filter(t => t.id !== menu.parentId &&
       t.id !== menu.id && !t.path.startsWith(menu.path + ' > '))
     return (
-      <Page key="picker" title={picker === 'tag' ? 'Тег' : picker === 'move' ? 'Куда перенести' : 'Выберите тему'}>
+      <Page key="picker" title={picker === 'move' ? 'Куда перенести' : 'Выберите тему'}>
         <Link label="Отмена" press={() => setPicker(null)} />
         {picker === 'topic' && <Link label="Все темы" press={() => { setTopic(null); setPicker(null) }} />}
         {picker === 'move' && menu?.parentId && <Link label="Верхний уровень" press={() => move(null)} />}
         {picker === 'move' && !menu?.parentId && !options.length && <Text style={secondary}>Нет доступных тем.</Text>}
-        {picker === 'tag' ? <>
-          <Link label="Все теги" press={() => { setTag(null); setPicker(null) }} />
-          {!tags.length && <Text style={secondary}>Добавьте теги при редактировании карточки.</Text>}
-          {tags.map(value => <Link key={value} label={value} press={() => { setTag(value); setPicker(null) }} />)}
-        </> : options.map(row => <Link key={row.id} label={row.path} press={() => {
+        {options.map(row => <Link key={row.id} label={row.path} press={() => {
           if (picker === 'move') return move(row)
           if (picker === 'create') setNode({ topic: row, create: true })
           else setTopic(row)
@@ -181,12 +174,9 @@ export default function Library() {
       ) : <>
         <TextInput accessibilityLabel="Поиск карточек" placeholder="Поиск карточек" placeholderTextColor={colors.secondary}
           value={query} onChangeText={setQuery} style={[input, { borderColor: colors.border, backgroundColor: colors.card }]} />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16 }}>
-          <Link label={topic ? 'Тема · ' + topic.path : 'Тема ▾'} press={() => { Keyboard.dismiss(); setPicker('topic') }} />
-          <Link label={tag ? 'Тег · ' + tag : 'Тег ▾'} press={() => { Keyboard.dismiss(); setPicker('tag') }} />
-        </View>
+        <Link label={topic ? 'Тема · ' + topic.path : 'Тема ▾'} press={() => { Keyboard.dismiss(); setPicker('topic') }} />
         {results !== null ? <>
-          <Link label="Сбросить поиск и фильтры" press={clear} />
+          <Link label="Сбросить поиск и тему" press={clear} />
           {!results ? <Text style={text}>Не удалось выполнить поиск.</Text> :
             !results.length && <Text style={secondary}>Карточки не найдены</Text>}
           {results?.map(card => {

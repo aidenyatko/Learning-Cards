@@ -58,9 +58,9 @@ export function NodeCards({ library, node, topics, initial, create, exit }: {
   if (mode === 'editor') return (
     <Page key="editor" title={card ? 'Изменить карточку' : 'Новая карточка'}>
       {path}
-      <Editor card={card} cancel={back} save={(input, tags) => {
-        if (card) library.editCard(card.id, input, tags)
-        else library.createCard(node.id, input, tags)
+      <Editor card={card} cancel={back} save={input => {
+        if (card) library.editCard(card.id, input)
+        else library.createCard(node.id, input)
         finish()
       }} />
     </Page>
@@ -83,8 +83,7 @@ export function NodeCards({ library, node, topics, initial, create, exit }: {
     <Page key="detail" title="Карточка">
       <Link label={initial ? '‹ К результатам' : '‹ К карточкам'} press={back} />
       {path}
-      {([['Вопрос', card.term], ['Ответ', card.answer], ['Объяснение', card.explanation],
-        ['Теги', card.tags.join(', ')]] as const).map(([label, value]) => value ? (
+      {([['Вопрос', card.term], ['Ответ', card.answer], ['Объяснение', card.explanation]] as const).map(([label, value]) => value ? (
         <View key={label} style={panel}>
           <Text style={secondary}>{label}</Text>
           <Text selectable style={text}>{value}</Text>
@@ -115,7 +114,6 @@ export function NodeCards({ library, node, topics, initial, create, exit }: {
         {rows.map(row => (
           <Pressable key={row.id} accessibilityRole="button" onPress={() => { setCard(row); setMode('detail') }} style={panel}>
             <Text numberOfLines={3} style={text}>{row.term}</Text>
-            {!!row.tags.length && <Text style={secondary}>{row.tags.join(', ')}</Text>}
           </Pressable>
         ))}
       </> : <Text style={text}>Не удалось загрузить карточки. Вернитесь в библиотеку и повторите попытку.</Text>}
@@ -129,10 +127,9 @@ const errors = {
   storage: 'Не удалось сохранить. Попробуйте ещё раз.'
 }
 
-function Editor({ card, save, cancel }: { card: Flashcard | null; save: (input: CardInput, tags: string[]) => void; cancel: () => void }) {
+function Editor({ card, save, cancel }: { card: Flashcard | null; save: (input: CardInput) => void; cancel: () => void }) {
   const { colors } = useAppearance()
   const [values, setValues] = useState({ term: card?.term ?? '', answer: card?.answer ?? '', explanation: card?.explanation ?? '' })
-  const [tags, setTags] = useState(card?.tags.join(', ') ?? '')
   const [error, setError] = useState<keyof typeof errors | null>(null)
   const locked = useRef(false)
   const fields = useRef<Partial<Record<keyof typeof values, { focus(): void } | null>>>({})
@@ -143,8 +140,7 @@ function Editor({ card, save, cancel }: { card: Flashcard | null; save: (input: 
     locked.current = true
     const { term, answer, explanation } = values
     try {
-      save({ type: 'flashcard', term, answer, explanation: explanation || null, wrong: [] },
-        card && tags === card.tags.join(', ') ? card.tags : tags.split(',').map(tag => tag.trim()).filter(Boolean))
+      save({ type: 'flashcard', term, answer, explanation: explanation || null, wrong: [] })
     } catch (cause) {
       locked.current = false
       const reason = cause instanceof CardValidationError ? cause.field : 'storage'
@@ -183,12 +179,6 @@ function Editor({ card, save, cancel }: { card: Flashcard | null; save: (input: 
       {field('term', 'Вопрос')}
       {field('answer', 'Ответ')}
       {field('explanation', 'Объяснение (необязательно)')}
-      <View style={{ gap: 8 }}>
-        <Text style={text}>Теги через запятую</Text>
-        <TextInput accessibilityLabel="Теги через запятую" value={tags} onChangeText={setTags}
-          style={[text, { minHeight: 48, padding: 12, borderRadius: 12, borderWidth: 1,
-            borderColor: colors.primary, backgroundColor: colors.card }]} />
-      </View>
       {warning('storage')}
       <Action label="Сохранить" onPress={submit} />
       <Link label="Отмена" press={cancel} />

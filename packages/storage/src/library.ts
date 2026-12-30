@@ -146,7 +146,7 @@ export function openLibrary(db: LibraryDatabase, uuid: () => string) {
         return rows.map(({ tagsJson, ...row }): Flashcard => ({
           ...row, wrong: [], tags: JSON.parse(tagsJson)
         })).filter(card => (!filter || card.tags.includes(filter)) &&
-          (!key || [card.term, card.answer, card.explanation, ...card.tags].some(value =>
+          (!key || [card.term, card.answer, card.explanation].some(value =>
             value?.normalize('NFC').toLowerCase().includes(key))))
       })
     },
