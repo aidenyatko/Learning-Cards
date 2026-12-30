@@ -50,6 +50,36 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
     if (db.runSync(sql, ...values).changes !== 1) throw new Error('Incomplete study write')
   }
 
+  // Keep answered items for history and retries. Discard only uncommitted queue entries.
+  function closeSession(id: string, at: number | null) {
+    const row = db.getFirstSync<{
+      completed: number, total: number, finished_at: number | null, lastActivity: number
+    }>(
+      `SELECT s.planned_count AS total, s.finished_at, count(h.id) AS completed,
+         coalesce(max(h.reviewed_at), s.started_at) AS lastActivity
+       FROM study_sessions s LEFT JOIN study_items i
+         ON i.session_id = s.id AND i.profile_id = s.profile_id
+       LEFT JOIN review_history h
+         ON h.profile_id = i.profile_id AND h.id = i.attempt_id AND h.card_id = i.card_id
+       WHERE s.profile_id = ? AND s.id = ? GROUP BY s.id`, profile, id)
+    if (!row) throw new Error('Unexpected session')
+    if (row.finished_at === null) {
+      db.runSync(`DELETE FROM study_items WHERE profile_id = ? AND session_id = ?
+        AND NOT EXISTS (SELECT 1 FROM review_history h
+          WHERE h.profile_id = study_items.profile_id AND h.id = study_items.attempt_id
+            AND h.card_id = study_items.card_id)`, profile, id)
+      writeOne(`UPDATE study_sessions SET finished_at = ?
+        WHERE profile_id = ? AND id = ? AND finished_at IS NULL`, at ?? row.lastActivity, profile, id)
+    }
+    return { completed: row.completed, total: row.total }
+  }
+
+  function closePending() {
+    const pending = db.getFirstSync<{ id: string }>(
+      'SELECT id FROM study_sessions WHERE profile_id = ? AND finished_at IS NULL', profile)
+    return pending ? closeSession(pending.id, null) : null
+  }
+
   function current(): Question | null {
     const now = Date.now()
     const expired = db.getFirstSync<{ id: string }>(
@@ -58,10 +88,7 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
        WHERE s.profile_id = ? AND s.finished_at IS NULL AND p.duration > 0
          AND s.started_at + p.duration * 60000 <= ?`, profile, now)
     if (expired) {
-      db.runSync(`DELETE FROM study_items WHERE profile_id = ? AND session_id = ?
-        AND NOT EXISTS (SELECT 1 FROM review_history h
-          WHERE h.profile_id = study_items.profile_id AND h.id = study_items.attempt_id)`, profile, expired.id)
-      writeOne(finish, now, profile)
+      closeSession(expired.id, now)
       return null
     }
     // Count the surviving items, including answers already committed before a restart.
@@ -84,8 +111,6 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
        WHERE q.answered IS NULL AND c.type = 'flashcard'
        ORDER BY q.position LIMIT 1`, profile)
   }
-
-  const finish = 'UPDATE study_sessions SET finished_at = ? WHERE profile_id = ? AND finished_at IS NULL'
 
   function candidates({ categoryId, mode, limit, programId }: StudyOptions, now: number) {
     if (!['scheduled', 'new', 'mistakes', 'practice'].includes(mode) ||
@@ -153,9 +178,9 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
         const row = db.getFirstSync<{ total: number, learned: number, weekly: number }>(
           `${scope}
            SELECT count(*) AS total, count(r.card_id) AS learned,
-             (SELECT count(DISTINCT p.session_id) FROM program_runs p
+             (SELECT count(*) FROM program_runs p
               JOIN study_items i ON i.session_id = p.session_id AND i.profile_id = p.profile_id
-              JOIN review_history h ON h.id = i.attempt_id AND h.profile_id = i.profile_id
+              JOIN review_history h ON h.id = i.attempt_id AND h.profile_id = i.profile_id AND h.card_id = i.card_id
               WHERE p.profile_id = ? AND p.program_id = ? AND h.reviewed_at BETWEEN ? AND ?) AS weekly
            FROM cards c JOIN topics t ON t.id = c.category_id
            LEFT JOIN review_states r ON r.profile_id = c.profile_id AND r.card_id = c.id
@@ -181,6 +206,8 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
     },
 
     resume: () => transaction(current),
+    finish: (sessionId: string) => transaction(() => closeSession(sessionId, Date.now())),
+    recover: () => transaction(closePending),
 
     start(options: StudyOptions) {
       return transaction(() => {
@@ -188,7 +215,7 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
         if (pending) return pending
         const now = Date.now()
         // A paused session may have lost its last unanswered card through deletion.
-        db.runSync(finish, now, profile)
+        closePending()
         let limit = options.limit
         let duration = 0
         if (options.programId !== undefined) {
@@ -202,7 +229,8 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
         const cards = candidates({ ...options, limit }, now)
         if (!cards.length) return null
         const session = uuid()
-        writeOne('INSERT INTO study_sessions(profile_id, id, started_at) VALUES (?, ?, ?)', profile, session, now)
+        writeOne('INSERT INTO study_sessions(profile_id, id, started_at, planned_count) VALUES (?, ?, ?, ?)',
+          profile, session, now, cards.length)
         if (options.programId !== undefined) {
           writeOne('INSERT INTO program_runs(profile_id, session_id, program_id, duration) VALUES (?, ?, ?, ?)',
             profile, session, options.programId, duration)
@@ -266,7 +294,7 @@ export function studyRepository(db: LibraryDatabase, profile: string, uuid: () =
             profile, cardId, next.due_at, next.state_json, next.parameters_json, next.algorithm_version)
         }
         const next = current()
-        if (!next) db.runSync(finish, now, profile)
+        if (!next) closeSession(sessionId, now)
         return { next, saved: true }
       })
     }

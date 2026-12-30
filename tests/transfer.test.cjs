@@ -25,7 +25,7 @@ const header = 'category_path,type,term,answer,wrong_1,wrong_2,wrong_3,explanati
 function sampleProgram(categoryId) {
   return {
     name: 'Утро', active: true, reminder: true, weekdays: 31, minute: 510, weeklyGoal: 3,
-    limitKind: 'cards', limitValue: 10, topics: [{ categoryId, priority: 2 }]
+    limitKind: 'cards', limitValue: 10, cardsPerSession: 20, topics: [{ categoryId, priority: 2 }]
   }
 }
 
@@ -48,6 +48,7 @@ test('overlapping programs keep independent schedules, reject foreign topics and
   db.prepare('INSERT INTO profiles VALUES (?,0,0)').run(owner)
   db.prepare("INSERT INTO categories VALUES (?,?,NULL,'Other',0,0)").run(foreign, owner)
   for (const invalid of [
+    { cardsPerSession: 0 }, { cardsPerSession: 101 }, { cardsPerSession: 1.5 },
     { name: ' ' }, { weekdays: 128 }, { minute: -1 }, { active: 1 }, { limitKind: 'other' },
     { weeklyGoal: 0 }, { limitValue: 1.5 }, { topics: [] }, { topics: [...input.topics, ...input.topics] },
     { topics: [...input.topics, { categoryId: foreign, priority: 1 }] }
@@ -119,6 +120,7 @@ test('program backups restore across devices, invalidate stale previews and acce
     assert.equal(dest.backup.exportFile(), original)
   }
   const legacy = JSON.parse(text)
+  delete legacy.data.study_programs[0].cards_per_session
   legacy.version = 1
   delete legacy.data.program_runs
   const v2 = JSON.stringify({ ...legacy, version: 2 })
@@ -226,6 +228,8 @@ test('invalid backups fail closed before confirmation', t => {
   const { library } = setup(t)
   for (const mutate of [
     x => { x.version++ },
+    x => { x.data.study_sessions[0].planned_count = 1 },
+    x => { x.data.study_sessions[0].planned_count = 101 },
     x => { x.data.categories[0].parent_id = x.data.categories[1].id },
     x => { x.data.cards[0].profile_id = randomUUID() },
     x => { x.data.cards[0].category_id = randomUUID() },

@@ -12,9 +12,9 @@ const columns = {
   card_tags: 'profile_id card_id tag',
   review_history: 'id profile_id card_id reviewed_at rating mode card_type algorithm_version',
   review_states: 'profile_id card_id due_at state_json parameters_json algorithm_version',
-  study_sessions: 'profile_id id started_at finished_at',
+  study_sessions: 'profile_id id started_at finished_at planned_count',
   study_items: 'profile_id session_id attempt_id card_id position mode',
-  study_programs: 'id profile_id name active reminder weekdays minute weekly_goal limit_kind limit_value created_at updated_at',
+  study_programs: 'id profile_id name active reminder weekdays minute weekly_goal limit_kind limit_value created_at updated_at cards_per_session',
   program_topics: 'profile_id program_id category_id priority',
   program_runs: 'profile_id session_id program_id duration'
 }
@@ -24,7 +24,7 @@ type Data = Record<Table, Row[]>
 const tables = Object.keys(columns) as Table[]
 const nullable = new Set(['parent_id', 'explanation', 'wrong_1', 'wrong_2', 'wrong_3', 'finished_at'])
 const integerFields = new Set(['position', 'active', 'reminder', 'weekdays', 'minute', 'weekly_goal', 'limit_value', 'priority'])
-const version = 3
+const version = 4
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/
 
 function check(value: unknown): asserts value {
@@ -43,7 +43,7 @@ function decode(text: string): Data {
     else if (!string && (ch === ']' || ch === '}')) depth--
   }
   const payload = JSON.parse(text)
-  check([1, 2, version].includes(payload.version) && Object.keys(payload).length === 2)
+  check([1, 2, 3, version].includes(payload.version) && Object.keys(payload).length === 2)
   const data: Data = payload.data
   if (payload.version < 3) {
     check(!Object.keys(data).includes('program_runs'))
@@ -61,11 +61,24 @@ function decode(text: string): Data {
     const fields = columns[table].split(' ')
     check(Array.isArray(data[table]) && data[table].length <= 30000)
     for (const row of data[table]) {
+      if (table === 'study_sessions' && payload.version < 4) {
+        check(!Object.keys(row).includes('planned_count'))
+        row.planned_count = 0
+      }
+      if (table === 'study_programs' && payload.version < 4) {
+        check(!Object.keys(row).includes('cards_per_session'))
+        row.cards_per_session = 20
+      }
       check(Object.keys(row).length === fields.length)
       for (const field of fields) {
         const value = row[field]
         if (value === null && nullable.has(field)) continue
         if (table === 'program_runs' && field === 'program_id' && value === null) continue
+        if (field === 'planned_count' || field === 'cards_per_session') {
+          const minimum = field === 'planned_count' ? 0 : 1
+          check(typeof value === 'number' && Number.isInteger(value) && value >= minimum && value <= 100)
+          continue
+        }
         if (field.endsWith('_at') || integerFields.has(field) || field === 'duration') {
           check(typeof value === 'number' && Number.isSafeInteger(value) && Math.abs(value) <= 8640000000000000)
         } else {
@@ -127,7 +140,11 @@ function decode(text: string): Data {
   check(states.size === 0)
   const finished = new Set(data.study_sessions.filter(s => s.finished_at !== null).map(s => s.id))
   const pending = new Set<unknown>()
+  const counts = new Map<Row['id'], number>()
   for (const item of data.study_items.slice().sort((a, b) => Number(a.position) - Number(b.position))) {
+    const session = item.session_id
+    check(session !== undefined)
+    counts.set(session, (counts.get(session) ?? 0) + 1)
     const history = histories.get(item.attempt_id)
     if (history) {
       check(!pending.has(item.session_id) && history.card_id === item.card_id && history.mode === item.mode)
@@ -136,6 +153,12 @@ function decode(text: string): Data {
       check(!finished.has(item.session_id))
       pending.add(item.session_id)
     }
+  }
+  for (const session of data.study_sessions) {
+    check(session.id !== undefined)
+    const count = counts.get(session.id) ?? 0
+    if (payload.version < 4) session.planned_count = count
+    check(count <= 100 && Number(session.planned_count) >= count)
   }
   check(histories.size === 0)
   return data

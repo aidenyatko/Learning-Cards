@@ -1,4 +1,4 @@
-import type { Program, ProgramInput } from '@learning-cards/storage/src/programs'
+import { weeklyTarget, type Program, type ProgramInput } from '@learning-cards/storage/src/programs'
 import type { StudyOptions } from '@learning-cards/storage/src/study'
 import { type ContextType, useEffect, useMemo, useState } from 'react'
 import { Alert, Modal, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native'
@@ -42,6 +42,13 @@ function Editor({ topics, program, save, close, library }: Pick<Props, 'topics' 
   const [time, setTime] = useState(clockTime(draft.minute))
   const [goal, setGoal] = useState(String(draft.weeklyGoal))
   const [limit, setLimit] = useState(String(draft.limitValue))
+  const [cards, setCards] = useState(String(draft.cardsPerSession ?? 20))
+  const timed = draft.limitKind === 'minutes'
+  const limitLabel = timed ? 'Минут за занятие (1–100)' : 'Карточек за занятие (1–100)'
+  const count = timed ? cards : limit
+  const inRange = /^(100|[1-9]\d?)$/
+  const settings = { ...draft, weeklyGoal: Number(goal), limitValue: Number(limit),
+    cardsPerSession: timed ? Number(cards) : draft.cardsPerSession ?? 20 }
   const field = [styles.field, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]
   const heading = [styles.heading, { color: colors.text }]
   const update = (patch: Partial<ProgramInput>) => setDraft(last => ({ ...last, ...patch }))
@@ -52,8 +59,9 @@ function Editor({ topics, program, save, close, library }: Pick<Props, 'topics' 
     if (!draft.weekdays) return Alert.alert('Выберите дни занятий')
     if (minute === null) return Alert.alert('Введите время от 00:00 до 23:59')
     if (!/^[1-7]$/.test(goal)) return Alert.alert('Укажите от 1 до 7 занятий в неделю')
-    if (!/^(100|[1-9]\d?)$/.test(limit)) return Alert.alert('Укажите лимит от 1 до 100')
-    save({ ...draft, minute, weeklyGoal: Number(goal), limitValue: Number(limit) })
+    if (!inRange.test(limit)) return Alert.alert('Укажите лимит от 1 до 100')
+    if (!inRange.test(count)) return Alert.alert('Укажите от 1 до 100 карточек для цели')
+    save({ ...settings, minute })
   }
   return <Modal onRequestClose={close} statusBarTranslucent navigationBarTranslucent>
     <SafeAreaProvider>
@@ -82,21 +90,33 @@ function Editor({ topics, program, save, close, library }: Pick<Props, 'topics' 
               press={() => update({ weekdays: draft.weekdays ^ (1 << i) })} />)}</View>
           <Text style={{ color: colors.text, fontSize: 16 }}>Местное время (ЧЧ:ММ)</Text>
           <TextInput accessibilityLabel="Время занятия" style={field} maxLength={5} value={time} onChangeText={setTime} />
-          <Text style={{ color: colors.text, fontSize: 16 }}>Цель на неделю (1–7 занятий)</Text>
-          <TextInput accessibilityLabel="Цель на неделю" keyboardType="number-pad" style={field}
+          <Text style={{ color: colors.text, fontSize: 16 }}>Занятий в неделю (1–7)</Text>
+          <TextInput accessibilityLabel="Занятий в неделю (1–7)" keyboardType="number-pad" style={field}
             value={goal} onChangeText={setGoal} maxLength={1} />
         </View>
         <View style={styles.group}>
-          <Text style={heading}>Лимит занятия (1–100)</Text>
+          <Text style={heading}>Лимит занятия</Text>
           <View style={styles.row}>
             <Choice label="Карточки" selected={draft.limitKind === 'cards'} press={() => update({ limitKind: 'cards' })} />
             <Choice label="Минуты" selected={draft.limitKind === 'minutes'} press={() => update({ limitKind: 'minutes' })} />
           </View>
-          <TextInput accessibilityLabel="Лимит занятия" keyboardType="number-pad" style={field}
+          <Text style={{ color: colors.text, fontSize: 16 }}>{limitLabel}</Text>
+          <TextInput accessibilityLabel={limitLabel} keyboardType="number-pad" style={field}
             value={limit} onChangeText={setLimit} maxLength={3} />
-          {draft.limitKind === 'minutes' && <Text style={{ color: colors.secondary, fontSize: 16 }}>
-            Время идёт и на паузе. В занятии до 100 карточек.
+          {timed && <>
+            <Text style={{ color: colors.text, fontSize: 16 }}>Карточек за занятие для цели (1–100)</Text>
+            <TextInput accessibilityLabel="Карточек за занятие для цели (1–100)" keyboardType="number-pad"
+              style={field} value={cards} onChangeText={setCards} maxLength={3} />
+            <Text style={{ color: colors.secondary, fontSize: 16 }}>
+              Влияет только на недельную цель. Время идёт и на паузе. В занятии до 100 карточек.
+            </Text>
+          </>}
+          {/^[1-7]$/.test(goal) && inRange.test(count) && <Text style={{ color: colors.text, fontSize: 16 }}>
+            Цель на неделю · {goal} × {count} = {weeklyTarget(settings)}
           </Text>}
+          <Text style={{ color: colors.secondary, fontSize: 16 }}>
+            Каждый ответ в программе засчитывается, включая повторы и «Не помню».
+          </Text>
         </View>
         <View style={styles.group}>
           <Pressable accessibilityRole="switch" accessibilityLabel="Напоминание"
@@ -176,10 +196,10 @@ export function Programs({ library, topics, pending, start, refresh }: Props) {
           <Icon name="cards" color={colors.primary} />
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={{ color: colors.text, fontSize: 16, fontWeight: '600' }}>{p.name}</Text>
-            <Text style={copy}>Изучено {progress.learned} из {progress.total}</Text>
+            <Text style={copy}>Карточек за неделю · {progress.weekly} из {weeklyTarget(p)}</Text>
             <View style={{ height: 4, backgroundColor: colors.border, borderRadius: 4 }}>
               <View style={{ height: 4, backgroundColor: colors.primary, borderRadius: 4,
-                width: `${progress.total ? progress.learned * 100 / progress.total : 0}%` }} />
+                width: `${Math.min(100, progress.weekly * 100 / weeklyTarget(p))}%` }} />
             </View>
             <Text style={copy}>{date ? `Далее · ${date.getDate()}.${String(date.getMonth() + 1).padStart(2, '0')} в ${clockTime(p.minute)}` : 'На паузе'}</Text>
           </View>
@@ -187,7 +207,7 @@ export function Programs({ library, topics, pending, start, refresh }: Props) {
         </Pressable>
         {expanded && <>
           <Text style={copy}>{days.filter((_, i) => p.weekdays & (1 << i)).join(', ')} · {clockTime(p.minute)}</Text>
-          <Text style={copy}>Занятий за неделю · {progress.weekly} из {p.weeklyGoal}</Text>
+          <Text style={copy}>Изучено {progress.learned} из {progress.total}</Text>
           <Text style={copy}>Напоминание · {p.active && p.reminder && optedIn(library, p.id) ? 'включено' : 'выключено'}</Text>
           <Text style={copy}>Лимит · {p.limitValue} {p.limitKind === 'cards' ? 'карт.' : 'мин.'}</Text>
           {!progress.total ? <Text style={copy}>Добавьте карточки в выбранные темы.</Text>

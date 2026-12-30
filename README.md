@@ -12,6 +12,14 @@ Working title for a personal app for studying with flashcards and quizzes, prepa
 - [MVP flashcard sample](examples/flashcards.csv)
 - [Mixed card fixture for rejection tests](examples/cards.csv)
 
+## Study sessions
+
+Leaving the study screen or temporarily switching apps keeps a session available in the running app. Explicit finish, a time limit or the next cold application launch closes the queue. Cold recovery uses the last committed answer time, or the start time for an empty session, because Android may give no termination callback. A retained runtime can still resume until the next cold launch.
+
+Every committed program answer counts once towards the local week starting on Monday, including repeated cards, mistakes, practice and partial sessions. Retrying a saved answer adds no credit. Practice leaves FSRS unchanged. The weekly target equals the planned sessions per week multiplied by cards per session. Timed programs use an independent target of 1–100 cards per session (default 20), without changing the timer.
+
+Partial sessions leave unanswered cards eligible. SQLite migration 007 and backup format 4 retain the planned count. For earlier databases and backups (formats 1–3), the surviving queue is the only available estimate of the original plan, particularly for expired timers.
+
 ## LC-001 scaffold verification
 
 From the project root, run the following with Docker Compose v2

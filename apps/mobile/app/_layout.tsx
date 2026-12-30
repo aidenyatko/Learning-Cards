@@ -54,6 +54,9 @@ function Navigation() {
   )
 }
 
+// A navigation reset or React remount within the same runtime is not a cold launch.
+let recovered = false
+
 function DatabaseGate() {
   const { colors } = useAppearance()
   const [status, setStatus] = useState<'opening' | 'failed' | ReturnType<typeof openLibrary>>('opening')
@@ -66,7 +69,12 @@ function DatabaseGate() {
         const connection = openDatabaseSync('learning-cards.db', { useNewConnection: true })
         db = connection
         migrate(connection, file => migrations[file])
-        setStatus(openLibrary(connection, () => newId(connection)))
+        const library = openLibrary(connection, () => newId(connection))
+        if (!recovered) {
+          library.study.recover()
+          recovered = true
+        }
+        setStatus(library)
       } catch {
         setStatus('failed')
       }

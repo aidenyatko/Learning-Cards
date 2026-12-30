@@ -7,8 +7,89 @@ const { DatabaseSync } = require('node:sqlite')
 const { test } = require('node:test')
 const { openLibrary } = require('../packages/storage/src/library.ts')
 const { migrate } = require('../packages/storage/src/migrate.ts')
+const { weeklyTarget } = require('../packages/storage/src/programs.ts')
 
 const options = { categoryId: null, mode: 'scheduled', limit: 10 }
+
+test('early finish retains attempts, survives rollback and cannot close a successor', t => {
+  const { db, study, library, root, add } = setup(t)
+  add('Q2')
+  const programId = library.programs.save({ ...plan(library, root), limitValue: 2 })
+  const first = study.start({ ...options, programId })
+  const pending = study.submit(first, 'good')
+  assert.equal(study.progress(programId).weekly, 1)
+  db.exec("CREATE TRIGGER fault BEFORE UPDATE ON study_sessions BEGIN SELECT RAISE(ABORT,'fault'); END")
+  assert.throws(() => study.finish(first.sessionId))
+  db.exec('DROP TRIGGER fault')
+  assert.deepEqual(study.resume(), pending)
+  const result = { completed: 1, total: 2 }
+  assert.deepEqual(study.finish(first.sessionId), result)
+  assert.equal(study.resume(), null)
+  assert.throws(() => study.submit(pending, 'again'))
+  assert.equal(study.submit(first, 'good'), null)
+  assert.equal(study.progress(programId).weekly, 1)
+  const copy = library.backup.exportFile()
+  library.backup.preview(copy).confirm()
+  const next = study.start({ ...options, programId })
+  assert.equal(next.cardId, pending.cardId)
+  assert.deepEqual(study.finish(first.sessionId), result)
+  assert.throws(() => study.finish(randomUUID()))
+  assert.deepEqual(study.resume(), next)
+  assert.equal(study.statistics().attempts, 1)
+  assert.equal(study.statistics().learned, 1)
+  study.submit(next, 'again')
+  assert.equal(study.progress(programId).weekly, 2)
+})
+
+test('weekly answers include repeated practice and Again once per commit, from local Monday', t => {
+  const sunday = new Date(2026, 11, 27, 23, 59, 59).getTime()
+  t.mock.timers.enable({ apis: ['Date'], now: sunday })
+  const { study, library, root } = setup(t)
+  const input = { ...plan(library, root), weeklyGoal: 7, limitValue: 20 }
+  assert.equal(weeklyTarget(input), 140)
+  const programId = library.programs.save({ ...input, limitKind: 'minutes', limitValue: 5 })
+  const timed = library.programs.list()[0]
+  assert.equal(weeklyTarget(timed), 140)
+  library.programs.save({ ...timed, cardsPerSession: 15 }, programId)
+  library.backup.preview(library.backup.exportFile()).confirm()
+  assert.equal(weeklyTarget(library.programs.list()[0]), 105)
+  const settings = { ...options, mode: 'practice', programId }
+  study.submit(study.start(settings), 'again')
+  assert.equal(study.progress(programId).weekly, 1)
+  t.mock.timers.tick(1000)
+  assert.equal(study.progress(programId).weekly, 0)
+  for (const rating of ['again', 'good']) {
+    const question = study.start(settings)
+    study.submit(question, rating)
+    study.submit(question, rating)
+  }
+  assert.equal(study.progress(programId).weekly, 2)
+  assert.equal(study.statistics().learned, 0)
+})
+
+test('cold recovery closes practice and empty sessions without synthesizing attempts', t => {
+  const { study, add, open, db, library } = setup(t)
+  add('Q2')
+  const first = study.start({ ...options, mode: 'practice' })
+  const pending = study.submit(first, 'again')
+  assert.deepEqual(study.resume(), pending)
+  const legacy = JSON.parse(library.backup.exportFile())
+  legacy.version = 3
+  delete legacy.data.study_sessions[0].planned_count
+  library.backup.preview(JSON.stringify(legacy)).confirm()
+  db.close()
+  const cold = open()
+  assert.deepEqual(cold.study.recover(), { completed: 1, total: 2 })
+  assert.equal(cold.study.recover(), null)
+  assert.equal(cold.study.resume(), null)
+  assert.equal(cold.study.summary().unseen, 2)
+  assert.equal(cold.study.statistics().attempts, 1)
+  const empty = cold.study.start(options)
+  assert.deepEqual(cold.study.recover(), { completed: 0, total: 2 })
+  assert.deepEqual(cold.study.finish(empty.sessionId), { completed: 0, total: 2 })
+  assert.equal(cold.study.statistics().attempts, 1)
+  assert.equal(cold.study.start(options).total, 2)
+})
 
 test('statistics count practice separately from learned cards and group activity by local day', t => {
   const { db, study } = setup(t)

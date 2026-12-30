@@ -7,7 +7,7 @@ export interface MigrationDatabase {
 
 const files = [
   '001_profiles_categories.sql', '002_cards.sql', '003_reviews.sql', '004_study.sql', '005_programs.sql',
-  '006_program_runs.sql'
+  '006_program_runs.sql', '007_session_plan.sql'
 ] as const
 export type MigrationFile = typeof files[number]
 

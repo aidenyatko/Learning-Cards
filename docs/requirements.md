@@ -14,6 +14,8 @@ A personal Android app for studying and preparing for interviews. The first rele
 ## Study programs
 - Users can create, name, edit, activate, pause and delete multiple saved programs (for example, «Техсобес» or «Английский»).
 - Each program includes selected categories and subcategories, topic priority, recurring weekdays and time, target study frequency and a card count or session duration limit. Save schedules and reminders locally.
+- Measure weekly program progress in answered cards. Multiply the target sessions per week by the cards per session (for example, 7 × 20 = 140). For a duration limit, use a separate cards-per-session target that defaults to 20. This target does not end a timed session.
+- Count each committed answer in that program immediately in the local week of its answer timestamp, including repeated cards and Again ratings. Retrying the same write counts once. Partial sessions contribute their actual answers. Session completion, early exit and cold recovery add no extra credit. Unanswered cards and answers outside the program contribute nothing.
 - Allow manual launch or launch from a local reminder. Show the next session and progress. Programs select scope and relative priority. FSRS sets individual card due dates. A frequent schedule alone must never change an FSRS due date. Allow free practice outside scheduled times without changing review plans.
 - Overlapping programs share a single memory state per card. Avoid duplicate cards within a session. Editing or deleting a program preserves cards and history.
 

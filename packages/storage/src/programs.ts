@@ -14,6 +14,7 @@ export interface ProgramInput {
   weeklyGoal: number
   limitKind: 'cards' | 'minutes'
   limitValue: number
+  cardsPerSession?: number // Independent target for time-limited sessions.
   topics: ProgramTopic[]
 }
 
@@ -22,6 +23,10 @@ export interface Program extends ProgramInput {
 }
 
 export const maxPrograms = 100
+export function weeklyTarget(program: ProgramInput) {
+  return program.weeklyGoal * (program.limitKind === 'cards' ? program.limitValue : program.cardsPerSession ?? 20)
+}
+
 export function nextLesson(program: Program, now = Date.now()): number | null {
   if (!program.active) return null
   for (let offset = 0; offset <= 7; offset++) {
@@ -47,7 +52,7 @@ export function programRepository(db: LibraryDatabase, profile: string, uuid: ()
       type Row = Omit<Program, 'active' | 'reminder' | 'topics'> & { active: number, reminder: number }
       const programs = db.getAllSync<Row>(
         `SELECT id, name, active, reminder, weekdays, minute, weekly_goal AS weeklyGoal,
-                limit_kind AS limitKind, limit_value AS limitValue
+                limit_kind AS limitKind, limit_value AS limitValue, cards_per_session AS cardsPerSession
            FROM study_programs WHERE profile_id = ? ORDER BY created_at, rowid`, profile)
       const groups = new Map<string, ProgramTopic[]>()
       for (const { programId, ...topic } of db.getAllSync<ProgramTopic & { programId: string }>(
@@ -66,15 +71,16 @@ export function programRepository(db: LibraryDatabase, profile: string, uuid: ()
   function save(input: ProgramInput, existingId: string | null = null): string {
     return transaction(() => {
       const name = programName(input.name)
+      const { cardsPerSession = 20 } = input
       if (typeof input.active !== 'boolean' || typeof input.reminder !== 'boolean' ||
           !Array.isArray(input.topics) || !input.topics.length || input.topics.length > maxTopics ||
-          ![input.weekdays, input.minute, input.weeklyGoal, input.limitValue].every(Number.isInteger)) {
+          ![input.weekdays, input.minute, input.weeklyGoal, input.limitValue, cardsPerSession].every(Number.isInteger)) {
         throw new Error('Invalid program')
       }
       // SQLite checks the same ranges and profile-scoped references for saves and restores.
       const now = Date.now()
       const values = [name, Number(input.active), Number(input.reminder), input.weekdays, input.minute,
-        input.weeklyGoal, input.limitKind, input.limitValue, now]
+        input.weeklyGoal, input.limitKind, input.limitValue, cardsPerSession, now]
       const id = existingId ?? uuid()
       if (existingId === null) {
         const count = db.getFirstSync<{ n: number }>(
@@ -82,11 +88,11 @@ export function programRepository(db: LibraryDatabase, profile: string, uuid: ()
         if (!count || count.n >= maxPrograms) throw new Error('Program limit reached')
         db.runSync(`INSERT INTO study_programs
           (name, active, reminder, weekdays, minute, weekly_goal, limit_kind, limit_value,
-           updated_at, created_at, profile_id, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           cards_per_session, updated_at, created_at, profile_id, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           ...values, now, profile, id)
       } else {
         const result = db.runSync(`UPDATE study_programs SET name = ?, active = ?, reminder = ?,
-          weekdays = ?, minute = ?, weekly_goal = ?, limit_kind = ?, limit_value = ?, updated_at = ?
+          weekdays = ?, minute = ?, weekly_goal = ?, limit_kind = ?, limit_value = ?, cards_per_session = ?, updated_at = ?
           WHERE profile_id = ? AND id = ?`, ...values, profile, id)
         if (result.changes !== 1) throw new Error('Program unavailable')
         db.runSync('DELETE FROM program_topics WHERE profile_id = ? AND program_id = ?', profile, id)
