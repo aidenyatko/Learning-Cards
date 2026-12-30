@@ -2,6 +2,8 @@
 
 ## Current owner decisions and RC acceptance (30 December 2026)
 
+LC-006e Library correction keeps global card search in the Library. Opening a topic provides its own search over the term, answer and explanation of cards in that topic. Remove the Library Topic filter control. Clearing either search restores its corresponding list. The change leaves stored cards and progress unchanged.
+
 LC-006e preserves the approved RC design. In Settings, use a flexible spacer to keep the centered `by Aidenyatko` credit at the bottom above the tab bar when content fits. When content expands or available space shrinks, the spacer yields and the credit scrolls as the last item. Keep all controls and the credit reachable without overlap or clipping. Preserve the cold startup. Upgrade TEST build 2 in place with versionCode 3 and the same signing identity.
 
 [Product roadmap](product-roadmap.md) is authoritative for all deferred phases. Only V1 MVP corrections are authorized; stop after delivering the verified RC for owner approval. No V2 or later runtime implementation.

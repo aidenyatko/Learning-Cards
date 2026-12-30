@@ -10,7 +10,7 @@ import { Action, EmptyState, Page, useAppearance } from '../src/ui'
 
 
 type Row = Category & Topic
-type Picker = 'topic' | 'create' | 'move'
+type Picker = 'create' | 'move'
 
 export default function Library() {
   const provider = useContext(LibraryContext)
@@ -30,7 +30,6 @@ export default function Library() {
   const [name, setName] = useState('')
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
-  const [topic, setTopic] = useState<Row | null>(null)
   const [revision, refresh] = useState(0)
   const locked = useRef(false)
   const data = useMemo(() => {
@@ -40,13 +39,12 @@ export default function Library() {
     } catch { return null }
   }, [library, revision])
   const results = useMemo(() => {
-    if (!query.trim() && !topic) return null
-    try { return library.searchCards(query, topic?.id) } catch { return undefined }
-  }, [library, query, topic, revision])
+    if (!query.trim()) return null
+    try { return library.searchCards(query) } catch { return undefined }
+  }, [library, query, revision])
 
   function clear() {
     setQuery('')
-    setTopic(null)
   }
 
   function close() {
@@ -132,13 +130,11 @@ export default function Library() {
     return (
       <Page key="picker" title={picker === 'move' ? tr('Куда перенести') : tr('Выберите тему')}>
         <Link label={tr('Отмена')} press={() => setPicker(null)} />
-        {picker === 'topic' && <Link label={tr('Все темы')} press={() => { setTopic(null); setPicker(null) }} />}
         {picker === 'move' && menu?.parentId && <Link label={tr('Верхний уровень')} press={() => move(null)} />}
         {picker === 'move' && !menu?.parentId && !options.length && <Text style={secondary}>{tr('Нет доступных тем.')}</Text>}
         {options.map(row => <Link key={row.id} label={row.path} press={() => {
           if (picker === 'move') return move(row)
           if (picker === 'create') setNode({ topic: row, create: true })
-          else setTopic(row)
           setPicker(null)
         }} />)}
       </Page>
@@ -173,9 +169,8 @@ export default function Library() {
       ) : <>
         <TextInput accessibilityLabel={tr('Поиск карточек')} placeholder={tr('Поиск карточек')} placeholderTextColor={colors.secondary}
           value={query} onChangeText={setQuery} style={[input, { borderColor: colors.border, backgroundColor: colors.card }]} />
-        <Link label={topic ? tr('Тема ·') + ' ' + topic.path : tr('Тема ▾')} press={() => { Keyboard.dismiss(); setPicker('topic') }} />
         {results !== null ? <>
-          <Link label={tr('Сбросить поиск и тему')} press={clear} />
+          <Link label={tr('Сбросить поиск')} press={clear} />
           {!results ? <Text style={text}>{tr('Не удалось выполнить поиск.')}</Text> :
             !results.length && <Text style={secondary}>{tr('Карточки не найдены')}</Text>}
           {results?.map(card => {

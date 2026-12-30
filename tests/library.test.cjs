@@ -138,6 +138,20 @@ test('card writes roll back on UUID collisions and reject foreign or missing nod
   assert.equal(db.prepare('SELECT count(*) AS n FROM cards').get().n, 1)
 })
 
+test('LC006e scoped search matches only the opened topic and preserves stored cards', t => {
+  const { library: l } = setup(t)
+  const a = l.createCategory('A')
+  const b = l.createCategory('B')
+  const card = l.createCard(a.id, { ...flash, term: 'Unique term', answer: 'Unique answer', explanation: 'Unique explanation' })
+  const other = l.createCard(b.id, { ...flash, term: 'Unique term' })
+  for (const query of ['unique term', 'unique answer', 'unique explanation']) {
+    assert.deepEqual(l.searchCards(query, a.id).map(row => row.id), [card.id])
+  }
+  assert.deepEqual(l.searchCards('missing', a.id), [])
+  assert.deepEqual(l.searchCards('', a.id).map(row => row.id), [card.id])
+  assert.deepEqual(new Set(l.searchCards('unique term').map(row => row.id)), new Set([card.id, other.id]))
+})
+
 test('LC003 plain edits, literal search, tags and atomic cleanup', t => {
   const { library: l, db } = setup(t)
   const { id } = l.createCategory('root')

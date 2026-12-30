@@ -33,6 +33,7 @@ export function NodeCards({ library, node, topics, initial, create, exit }: {
   const { colors, tr } = useAppearance()
   const [mode, setMode] = useState<'list' | 'detail' | 'editor' | 'move'>(initial ? 'detail' : create ? 'editor' : 'list')
   const [card, setCard] = useState<Flashcard | null>(initial ?? null)
+  const [query, setQuery] = useState('')
   const back = useCallback(() => {
     Keyboard.dismiss()
     if ((mode === 'editor' || mode === 'move') && card) setMode('detail')
@@ -103,14 +104,19 @@ export function NodeCards({ library, node, topics, initial, create, exit }: {
   )
 
   let rows: Flashcard[] | null
-  try { rows = library.searchCards('', node.id) } catch { rows = null }
+  try { rows = library.searchCards(query, node.id) } catch { rows = null }
   return (
     <Page key="list" title={tr('Карточки')}>
       <Link label={tr('‹ К категориям')} press={back} />
       {path}
       {rows ? <>
+        <TextInput accessibilityLabel={tr('Поиск карточек')} placeholder={tr('Поиск карточек')}
+          placeholderTextColor={colors.secondary} value={query} onChangeText={setQuery}
+          style={{ color: colors.text, borderWidth: 1, borderColor: colors.border,
+            backgroundColor: colors.card, borderRadius: 12, minHeight: 48, padding: 12, fontSize: 16 }} />
+        {!!query && <Link label={tr('Сбросить поиск')} press={() => setQuery('')} />}
         <Action label={tr('Создать карточку')} onPress={() => setMode('editor')} />
-        {!rows.length && <Text style={secondary}>{tr('Карточек пока нет')}</Text>}
+        {!rows.length && <Text style={secondary}>{query.trim() ? tr('Карточки не найдены') : tr('Карточек пока нет')}</Text>}
         {rows.map(row => (
           <Pressable key={row.id} accessibilityRole="button" onPress={() => { setCard(row); setMode('detail') }} style={panel}>
             <Text numberOfLines={3} style={text}>{row.term}</Text>
