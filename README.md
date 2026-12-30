@@ -1,8 +1,10 @@
 # Learning Cards
 
+**Current status:** local V1 MVP RC corrections are being prepared; not a public release. All post-MVP functionality is deferred. See [product roadmap](docs/product-roadmap.md), [current requirements](docs/requirements.md) and [project status](docs/project-status.md). The installed MVP remains offline; future clients reuse the shared core. The permanent production signer is a separate approval; existing dedicated persistent TEST identity is required for RC updates. Historical diagnostic APK instructions below do not authorize changing the signer.
+
 Working title for a personal app for studying with flashcards and quizzes, preparing for interviews and reviewing material with FSRS. The Android MVP runs entirely offline with one local profile, SQLite, study programs, categories and subcategories, CSV, statistics and local reminders.
 
-**Selected architecture** uses React Native + Expo + TypeScript. A monorepo shares client logic with future web/desktop clients. A separate future backend will use FastAPI/PostgreSQL microservices. The MVP excludes backend development and network dependencies.
+**Selected architecture** uses React Native + Expo + TypeScript. A monorepo shares client logic with future web/desktop clients. A separate future client-independent microservice backend is planned; final stack and shared-domain service boundaries require owner approval. The MVP excludes backend development and network dependencies.
 
 - [MVP requirements](docs/requirements.md)
 - [Architecture](docs/architecture.md)
@@ -63,9 +65,14 @@ SQL from `packages/storage/migrations` as a local asset, checks TypeScript
 and runs theme selection and contrast tests offline. To run these checks without building an APK, use
 `docker build --target checked -f apps/mobile/Dockerfile .`.
 The Android build requires network access for Gradle dependencies, NDK and CMake.
-A temporary test key signs two APKs with bundled JS.
-Changing the key prevents updating the installed version. Before uninstalling
-an earlier package, remember that Android will also delete its data.
+For ARM64, run `docker compose run --rm --build -e LC_ABI=arm64-v8a mobile`.
+Both filenames below gain the suffix `-arm64-v8a` before `.apk`.
+The build uses a temporary key for both local APKs with bundled JS.
+For an RC, separately sign the non-debug build with the persistent TEST
+identity outside the build container and verify its certificate and APK hash.
+Keep credentials outside Git and logs. A different signer prevents an
+in-place update. Uninstalling deletes local data and requires explicit
+approval and a verified backup.
 
 | File in `artifacts/mobile/` | Package | Purpose |
 | --- | --- | --- |
@@ -75,9 +82,11 @@ an earlier package, remember that Android will also delete its data.
 Before export, checks verify signatures, package names, bundled JS, debugging mode,
 absence of INTERNET and disabled Android Auto Backup in both manifests.
 At startup the app opens `files/SQLite/learning-cards.db`,
-applies missing migrations and closes the connection after verification.
-Successful startup opens «Главная». The «Библиотека» and «Статистика» tabs
-show empty states. The «Назад» button returns to the previous tab.
+applies missing migrations and recovers unfinished study sessions on cold launch.
+The connection stays open until the database component unmounts or retries.
+Startup opens Home. Library, Statistics and Settings share the navigation
+bar. Back follows tab history. Labels follow the saved interface language
+or the device language (English, Ukrainian or Russian), with English as fallback.
 Choose light, dark or system theme in settings. The choice is stored
 on the device in `expo-sqlite/kv-store` and survives a restart.
 
