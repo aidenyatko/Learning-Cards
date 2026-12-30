@@ -21,16 +21,17 @@ export function useAppearance() {
   return value
 }
 
-export function Page({ title, children, bottomInset = false }: {
+export function Page({ title, children, bottomInset = false, fillViewport = false }: {
   title: string
   children: ReactNode
   bottomInset?: boolean
+  fillViewport?: boolean
 }) {
   const { colors } = useAppearance()
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.background }}>
       <SafeAreaView edges={bottomInset ? ['top', 'left', 'right', 'bottom'] : ['top', 'left', 'right']} style={{ flex: 1 }}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page, fillViewport && styles.fillViewport]}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
           {children}
         </ScrollView>
@@ -67,6 +68,7 @@ export function EmptyState({ icon, title, description, children }: {
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 20, maxWidth: 600, width: '100%', alignSelf: 'center' },
+  fillViewport: { flexGrow: 1 },
   title: { fontSize: 24, fontWeight: '700' },
   card: { padding: 16, paddingTop: 24, borderRadius: 12, gap: 12, borderWidth: 1 },
   badge: { alignSelf: 'center', padding: 16, borderRadius: 32, marginBottom: 4 },

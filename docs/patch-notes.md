@@ -1,5 +1,9 @@
 # Learning Cards for Android
 
+## 1.0.0 · TEST build 3 · 30 December 2026
+
+Planned for local review, verification pending. The author credit in Settings will sit above the tab bar when space allows and scroll with the page on smaller displays or with larger text.
+
 ## 1.0.0-rc.1 · Build 2 · 30 December 2026
 
 **Local ARM64 test candidate accepted for owner review.** This build has not been published.

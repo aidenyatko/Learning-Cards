@@ -6,7 +6,7 @@ import { Page, useAppearance } from '../src/ui'
 export default function Settings() {
   const { colors, tr, language, changeLanguage, preference, save, error } = useAppearance()
   return (
-    <Page title={tr('Настройки')}>
+    <Page title={tr('Настройки')} fillViewport>
       <View style={styles.section}>
         <Text accessibilityRole="header" style={[styles.heading, { color: colors.text }]}>{tr('Оформление')}</Text>
         <View accessibilityRole="radiogroup" accessibilityLabel={tr('Оформление')}
@@ -45,13 +45,16 @@ export default function Settings() {
         </View>
       </View>
       <Transfer />
-      <Text style={{ textAlign: 'center', fontSize: 14, color: colors.secondary }}>by Aidenyatko</Text>
+      <View style={styles.credit}>
+        <Text style={{ textAlign: 'center', fontSize: 14, color: colors.secondary }}>by Aidenyatko</Text>
+      </View>
     </Page>
   )
 }
 
 const styles = StyleSheet.create({
   section: { gap: 12 },
+  credit: { flexGrow: 1, justifyContent: 'flex-end' },
   heading: { fontSize: 18, fontWeight: '600' },
   group: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 56, padding: 16, gap: 12 },

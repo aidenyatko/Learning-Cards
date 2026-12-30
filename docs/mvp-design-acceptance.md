@@ -1,6 +1,8 @@
 # MVP approved visual reference and UI/UX acceptance gate
 
 ## Current MVP visual and localization acceptance
+
+LC-006e Settings regression: capture the short page with the credit above the tab bar. Reduce available height or enlarge the system font until scrolling is required. Scroll to the end and back. Confirm the credit follows the final control, moves with content and clears navigation and safe areas. Check taps, text wrapping, alignment and contrast across both themes and EN/UK/RU. Record viewport, font scale and screenshots. Restore device settings after testing.
 In both light/dark modes and EN/UK/RU, verify cold splash composition (logo, app name, exact `by Aidenyatko`), approximately 1.5-second minimum display and no delay on ordinary resume. Credit also appears only at the bottom of Settings/about, never on the study summary or other screens. Use the approved MVP style and provisional branding; V3 glassmorphism is deferred. Verify locale follows supported device language or English fallback at first launch, persistent manual switch, all labels/help/error/accessibility localization and unchanged stored content. Verify distinct dropdown labels/chevrons in the Start session modal, no tags in UI/search, and visible offline import example/help. Do not claim a visual pass without the actual Android screenshots.
 
 On 28.12.2026 the owner approved the Apple / Notion Minimal mockup as the MVP reference. Never substitute another style without approval. Reserve more expressive visual polish for [V2](v2-visual-polish.md).

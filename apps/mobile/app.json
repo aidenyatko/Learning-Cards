@@ -7,7 +7,7 @@
     "plugins": ["expo-router"],
     "android": {
       "package": "com.learningcards.mobile",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.INTERNET",
