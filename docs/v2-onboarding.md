@@ -1,5 +1,7 @@
 # Learning Cards V2 — interactive onboarding by screen
 
+Deferred V2.0 scope; see [product roadmap](product-roadmap.md). The MVP only requires the documented offline help and acceptance criteria. No V2 implementation now.
+
 **Owner decision of 28.12.2026.** V2 only. Neither the MVP nor current LC-004 scope changes. Help new users learn essential actions without showing every feature at once.
 
 ## Behavior

@@ -1,5 +1,7 @@
 # Learning Cards V2 — per-card question bank
 
+Deferred V2.0 scope. The current release authority is [product roadmap](product-roadmap.md). V2 also includes expanded study plans, media attachments, flip/swipe, search debounce and guided walkthrough; extensive visual design belongs to V3. No V2 implementation now.
+
 Owner decision of 27.12.2026, 21:22 (Kyiv). Owner clarification on 28.12.2026 at 11:49 Kyiv time. **All multiple-choice tests (even a single question) and Markdown/code highlighting belong exclusively to V2**. Account for model extensibility, review history and CSV now. Avoid question bank UI, extra functionality and schema changes unless essential for the MVP.
 
 ## Confirmed behavior

@@ -1,5 +1,8 @@
 # Learning Cards — rules for Codex
 
+## Active scope (30 December 2026)
+Read [docs/product-roadmap.md](docs/product-roadmap.md) and the current owner-decision section of [docs/requirements.md](docs/requirements.md) before any implementation. The previous instruction to continue V2 is superseded: complete only V1 LC-006d corrections, verify persistent test identity, localization, branded startup, tag-free export, data durability, full independent six-role acceptance, then deliver an ARM64 RC and stop for owner approval. No later runtime scope, master/main merge, push, publication or signer change. Maintain English docs, Docker-only, quota thresholds, GitFlow, versioned public PM patch notes and private per-task Engineering Notes files outside Git; do not paste private notes into chat. Preserve staged/dirty work and all historical evidence.
+
 - [docs/requirements.md](docs/requirements.md), section “Development process with six independent subagents”, defines requirements and the mandatory process. Read it and the architectural decisions in [docs/decisions.md](docs/decisions.md) before starting.
 - Follow [docs/architecture.md](docs/architecture.md). Keep the MVP fully offline with no backend, API calls, authentication, cloud sync, external resources or INTERNET permission in the release APK. Use on-device SQLite and TypeScript FSRS without a server process. Choose compatible SDK and Hermes versions. Test the actual APK in airplane mode.
 - Maintain a client monorepo with shared domain packages, storage contracts and reusable UI for Android/web/desktop. Future FastAPI/PostgreSQL microservices belong in a separate repository and phase. Do not create or deploy them without instructions. Never duplicate business logic or simulate microservices in Android.
@@ -26,7 +29,7 @@ Use installed official Codex Security workflows as applicable. Use threat-model 
 
 ## Mandatory MVP visual gate (28.12.2026)
 
-Before every UI task PM and UI/UX Designer read [docs/mvp-design-acceptance.md](docs/mvp-design-acceptance.md) and the approved mockup, and verify geometry, spacing, axes, sizes, fonts, adaptability and both themes against real Android screenshots. The Designer records an independent verdict. PM cannot accept UI with FAIL/BLOCKED. Reserve more expressive design for V2 and preserve the agreed MVP style.
+Before every UI task PM and UI/UX Designer read [docs/mvp-design-acceptance.md](docs/mvp-design-acceptance.md) and the approved mockup, and verify geometry, spacing, axes, sizes, fonts, adaptability and both themes against real Android screenshots. The Designer records an independent verdict. PM cannot accept UI with FAIL/BLOCKED. Reserve more expressive design for V3 and preserve the agreed MVP style.
 
 
 ## Current MVP scope reduction (28.12.2026, 11:49 Kyiv)
@@ -49,6 +52,8 @@ Under the owner's decision of 29.12.2026 at 03:45 Kyiv time, independently commi
 
 ## Owner decisions — 29 December 2026, 04:09–04:12 Kyiv
 
-- Complete LC-007, then LC-006 and the agreed MVP acceptance gates. Do not stop merely because the MVP is ready. When accepted and the dev tree is clean, create the local `release/v1.0.0` branch at the exact accepted MVP SHA, marked **MVP Release Candidate (RC)**. No final release tag, remote push, or merge to main/master without explicit owner approval. Keep this release branch free of V2 changes. Continue accepted V2 roadmap tasks from dev using feature branches and the established role gates, until the configured quota checkpoint or an actual blocker.
+- Complete LC-007, then LC-006 and the agreed MVP acceptance gates. Stop after the fully verified MVP RC is delivered for owner approval. When accepted and the dev tree is clean, create the local `release/v1.0.0` branch at the exact accepted MVP SHA, marked **MVP Release Candidate (RC)**. No final release tag, remote push, or merge to main/master without explicit owner approval. Keep this release branch free of V2 changes. V2 and later development are deferred pending explicit new owner authorization.
 - English is the required language of project technical documentation (README, AGENTS, docs, status/development journals, code comments and future technical records). Translate existing Russian technical content accurately, preserving facts, dates, IDs, SHAs, links, test outcomes, commands, examples and structure. Use a scoped documentation commit and normal review before final MVP RC acceptance; if quota is reached, checkpoint and resume. Do not rewrite commit history, translate UI localization strings, change fixture data, or redesign the approved MVP.
 - The newly installed role skills are described in the global AGENTS.md; select applicable skills without duplicating work. Maintain the six independent roles, Docker-only development, local dev integration approval and both quota reserves.
+
+- Owner addendum 30 Dec 2026 02:43 Kyiv: LC-006d MVP requires a restrained `by Aidenyatko` credit on the cold startup and at the bottom of Settings, or the equivalent settings/about area, following RePixel; no credit on other screens. Use the existing persistent dedicated test signing identity; production signing later requires approval. Read the new MVP owner addendum in docs/requirements.md before final acceptance and RC signing. V2 stays on hold.

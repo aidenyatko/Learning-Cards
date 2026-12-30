@@ -1,5 +1,8 @@
 # Decisions and open questions
 
+## Current decisions superseding historical initial scope
+[Product roadmap](product-roadmap.md) is the agreed release order and scope. V1-only work; no multiple-choice/test bank or tags in MVP interface/export, durable local data and test signing, EN/UK/RU UI, splash and Settings credit only. Six independent roles plus coordinator (not five). Client-independent future backend, separate clients/admin, V4 monetization and V8 AI. All later milestones require approval. Prior 23 December entries are historical and do not override these decisions.
+
 ## Confirmed by the owner (23.12.2026)
 - Android, React Native/TypeScript, one local profile and fully offline operation. Use local SQLite. Reserve PostgreSQL and FastAPI for the future online version. Exclude backend, authentication, network APIs and synchronization from the MVP.
 - Use two repositories, a client monorepo for Android and later web and desktop, and a separate microservice backend. Reuse the shared TypeScript core, storage contracts and compatible UI components. MVP modules run locally without separate servers.

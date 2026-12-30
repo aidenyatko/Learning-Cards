@@ -1,5 +1,8 @@
 # Architecture — Learning Cards
 
+## Current architecture authority
+See [product roadmap](product-roadmap.md) for final release order and cross-platform contract. The offline V1 uses SQLite, TypeScript domain/FSRS, three interface locales, no auth/backend/network. Later clients reuse existing domain code where feasible with runtime adapters; backend is client-independent and microservice boundaries and stack remain design decisions. Later web is installable PWA, Telegram and wearables separately versioned, with iOS/watchOS readiness and compatible shared APIs. Keep local-first data, idempotent review outbox, durable sync at cold entry and Finish/reconnect, version migrations and conformance fixtures. No backend or client code beyond V1 now.
+
 **Decision of 23.12.2026. Architecture agreed, coding has not begun.**
 
 ## Target device and phases
@@ -32,7 +35,7 @@ Separate domain/application/persistence/presentation. Depend on contracts withou
 ## Logical data model (no DDL)
 - profiles holds one local UUID profile without credentials.
 - categories includes id, profile_id, parent_id (nullable) and name. Prevent cycles and duplicate names under one parent. Support arbitrary schema depth with category/subcategory UI in the MVP.
-- cards includes id, profile_id, category_id, type, term/question, answer, explanation and tags/tag relationships.
+- cards includes id, profile_id, category_id, type, term/question, answer, explanation and legacy tags/tag relationships retained only for non-destructive storage/backup compatibility. No MVP tag UI, search or CSV export.
 - answer_options includes card_id, option and correctness flag. Prevent duplicates and require exactly one correct answer per quiz question.
 - review_states includes profile_id, card_id, due_at, FSRS state, parameters and version. Keep one state per card per profile.
 - review_history includes id, card_id, profile, time, rating, mode and version. Free practice leaves FSRS unchanged.
@@ -40,11 +43,11 @@ Separate domain/application/persistence/presentation. Depend on contracts withou
 - backups uses a versioned portable file format independent of SQLite. Restore atomically after validating data.
 
 ## Future platforms
-Desktop will use the same core with a SQLite adapter, web the same core with local browser storage (choose the specific adapter separately). Share interfaces and contract tests. Reuse UI components where platform UX is preserved. Future online microservices must retain local mode. Design authentication, sync conflict resolution and server schema migrations in a separate phase.
+The web/PWA uses the shared domain core and browser storage adapter; installable desktop-like PWA, not a separate native desktop executable. Mobile iOS, Wear OS, watchOS, Telegram and browser extension need separate presentation/integration adapters where required, shared client-agnostic API and domain conformance tests. Reuse source code rather than duplicate rules when feasible. Future online microservices retain local mode and design account isolation, authentication, sync conflict handling and schema migration separately. Reconcile TypeScript shared-domain services with prior FastAPI/PostgreSQL proposal before implementation.
 
 ## Verification
 During development run targeted unit and integration tests, plus manual and Maestro UI checks for affected scenarios. Before release run full regression, build the APK and verify airplane mode, absence of INTERNET permission, persistence/import/restore, program scheduling and FSRS persistence. Record separate results from six roles as described in AGENTS.md.
 
-## V3 optional AI service
+## V8 optional AI service (deferred)
 
-V1/V2 preserve the offline contract and local FSRS. In V3 an optional FastAPI service uses LLMProvider (local Ollama + mock, optional hosted providers later) independently of UI/card schema/review state. AI drafts and grading require user confirmation. A phone/emulator may access a local dev endpoint on the user's PC without API fees. See [v3-ai-learning.md](v3-ai-learning.md) for features, CSV compatibility, tests and privacy/security. Exclude this from MVP implementation.
+V1/V2 preserve the offline contract and local FSRS. In V8 an optional AI service (FastAPI proposed) uses LLMProvider (local Ollama + mock, optional hosted providers later) independently of UI/card schema/review state. AI drafts and grading require user confirmation. A phone/emulator may access a local dev endpoint on the user's PC without API fees. See [v3-ai-learning.md](v3-ai-learning.md) for features, CSV compatibility, tests and privacy/security. Exclude this from MVP implementation.

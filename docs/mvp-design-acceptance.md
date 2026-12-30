@@ -1,5 +1,8 @@
 # MVP approved visual reference and UI/UX acceptance gate
 
+## Current MVP visual and localization acceptance
+In both light/dark modes and EN/UK/RU, verify cold splash composition (logo, app name, exact `by Aidenyatko`), approximately 1.5-second minimum display and no delay on ordinary resume. Credit also appears only at the bottom of Settings/about, never on the study summary or other screens. Use the approved MVP style and provisional branding; V3 glassmorphism is deferred. Verify locale follows supported device language or English fallback at first launch, persistent manual switch, all labels/help/error/accessibility localization and unchanged stored content. Verify distinct dropdown labels/chevrons in the Start session modal, no tags in UI/search, and visible offline import example/help. Do not claim a visual pass without the actual Android screenshots.
+
 On 28.12.2026 the owner approved the Apple / Notion Minimal mockup as the MVP reference. Never substitute another style without approval. Reserve more expressive visual polish for [V2](v2-visual-polish.md).
 
 **Original** [approved mockup (Главная, Библиотека, Повторение)](design-reference/mvp-apple-notion.png).
@@ -16,3 +19,5 @@ PM includes this checklist in every UI task's acceptance criteria. The Designer 
 - Avoid requiring pixel-perfect reproduction of the illustration. Prioritize the agreed composition, measurable geometry, accessibility and actual MVP functionality.
 
 The Designer sends PM and Programmer a short report per screen with screenshot/device size, reference comparison, specific issue (coordinates and measured versus expected spacing where possible), severity, proposed fix and PASS/FAIL/BLOCKED/N/A. The Programmer makes fixes and the Designer independently rechecks changed screens. PM rejects UI tasks with FAIL or BLOCKED and never reports PASS for an unperformed check.
+
+- Owner addendum 30 December 2026: verify the exact understated `by Aidenyatko` credit on cold launch and at the bottom of Settings (or the equivalent settings/about area), in the RePixel style. Confirm absence on all other screens, consistent geometry, contrast, safe areas and no interference with controls in light/dark and compact layouts.
