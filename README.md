@@ -1,6 +1,6 @@
 # Learning Cards
 
-**MVP v1.0.0 — owner-approved portfolio release.** [Download the verified Android ARM64 APK](https://github.com/aidenyatko/Learning-Cards/releases/latest). The distributed APK is the accepted build 3 (`1.0.0-rc.1`), signed with the dedicated persistent test certificate. No store publication or production signing is claimed. All post-MVP functionality is deferred.
+**MVP v1.0.0 — owner-approved portfolio release.** [Download the verified Android ARM64 APK](https://github.com/aidenyatko/Learning-Cards/releases/download/v1.0.0/Learning-Cards-MVP.apk). The distributed APK is the accepted build 3 (`1.0.0-rc.1`), signed with the dedicated persistent test certificate. No store publication or production signing is claimed. All post-MVP functionality is deferred.
 ## License
 
 Original project code and documentation are source-available under [PolyForm Noncommercial 1.0.0](LICENSE). Preserve the attribution in [NOTICE](NOTICE). Third-party materials keep their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.txt). Commercial use outside permitted purposes requires separate written authorization. This is not an OSI-approved open-source license.
