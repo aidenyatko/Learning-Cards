@@ -93,7 +93,7 @@ export default function Library() {
   const panel = { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 16 }
   const input = { ...text, borderWidth: 1, borderColor: colors.primary, borderRadius: 12, minHeight: 48, padding: 12 }
   if (!data) return (
-    <Page title={tr('Библиотека')}>
+    <Page title={tr('Библиотека')} branded>
       <Text style={text}>{tr('Не удалось загрузить библиотеку.')}</Text>
       <Action label={tr('Повторить')} onPress={close} />
     </Page>

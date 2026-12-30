@@ -2,15 +2,15 @@
   "expo": {
     "name": "SovaDeck",
     "slug": "learning-cards",
-    "version": "1.0.1-rc.1",
+    "version": "1.0.1-rc.2",
     "icon": "./assets/sovadeck-logo.png",
     "userInterfaceStyle": "automatic",
     "plugins": ["expo-router"],
     "android": {
       "package": "com.learningcards.mobile",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/sovadeck-logo.png",
+        "foregroundImage": "./assets/sovadeck-launcher.png",
         "backgroundColor": "#070D37"
       },
       "allowBackup": false,

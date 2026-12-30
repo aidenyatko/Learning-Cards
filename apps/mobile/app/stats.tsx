@@ -26,7 +26,7 @@ export default function Statistics() {
   const copy = [styles.copy, { color: colors.secondary }]
   const card = [styles.card, { backgroundColor: colors.card, borderColor: colors.border }]
   if (!data?.attempts) return (
-    <Page title={tr('Статистика')}>
+    <Page title={tr('Статистика')} branded>
       {data === null ? <EmptyState icon="stats" title={tr('Не удалось загрузить статистику')}
         description={tr('Повторите попытку.')}>
         <Action label={tr('Обновить')} onPress={refresh} />
@@ -38,7 +38,7 @@ export default function Statistics() {
   const last = data.days[27]
   const active = data.days.filter(day => day.attempts > 0)
   return (
-    <Page title={tr('Статистика')}>
+    <Page title={tr('Статистика')} branded>
       <View style={card}>
         <Text accessibilityRole="header" style={heading}>{tr('За всё время')}</Text>
         <Text style={copy}>{tr('Изучено карточек ·')} {data.learned}</Text>

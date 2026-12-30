@@ -113,14 +113,14 @@ export default function Home() {
     configure(false)
   }
 
-  if (!data) return <Page title={tr('Главная')}>{!!message && <>
+  if (!data) return <Page title={tr('Главная')} branded>{!!message && <>
     <Text style={{ color: colors.text, fontSize: 16 }}>{message}</Text>
     <Action label={tr('Попробовать снова')} onPress={() => refresh()} />
   </>}</Page>
   const programs = <Programs library={library} topics={data.topics} pending={!!data.pending}
     refresh={() => refresh()} start={start} />
   if (data.total) return (
-    <Page title={tr('Главная')}>
+    <Page title={tr('Главная')} branded>
       <Text style={{ color: colors.text, fontSize: 20, fontWeight: '600' }}>{tr('Сегодня')}</Text>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {([[tr('К повторению'), data.due], [tr('Новых'), data.unseen], [tr('Ошибок'), data.mistakes]] as const)
@@ -180,7 +180,7 @@ export default function Home() {
     </Page>
   )
   return (
-    <Page title={tr('Главная')}>
+    <Page title={tr('Главная')} branded>
       <EmptyState icon="cards" title={tr('Начните с первой карточки')}
         description={tr('В библиотеке будут храниться ваши карточки и темы для повторения.')}>
         <Action label={tr('Открыть библиотеку')} onPress={() => router.navigate('/library')} />

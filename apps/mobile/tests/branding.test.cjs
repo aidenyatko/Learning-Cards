@@ -2,22 +2,42 @@ const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 const { test } = require('node:test')
+const { PNG } = require('pngjs')
 const config = require('../app.json').expo
 
-test('SovaDeck branding uses the approved asset and preserves upgrade identity', () => {
+test('SovaDeck uses the same approved artwork in a padded Android launcher icon', () => {
   assert.equal(config.name, 'SovaDeck')
   assert.equal(config.android.package, 'com.learningcards.mobile')
-  assert.equal(config.android.versionCode, 4)
+  assert.equal(config.android.versionCode, 5)
   assert.equal(config.android.allowBackup, false)
   assert.ok(config.android.blockedPermissions.includes('android.permission.INTERNET'))
-  assert.equal(config.icon, config.android.adaptiveIcon.foregroundImage)
-  const icon = readFileSync(join(__dirname, '..', config.icon))
-  assert.equal(icon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
-  assert.equal(icon.readUInt32BE(16), icon.readUInt32BE(20))
-  for (const file of ['_layout.tsx', 'settings.tsx']) {
-    const source = readFileSync(join(__dirname, '../app', file), 'utf8')
-    assert.match(source, /<BrandLogo size=/)
-    assert.match(source, /\{appName\}/)
-    assert.match(source, /by Aidenyatko/)
+  const original = PNG.sync.read(readFileSync(join(__dirname, '..', config.icon)))
+  const foreground = PNG.sync.read(readFileSync(join(__dirname, '..', config.android.adaptiveIcon.foregroundImage)))
+  assert.equal(original.width, original.height)
+  assert.equal(foreground.width, foreground.height)
+  assert.ok(foreground.width > original.width)
+  const offset = Math.floor((foreground.width - original.width) / 2)
+  assert.equal(foreground.data[3], 0)
+  for (let row = 0; row < original.height; row++) {
+    const from = row * original.width * 4
+    const to = ((row + offset) * foreground.width + offset) * 4
+    assert.ok(original.data.subarray(from, from + original.width * 4).equals(
+      foreground.data.subarray(to, to + original.width * 4)))
   }
+})
+
+test('Startup and primary screen headers use the brand, not the Settings footer', () => {
+  const source = readFileSync(join(__dirname, '../app/_layout.tsx'), 'utf8')
+  assert.match(source, /<BrandLogo size=/)
+  assert.match(source, /\{appName\}/)
+  assert.match(source, /by Aidenyatko/)
+  const ui = readFileSync(join(__dirname, '../src/ui.tsx'), 'utf8')
+  assert.match(ui, /branded && <BrandLogo size=/)
+  for (const file of ['index', 'library', 'stats', 'settings']) {
+    const page = readFileSync(join(__dirname, '../app', file + '.tsx'), 'utf8')
+    assert.match(page, /<Page title=\{tr\(.+?\)\} branded/)
+  }
+  const settings = readFileSync(join(__dirname, '../app/settings.tsx'), 'utf8')
+  assert.doesNotMatch(settings, /<BrandLogo/)
+  assert.match(settings, /by Aidenyatko/)
 })
