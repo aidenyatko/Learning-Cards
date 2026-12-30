@@ -2,7 +2,9 @@
 
 ## 1.0.0 · TEST build 3 · 30 December 2026
 
-Planned for local review, verification pending. The author credit in Settings will sit above the tab bar when space allows and scroll with the page on smaller displays or with larger text.
+Signed ARM64 build for local review. Library still searches all cards. Open a topic to search its terms, answers and explanations directly. The separate Topic filter button has been removed. The Settings credit sits above the tab bar when space allows and scrolls with the page when needed.
+
+Targeted Android checks passed, including data retention during the update. Compact layouts and enlarged text remain unverified. Security review and full regression were waived for this test build.
 
 ## 1.0.0-rc.1 · Build 2 · 30 December 2026
 
