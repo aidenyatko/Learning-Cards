@@ -5,6 +5,12 @@ import type { LibraryDatabase } from './library.ts'
 const columns = ['category_path', 'type', 'term', 'answer', 'wrong_1', 'wrong_2', 'wrong_3']
 const optional = ['explanation', 'tags']
 const header = [...columns, ...optional]
+export const flashcardExample = [
+  [...columns, 'explanation'].join(','),
+  'Программирование > Базы данных,flashcard,Что такое транзакция?,"Группа операций, выполняемая как единое целое.",,,,Пример — перевод между счетами.',
+  'Программирование > Базы данных,flashcard,Что означает commit?,Фиксация изменений в транзакции.,,,,',
+  ''
+].join('\r\n')
 // Escaped exports carry an explicit format marker so arbitrary input apostrophes survive.
 const marker = 'lc_escaped_v1'
 // biome-ignore lint/suspicious/noControlCharactersInRegex: spreadsheets may trim leading controls before formulas.

@@ -5,6 +5,23 @@ const { DatabaseSync } = require('node:sqlite')
 const { test } = require('node:test')
 const { openLibrary } = require('../packages/storage/src/library.ts')
 const { migrate } = require('../packages/storage/src/migrate.ts')
+const { flashcardExample } = require('../packages/storage/src/csv.ts')
+
+test('offline example imports only on confirmation and round-trips as plain flashcards', t => {
+  const { library } = setup(t)
+  assert.equal(typeof flashcardExample, 'string')
+  assert.doesNotMatch(flashcardExample, /tags|multiple_choice/i)
+  const preview = library.csv.preview(flashcardExample)
+  assert.deepEqual(library.listCategories(), [])
+  assert.equal(preview.cards, 2)
+  assert.deepEqual(preview.issues, [])
+  preview.confirm()
+  const other = setup(t).library
+  other.csv.preview(library.csv.exportFile()).confirm()
+  assert.equal(other.searchCards('транзакция').length, 1)
+  assert.equal(other.searchCards('commit').length, 1)
+  assert.deepEqual(other.searchCards().map(card => card.tags), [[], []])
+})
 
 function setup(t) {
   const db = new DatabaseSync(':memory:')

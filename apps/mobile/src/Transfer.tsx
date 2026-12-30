@@ -1,4 +1,5 @@
 import type { openLibrary } from '@learning-cards/storage/src/library'
+import { flashcardExample } from '@learning-cards/storage/src/csv'
 import { requireNativeModule } from 'expo'
 import { useContext, useRef, useState } from 'react'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
@@ -35,20 +36,25 @@ export function Transfer() {
     if (changed.current) reload()
   }
 
-  async function transfer(csv: boolean, save: boolean) {
+  async function transfer(kind: 'csv' | 'backup' | 'example', action: 'save' | 'open') {
     if (!library || locked.current) return
     locked.current = true
     setBusy(true)
     notify('')
     try {
       const files = requireNativeModule<Picker>('LocalFiles')
-      const source = csv ? library.csv : library.backup
-      const result = await files.pick(csv, save ? source.exportFile() : null)
+      if (kind === 'example') {
+        const result = await files.pick(true, flashcardExample)
+        notify(result === null ? 'Сохранение отменено.' : 'Пример CSV сохранён.')
+        return
+      }
+      const source = library[kind]
+      const result = await files.pick(kind === 'csv', action === 'save' ? source.exportFile() : null)
       if (result === null) return
-      if (save) notify('Файл сохранён.')
+      if (action === 'save') notify('Файл сохранён.')
       else setPreview(source.preview(result))
     } catch {
-      notify(save ? 'Не удалось сохранить файл. Проверьте место и повторите попытку.' :
+      notify(action === 'save' ? 'Не удалось сохранить файл. Проверьте место и повторите попытку.' :
         'Не удалось открыть файл. Проверьте формат, размер и доступ.')
     } finally {
       locked.current = false
@@ -113,14 +119,21 @@ export function Transfer() {
                 <View style={card}>
                   <Text style={heading}>Карточки CSV</Text>
                   <Text style={text}>Вопросы и ответы без истории повторений. Дубликаты пропускаются.</Text>
-                  <Action label="Импортировать CSV" onPress={() => transfer(true, false)} />
-                  <Action label="Экспортировать CSV" onPress={() => transfer(true, true)} />
+                  <Text style={text}>Скачайте пример. Замените тему (category_path), вопрос (term) и ответ (answer). Оставьте flashcard и пустые столбцы wrong_1–3. Сохраните CSV в UTF-8 с разделителем «запятая».</Text>
+                  <Pressable accessibilityRole="button" onPress={() => transfer('example', 'save')}
+                    style={{ borderWidth: 1, borderColor: colors.primary, borderRadius: 12, padding: 12,
+                      minHeight: 48, justifyContent: 'center' }}>
+                    <Text style={[text, { color: colors.primary, textAlign: 'center', fontWeight: '600' }]}>Скачать пример CSV</Text>
+                  </Pressable>
+                  <Text style={text}>Выберите файл, проверьте результат и подтвердите импорт.</Text>
+                  <Action label="Импортировать CSV" onPress={() => transfer('csv', 'open')} />
+                  <Action label="Экспортировать CSV" onPress={() => transfer('csv', 'save')} />
                 </View>
                 <View style={card}>
                   <Text style={heading}>Резервная копия</Text>
                   <Text style={text}>Темы, карточки, история и прогресс занятий в одном файле JSON.</Text>
-                  <Action label="Создать копию" onPress={() => transfer(false, true)} />
-                  <Action label="Восстановить из копии" onPress={() => transfer(false, false)} />
+                  <Action label="Создать копию" onPress={() => transfer('backup', 'save')} />
+                  <Action label="Восстановить из копии" onPress={() => transfer('backup', 'open')} />
                 </View>
                 <Text style={[text, { color: colors.secondary }]}>UTF-8, до 4 МБ. Файлы не зашифрованы. Выбирайте локальную папку на устройстве.</Text>
               </>}
