@@ -1,10 +1,14 @@
 # Learning Cards — project status
 
-## LC-006d in progress, 30 December 2026, 02:20 Kyiv
+## LC-006d accepted for local MVP RC, 30 December 2026, 02:44 Kyiv
 
-LC-001 through LC-008 are accepted. The previous journal checkpoint was committed and integrated. The coordinator created fix/lc-006d-mvp from clean dev at 1c6ad427aea766e59408548098879f4b46e33a23. Preserve the original release/v1.0.0 at 4727c04340e98ebffcb929d43c2f27b384f2dbbd and separate roadmap at 77fb53f. Only MVP corrections and the revised offline ARM64 candidate are authorized. V2 is on hold.
+PM accepts fix/lc-006d-mvp at e80eb4984d704fa82b4c6a66d9d5264f577f62ee for the revised local candidate. LC-001 through LC-008 remain accepted. Only tests and documentation changed after the ea0cf11 emulator build. Reviewer approved, Docker checks passed 57/57, lint exited 0 and Pentester passed local RC security. No managed scan or external CVE feed.
 
-Planning commit 2d55560 records the initial scope. Recovery and weekly program progress landed in 6862d8c after Docker package typecheck and 27/27 targeted tests passed. Each committed program answer counts immediately, including repeats and Again. The weekly target is frequency × cards per session, with a separate default of 20 cards for timed programs. Tag removal (01f9348), the offline CSV sample (cce63da), Home and finish controls (ea0cf11) and migration coverage (a3b181d) are committed. Scoped security passed through cce63da. Next, verify the revised requirements, remaining changes and actual APK. QA confirmed emulator-5560 is ready in airplane mode. Independent acceptance and RC checks remain pending. At branch creation 98% remained over five hours and 46% weekly.
+QA PASS on the isolated offline x86 emulator. CSV cancel/save and 2/2 import, setup, practice, background return, zero and partial exits, repeated Again and cold recovery passed. Statistics showed 0 Good and 3 Again. Topic study with back/resume, Good and finish at 1/2 left program progress at 2/140. Display restored. Week rollover and legacy tag/backup compatibility have automated coverage only. Designer PASS for compact light at 130% and regular dark, including setup, study, program progress and CSV. Library and editor reviewed in both themes. No independent TalkBack or keyboard verification.
+
+ARM64 runtime remains untested. The temporary-key APK at artifacts/lc006d-arm64/learning-cards-release.apk retains version 0.0.0 code 1. SHA-256 864002A1C513F874B49CDA594027F984A211DDB6C83910176095341DF1555571. This is a local candidate only.
+
+Early checkpoint with 18% remaining over five hours (reset 2026-12-30T04:59:37Z) and 34% weekly (reset 2027-01-05T01:46:58Z). Only the two journals remain uncommitted. Local dev is seven commits behind with no divergence. Next, commit the journals, verify a clean tree and ancestry, then fast-forward local dev only. Preserve release/v1.0.0 and the roadmap branch. No V2, release tag or publication.
 
 ## LC-008 accepted, 29 December 2026
 
