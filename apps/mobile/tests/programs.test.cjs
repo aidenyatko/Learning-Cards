@@ -2,6 +2,12 @@ const assert = require('node:assert/strict')
 const { test } = require('node:test')
 const { parseTime, clockTime, secondsLeft } = require('../src/programTime.ts')
 
+test('finish reports exactly the committed answer count, including none', () => {
+  const { finishMessage } = require('../src/programTime.ts')
+  assert.equal(finishMessage({ completed: 15, total: 20 }), 'Отвечено 15 из 20')
+  assert.equal(finishMessage({ completed: 0, total: 5 }), 'Отвечено 0 из 5')
+})
+
 test('only active local opt-ins schedule alarms and resolve taps', () => {
   const { reminderPlan, resolveTap } = require('../src/reminderPlan.ts')
   const rows = [

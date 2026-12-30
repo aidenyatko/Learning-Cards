@@ -1,12 +1,14 @@
 import type { Mode, Question, StudyOptions, StudySummary } from '@learning-cards/storage/src/study'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useContext, useState } from 'react'
-import { Text, View } from 'react-native'
+import { Alert, Modal, Pressable, Text, View } from 'react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { Icon } from '../src/icons'
 import { LibraryContext } from '../src/library'
 import { Link } from '../src/NodeCards'
 import { Study } from '../src/Study'
 import { Programs } from '../src/Programs'
-import { completionMessage } from '../src/programTime'
+import { completionMessage, finishMessage } from '../src/programTime'
 import { flatten } from '../src/topics'
 import { Action, EmptyState, Page, useAppearance } from '../src/ui'
 
@@ -19,6 +21,40 @@ const modes: Record<Mode, string> = {
 const defaults: StudyOptions = { mode: 'scheduled', limit: 20, categoryId: null }
 type Dashboard = StudySummary & { pending: Question | null; topics: ReturnType<typeof flatten> }
 
+type Setting = 'categoryId' | 'mode' | 'limit'
+type Choice = { value: string | number | null, label: string }
+
+function Selector({ title, choices, value, expanded, toggle, choose }: {
+  title: string, choices: Choice[], value: Choice['value'], expanded: boolean,
+  toggle: () => void, choose: (value: Choice['value']) => void
+}) {
+  const { colors } = useAppearance()
+  const current = choices.find(item => item.value === value)?.label
+  return <View style={{ gap: 8 }}>
+    <Text style={{ fontSize: 16, fontWeight: '600', color: colors.text }}>{title}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityValue={{ text: current }}
+      accessibilityState={{ expanded }} onPress={toggle}
+      style={{ minHeight: 48, padding: 12, borderRadius: 12, borderWidth: 1, backgroundColor: colors.card,
+        borderColor: expanded ? colors.primary : colors.border, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Text style={{ flex: 1, fontSize: 16, color: colors.text }}>{current}</Text>
+      <View style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}>
+        <Icon name="down" color={colors.secondary} />
+      </View>
+    </Pressable>
+    {expanded && choices.map(item => {
+      const selected = value === item.value
+      return <Pressable key={String(item.value)} accessibilityRole="button" accessibilityState={{ selected }}
+        onPress={() => choose(item.value)}
+        style={{ minHeight: 48, justifyContent: 'center', padding: 12, borderRadius: 12,
+          backgroundColor: selected ? colors.tint : colors.card }}>
+        <Text style={{ color: selected ? colors.primary : colors.text, fontSize: 16 }}>
+          {selected ? '✓ ' : ''}{item.label}
+        </Text>
+      </Pressable>
+    })}
+  </View>
+}
+
 export default function Home() {
   const router = useRouter()
   const provider = useContext(LibraryContext)
@@ -29,7 +65,8 @@ export default function Home() {
   const [question, setQuestion] = useState<Question | null>(null)
   const [message, setMessage] = useState('')
   const [options, setOptions] = useState(defaults)
-  const [picker, setPicker] = useState<keyof StudyOptions | null>(null)
+  const [picker, setPicker] = useState<Setting | null>(null)
+  const [configuring, configure] = useState(false)
 
   const refresh = useCallback((notice = '') => {
     setPicker(null)
@@ -47,12 +84,14 @@ export default function Home() {
     refresh()
   }, [refresh]))
   useFocusEffect(useCallback(() => {
-    if (question || picker) return
+    if (question || configuring) return
     const timer = setInterval(() => refresh(message), 60000)
     return () => clearInterval(timer)
-  }, [refresh, question, picker, message]))
+  }, [refresh, question, configuring, message]))
 
   function start(program?: StudyOptions) {
+    configure(false)
+    setPicker(null)
     try {
       const first = data?.pending ? library.study.resume() : library.study.start(program ?? options)
       if (first) setQuestion(first)
@@ -67,6 +106,11 @@ export default function Home() {
     setOptions({ ...options, ...change })
     setPicker(null)
     setMessage('')
+  }
+
+  function cancel() {
+    setPicker(null)
+    configure(false)
   }
 
   if (!data) return <Page title="Главная">{!!message && <>
@@ -88,29 +132,44 @@ export default function Home() {
             </View>
           ))}
       </View>
-      <Action label={data.pending ? 'Продолжить' : 'Начать повторение'} onPress={() => start()} />
+      <Action label={data.pending ? 'Продолжить сессию' : 'Начать сессию'}
+        onPress={() => data.pending ? start() : configure(true)} />
       {!!message && <Text accessibilityLiveRegion="polite" style={{ color: colors.text, fontSize: 16 }}>{message}</Text>}
-      {programs}
-      {data.pending ?
+      {data.pending &&
         <Text style={{ color: colors.secondary, fontSize: 16 }}>
           Пройдено {data.pending.completed} из {data.pending.total}
-        </Text> :
-        <View style={{ borderTopWidth: 1, borderColor: colors.border, paddingTop: 16, gap: 8 }}>
-          <Text style={{ color: colors.text, fontSize: 20, fontWeight: '600' }}>Параметры занятия</Text>
-          <Link label={data.topics.find(t => t.id === options.categoryId)?.path ?? 'Все темы'}
-            press={() => setPicker(picker === 'categoryId' ? null : 'categoryId')} />
-          {picker === 'categoryId' && <>
-            <Link label="Все темы" press={() => choose({ categoryId: null })} />
-            {data.topics.map(t => <Link key={t.id} label={t.path} press={() => choose({ categoryId: t.id })} />)}
-          </>}
-          <Link label={modes[options.mode]} press={() => setPicker(picker === 'mode' ? null : 'mode')} />
-          {picker === 'mode' && (Object.keys(modes) as Mode[]).map(mode =>
-            <Link key={mode} label={modes[mode]} press={() => choose({ mode })} />)}
-          <Link label={`До ${options.limit} карточек`} press={() => setPicker(picker === 'limit' ? null : 'limit')} />
-          {picker === 'limit' && [5, 10, 20, 50, 100].map(limit =>
-            <Link key={limit} label={String(limit)} press={() => choose({ limit })} />)}
-        </View>}
-      {question && <Study question={question} close={() => {
+        </Text>}
+      {programs}
+      {configuring && <Modal statusBarTranslucent navigationBarTranslucent
+        onRequestClose={() => picker ? setPicker(null) : cancel()}>
+        <SafeAreaProvider>
+          <Page title="Новая сессия" bottomInset>
+            <Selector title="Тема" value={options.categoryId} expanded={picker === 'categoryId'}
+              toggle={() => setPicker(picker === 'categoryId' ? null : 'categoryId')}
+              choices={[{ value: null, label: 'Все темы' }, ...data.topics.map(t => ({ value: t.id, label: t.path }))]}
+              choose={categoryId => choose({ categoryId: categoryId as string | null })} />
+            <Selector title="Режим" value={options.mode} expanded={picker === 'mode'}
+              toggle={() => setPicker(picker === 'mode' ? null : 'mode')}
+              choices={Object.entries(modes).map(([value, label]) => ({ value, label }))}
+              choose={mode => choose({ mode: mode as Mode })} />
+            <Selector title="Лимит карточек" value={options.limit} expanded={picker === 'limit'}
+              toggle={() => setPicker(picker === 'limit' ? null : 'limit')}
+              choices={[5, 10, 20, 50, 100].map(value => ({ value, label: String(value) }))}
+              choose={limit => choose({ limit: Number(limit) })} />
+            <Action label="Начать" onPress={() => start()} />
+            <Link label="Отмена" press={cancel} />
+          </Page>
+        </SafeAreaProvider>
+      </Modal>}
+      {question && <Study question={question} finish={() => {
+        try {
+          const result = library.study.finish(question.sessionId)
+          setQuestion(null)
+          refresh(finishMessage(result))
+        } catch {
+          Alert.alert('Не удалось завершить сессию', 'Повторите попытку.')
+        }
+      }} close={() => {
         setQuestion(null)
         refresh(question.expiresAt !== null && Date.now() >= question.expiresAt ? 'Время занятия истекло.' : '')
       }} submit={(item, rating) => {

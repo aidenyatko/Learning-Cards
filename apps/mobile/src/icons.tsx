@@ -1,6 +1,7 @@
 import Svg, { Path } from 'react-native-svg'
 
 const paths = {
+  down: 'M6 9l6 6 6-6',
   back: 'M20 12H4 M11 5l-7 7 7 7',
   index: 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
   library: 'M3 4h4v16H3z M10 4h3v16h-3z M16 5l3-1 3 15-3 1z',

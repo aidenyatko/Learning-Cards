@@ -10,10 +10,11 @@ import { Action, useAppearance } from './ui'
 interface Props {
   question: Question
   submit: (question: Question, rating: Answer) => void
+  finish: () => void
   close: () => void
 }
 
-function Attempt({ question, submit, close }: Props) {
+function Attempt({ question, submit, close, finish }: Props) {
   const { colors } = useAppearance()
   const [revealed, reveal] = useState(false)
   const [retry, setRetry] = useState<Answer | null>(null)
@@ -89,6 +90,10 @@ function Attempt({ question, submit, close }: Props) {
           </View>
         </View> :
         <Action label="Показать ответ" onPress={() => reveal(true)} />}
+      <Pressable accessibilityRole="button" onPress={finish}
+        style={{ minHeight: 48, justifyContent: 'center', borderRadius: 12, borderWidth: 1, borderColor: colors.border }}>
+        <Text style={[styles.label, { color: colors.primary }]}>Завершить сессию</Text>
+      </Pressable>
     </ScrollView>
   )
 }

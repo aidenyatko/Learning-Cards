@@ -1,3 +1,7 @@
+export function finishMessage({ completed, total }: { completed: number, total: number }) {
+  return `Отвечено ${completed} из ${total}`
+}
+
 export function completionMessage(saved: boolean) {
   return saved ? 'Занятие завершено. Все ответы сохранены.' : 'Время занятия истекло. Последний ответ не сохранён.'
 }
