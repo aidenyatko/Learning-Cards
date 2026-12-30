@@ -630,3 +630,13 @@ QA PASS on the isolated offline x86 emulator. CSV cancel/save and 2/2 import, se
 ARM64 runtime remains untested. The temporary-key APK at artifacts/lc006d-arm64/learning-cards-release.apk retains version 0.0.0 code 1. SHA-256 864002A1C513F874B49CDA594027F984A211DDB6C83910176095341DF1555571. This is a local candidate only.
 
 Early checkpoint with 18% remaining over five hours (reset 2026-12-30T04:59:37Z) and 34% weekly (reset 2027-01-05T01:46:58Z). Only the two journals remain uncommitted. Local dev is seven commits behind with no divergence. Next, commit the journals, verify a clean tree and ancestry, then fast-forward local dev only. Preserve release/v1.0.0 and the roadmap branch. No V2, release tag or publication.
+
+## LC-006d acceptance withdrawn, 30 December 2026, 02:46 Kyiv
+
+The 02:43 owner addendum supersedes the 02:44 decision. PM withdraws RC acceptance and dev integration approval. LC-001 through LC-008 remain accepted. Branch fix/lc-006d-mvp at 97e56c088a193de1a816182c2dca75e4b6dd774e records interim evidence only. No dev integration. Preserve concurrent uncommitted owner changes to AGENTS.md, docs/requirements.md and docs/mvp-design-acceptance.md alongside these journal updates.
+
+- Pending UI gate. Programmer adds a shared, understated Made by Aidenyatko footer at the bottom of every MVP screen including the final screen. Designer and QA verify every screen in both themes, compact layouts, scrolling, contrast, accessibility, safe areas and clearance from navigation and controls.
+- Pending signing gate. Use existing Docker release tooling with a dedicated durable Learning Cards identity for this and future release APKs. Never reuse the RePixel key. Retain credentials securely outside Git, logs and uploads. Verify signature, package and ARM64 ABI. Record only the public certificate fingerprint and APK hash. The prior temporary-key APK may be incompatible with in-place updates. Back up user data before any uninstall.
+- Prior Docker 57/57, lint, isolated x86 QA, visual and local security checks apply only to the interim build. ARM64 runtime remains untested. Require fresh Programmer, Reviewer, QA, Designer and Pentester verdicts before PM acceptance.
+
+Quota checkpoint at 16% remaining over five hours (reset 2026-12-30T04:59:37Z) and 33% weekly (reset 2027-01-05T01:46:58Z). Defer the large signing and all-screen verification phase. Resume on owner instruction or agreed schedule after quota verification. Next, reconcile the owner addendum and plan footer design and secure key custody. V2 remains on hold.
