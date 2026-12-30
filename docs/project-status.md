@@ -1,5 +1,9 @@
 # Learning Cards — project status
 
+## SovaDeck 1.0.1 local release preview - 30 December 2026
+
+Runtime commit 6fe52f0536991e695ba0656fec2212c9e487f29b, versionCode 6 and versionName 1.0.1. Fixed the missing owl on the ordinary Library screen. ARM64 Docker build succeeded with 13 mobile checks; the unchanged core passed 58 checks on the preceding build. Dedicated TEST signer, application ID and offline manifest remain unchanged. Installed over build 5 on an Android emulator; existing sample data and progress were retained. Real screenshots confirm branding on all four main screens. Signed APK SHA-256 e760b1b50c91a19a4998215ba10c477aa74022a0a384fba038e9b79c813418a6. Owner paused publication pending portfolio README review. All work remains local; no stable merge, tag, push, publication or V2 changes.
+
 ## SovaDeck branding correction - 30 December 2026
 
 Owner asked to place the identical logo beside top-level screen headings, remove the Settings footer logo, and correct adaptive-mask cropping. Runtime commit c2947e479b95b00d06cdd1ca9908e80457837eb9; TEST build 5 (1.0.1-rc.2). Pixel-equality test verifies the padded launcher asset preserves original artwork. Docker 71/71 and both typechecks passed; ARM64 release/QA build successful. Dedicated signer fingerprint unchanged, offline permissions and existing application ID verified. Signed APK SHA-256 9a8a5f64a96f0ef58160357d81d0e06f619262699ee45cdd614ff821d6c43fc0. Owner requested personal visual/device validation rather than independent manual QA in this narrow iteration. Await owner acceptance. No stable merge, push, publication, schema or V2 changes.

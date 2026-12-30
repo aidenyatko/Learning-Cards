@@ -1,5 +1,9 @@
 # MVP requirements
 
+## Owner release documentation correction - 30 December 2026
+
+Use SovaDeck as the MVP product name. The README must display the approved owl, a prominent release APK link, a concise English overview, and real screenshots with synthetic sample data. Keep the version 1.0.1 preview local until the owner authorizes publication again. No V2 implementation.
+
 ## Owner correction - SovaDeck logo placement, 30 December 2026
 
 This supersedes the earlier Settings-footer brand placement. Keep the approved owl artwork consistent across launcher, cold startup and primary screen headings (Home, Library, Statistics, Settings). Only by Aidenyatko belongs in the Settings footer. Derive Android adaptive-icon padding without altering the owl pixels; the system still controls the outer mask. Preserve application identity, signing and local data. Deliver an updated APK for owner review without remote publication.

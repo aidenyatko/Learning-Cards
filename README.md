@@ -1,17 +1,23 @@
-# Learning Cards
+<div align="center">
+  <img src="apps/mobile/assets/sovadeck-logo.png" width="112" alt="SovaDeck owl logo"/>
+  <h1>SovaDeck</h1>
+  <p><strong>Learn at your own pace. Remember what matters.</strong></p>
+  <p>Offline flashcards and spaced repetition for Android, by Aidenyatko.</p>
+  <p>
+    <a href="https://github.com/aidenyatko/Learning-Cards/releases/latest/download/SovaDeck.apk"><strong>⬇ Download APK</strong></a>
+    · <a href="https://github.com/aidenyatko/Learning-Cards/releases">Releases and checksums</a>
+    · <a href="examples/demo-flashcards.csv">Sample deck</a>
+  </p>
+  <p><strong>Android · Offline-first · FSRS · SQLite · EN / UK / RU</strong></p>
+</div>
 
-**Offline flashcards and spaced repetition for Android.** Organize what you want to learn, review it at the right time, and keep your learning history on your device.
-
-[**Download APK — v1.0.0 (ARM64, 20.7 MiB)**](https://github.com/aidenyatko/Learning-Cards/releases/download/v1.0.0/Learning-Cards-MVP.apk) · [Release notes and SHA-256](https://github.com/aidenyatko/Learning-Cards/releases/tag/v1.0.0) · [Try the sample deck](examples/demo-flashcards.csv)
-
-No account, network connection or subscription is required. The published binary is the verified MVP build 3, Android version `1.0.0-rc.1`, signed with a dedicated persistent TEST certificate. It is a GitHub portfolio release, not a Google Play listing.
-
+No account, network connection, or subscription required. SovaDeck (formerly Learning Cards) is a local-first Android portfolio application with a dedicated persistent TEST signing identity. It is distributed through GitHub, not Google Play.
 ## Screenshots
 
 <table>
   <tr>
-    <td align="center"><strong>Daily study</strong><br/><img src="docs/screenshots/home.png" width="240" alt="Home with due and new cards, completed session message and study program"/></td>
-    <td align="center"><strong>Topic library</strong><br/><img src="docs/screenshots/topic.png" width="240" alt="Backend topic containing three flashcards and scoped search"/></td>
+    <td align="center"><strong>Daily study</strong><br/><img src="docs/screenshots/home.png" width="240" alt="Home with due and new cards, study program and SovaDeck branding"/></td>
+    <td align="center"><strong>Topic library</strong><br/><img src="docs/screenshots/library.png" width="240" alt="Library with nested topics, global search and the SovaDeck logo"/></td>
     <td align="center"><strong>Flashcard review</strong><br/><img src="docs/screenshots/study-answer.png" width="240" alt="Revealed question, answer, explanation and remembered or forgot controls"/></td>
   </tr>
   <tr>
@@ -21,7 +27,7 @@ No account, network connection or subscription is required. The published binary
   </tr>
 </table>
 
-Actual screenshots of the published build on an Android test emulator, populated with synthetic demo cards. [See import and backup screen](docs/screenshots/transfer.png).
+Actual screenshots from SovaDeck on an Android test emulator, populated with synthetic demo cards. [See import and backup screen](docs/screenshots/transfer.png).
 
 ## What it does
 
@@ -38,7 +44,7 @@ Actual screenshots of the published build on an Android test emulator, populated
 2. Download [the demo CSV](https://raw.githubusercontent.com/aidenyatko/Learning-Cards/main/examples/demo-flashcards.csv), then open **Library → Import and export → Import CSV**.
 3. Select the file, confirm the preview, and open **Home → Start session**. Choose a topic and review the cards.
 
-If updating from build 2 signed by the same TEST certificate, install over it. Export a backup before uninstalling or changing signing identity.
+If updating from Learning Cards or an earlier SovaDeck build signed by the same TEST certificate, install over it. Export a backup before uninstalling or changing signing identity.
 
 ## Engineering overview
 
@@ -73,7 +79,7 @@ docker compose run --rm --build lint
 
 For Android build details, signing, emulator testing and FSRS smoke tests, see the [development guide](docs/development-guide.md) and [Docker development](docs/docker-development.md). Read the [architecture](docs/architecture.md) for design decisions and the [requirements](docs/requirements.md) for acceptance criteria.
 
-MVP build 3 passed 58 Docker tests, targeted Android QA and in-place data retention checks, review and light/dark design verification. The final UI-only iteration did not repeat the full security review or regression suite; compact layouts and enlarged text were not reverified. Git history secret scanning found no leaks at the initial licensing commit. See [patch notes](docs/patch-notes.md) for detailed evidence and limitations.
+The branding release preserves the original offline storage and scheduling logic. The 1.0.1 candidate uses the same persistent test signing certificate, with 58 core and 13 mobile automated tests. Android screenshots are taken from the actual updated test emulator. Full independent manual regression and compact/enlarged-text layout checks are not claimed for this branding-only revision. See [patch notes](docs/patch-notes.md) for evidence and limitations.
 
 ## License and author
 

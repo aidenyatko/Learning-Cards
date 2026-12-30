@@ -1,5 +1,11 @@
 # Learning Cards for Android
 
+## 1.0.1 - TEST build 6 - local release preview - 30 December 2026
+
+- Fix the missing approved logo on the normal Library screen; preserve the identical artwork across the four primary tabs and launcher. Retain the author credit in Settings.
+- Prepare an English portfolio README with direct release APK download, logo, sample data, seven real emulator screenshots and engineering overview.
+- Docker ARM64 build and 13 mobile checks passed; 58 prior core checks remain applicable because core logic is unchanged. In-place installation over TEST build 5 retained the existing demo data. No full independent regression claimed. Publication is paused pending owner approval.
+
 ## 1.0.1-rc.2 - TEST build 5 - 30 December 2026
 
 - Place the approved SovaDeck owl next to the Home, Library, Statistics and Settings screen headings. Keep only by Aidenyatko at the bottom of Settings.
