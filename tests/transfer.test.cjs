@@ -203,14 +203,20 @@ test('invalid rows and late failure do not write partial data', t => {
   assert.equal(library.listCategories().length, 0)
 })
 
-test('escaped exports support more than 128 tags per card', t => {
+test('legacy escaped tags survive backup but stay out of MVP CSV', t => {
   const { library } = setup(t)
-  const topic = library.createCategory('Root')
-  library.createCard(topic.id, { type: 'flashcard', term: 'Q', answer: 'A' },
-    Array.from({ length: 129 }, (_, i) => 'tag' + i))
+  const tags = Array.from({ length: 129 }, (_, i) => 'legacyTag' + i)
+  const legacy = header.trimEnd() + ',lc_escaped_v1\r\nRoot,flashcard,Q,A,,,,,"' +
+    JSON.stringify(tags).replaceAll('"', '""') + '",1'
+  library.csv.preview(legacy).confirm()
+  const output = library.csv.exportFile()
+  assert.doesNotMatch(output, /tags|legacyTag/i)
+  assert.equal(output.split('\r\n')[0], flashcardExample.split('\r\n')[0] + ',lc_escaped_v1')
   const other = setup(t).library
-  other.csv.preview(library.csv.exportFile()).confirm()
-  assert.equal(other.searchCards()[0].tags.length, 129)
+  other.csv.preview(output).confirm()
+  assert.deepEqual(other.searchCards()[0].tags, [])
+  other.backup.preview(library.backup.exportFile()).confirm()
+  assert.deepEqual(new Set(other.searchCards()[0].tags), new Set(tags))
 })
 
 function active(t) {

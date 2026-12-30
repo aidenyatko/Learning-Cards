@@ -2,11 +2,16 @@ import { formatCategoryPath, parseCategoryPath } from '@learning-cards/categorie
 import { validateCard } from './cards.ts'
 import type { LibraryDatabase } from './library.ts'
 
+type IssueReason =
+  | 'Неверное число полей или формат'
+  | 'Можно импортировать только карточки с вопросом и ответом'
+  | 'Проверьте путь, вопрос, ответ и теги'
+  | 'Дубликат вопроса и ответа в теме'
+
 const columns = ['category_path', 'type', 'term', 'answer', 'wrong_1', 'wrong_2', 'wrong_3']
-const optional = ['explanation', 'tags']
-const header = [...columns, ...optional]
+const header = [...columns, 'explanation']
 export const flashcardExample = [
-  [...columns, 'explanation'].join(','),
+  header.join(','),
   'Программирование > Базы данных,flashcard,Что такое транзакция?,"Группа операций, выполняемая как единое целое.",,,,Пример — перевод между счетами.',
   'Программирование > Базы данных,flashcard,Что означает commit?,Фиксация изменений в транзакции.,,,,',
   ''
@@ -65,20 +70,19 @@ function parse(text: string) {
   }
   const names = rows.shift()?.values ?? []
   if (new Set(names).size !== names.length || !columns.every(name => names.includes(name)) ||
-      names.some(name => !header.includes(name) && name !== marker)) throw new Error('Invalid header')
+      names.some(name => !header.includes(name) && name !== 'tags' && name !== marker)) throw new Error('Invalid header')
   return { names, rows }
 }
 
 type Transaction = <T>(fn: () => T) => T
 type Topic = { id: string; parent_id: string | null; name: string }
-type Entry = { category_id: string; term: string; answer: string; explanation: string | null; tags: string }
+type Entry = { category_id: string; term: string; answer: string; explanation: string | null }
 
 export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => string, transaction: Transaction) {
   function entries() {
     return db.getAllSync<Entry>(
-      `SELECT category_id, term, answer, explanation,
-        (SELECT json_group_array(tag) FROM card_tags WHERE profile_id = c.profile_id AND card_id = c.id) tags
-       FROM cards c WHERE profile_id = ? AND type = 'flashcard' ORDER BY created_at, id`, profile)
+      `SELECT category_id, term, answer, explanation
+       FROM cards WHERE profile_id = ? AND type = 'flashcard' ORDER BY created_at, id`, profile)
   }
   function topics() {
     return db.getAllSync<Topic>('SELECT id, parent_id, name FROM categories WHERE profile_id = ?', profile)
@@ -89,7 +93,7 @@ export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => 
     const key = (...parts: (string | null)[]) => JSON.stringify(parts)
     const ids = new Map(topics().map(t => [key(t.parent_id, t.name), t.id]))
     const seen = new Set(entries().map(c => key(c.category_id, c.term.trim(), c.answer.trim())))
-    const issues: { line: number; reason: string }[] = []
+    const issues: { line: number; reason: IssueReason }[] = []
     let cards = 0
     let categories = 0
     const referenced = new Set<string>()
@@ -121,7 +125,7 @@ export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => 
         validateCard({ type: 'flashcard', term, answer, explanation,
           wrong: columns.slice(4).map(get).filter(Boolean) })
         const raw = get('tags')
-        tags = escaped ? JSON.parse(raw) : raw.split(';').map(t => t.trim()).filter(Boolean)
+        tags = escaped && names.includes('tags') ? JSON.parse(raw) : raw.split(';').map(t => t.trim()).filter(Boolean)
         if (!Array.isArray(tags) || (!escaped && tags.length > 128) ||
             tags.some(t => typeof t !== 'string' || !t.trim() || t !== t.trim() || t.includes('\0'))) throw new Error()
       } catch {
@@ -190,7 +194,7 @@ export function csvRepository(db: LibraryDatabase, profile: string, uuid: () => 
             id = t.parent_id
           }
           const row = [formatCategoryPath(names), 'flashcard', card.term, card.answer, '', '', '',
-            card.explanation ?? '', card.tags, '1'].map(quote).join(',')
+            card.explanation ?? '', '1'].map(quote).join(',')
           length += row.length
           if (length > 4194304) throw new Error('Too large')
           result.push(row)
