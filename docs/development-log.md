@@ -713,3 +713,45 @@ Security independently reviewed QA screenshots. Home showed 0 due, 1 new and 0 m
 - Designer PASS for observed EN/UK/RU, light and dark captures including splash, Settings credit, lesson controls, study, transfer and keyboard states. English device default, Ukrainian restart and Russian restore verified. Compact 320 × 600 dp at 130% showed a nonblocking Russian Home label offset of about 4 dp. Coverage excludes TalkBack and some locale/theme combinations. Unsupported locale fallback unit-tested only.
 - Security PASS for this TEST artifact and runtime after independent review of duplicate detection, restore confirmation and reminder opt-in evidence. No confirmed High or Critical finding. Security relied on QA device evidence. No CVE database, hosted scan or exhaustive publication audit.
 - PM PASS for local TEST owner review only. Evidence supports the tested update path and full restore. Pre-existing program migration was not demonstrated by the device upgrade. Versioned patch notes updated and one private task/SHA Engineering Note saved outside Git. Remaining 26% five-hour and 76% weekly. Stable release and publication remain unauthorized.
+
+## LC-006e · 30 December 2026, 13:31 Kyiv
+
+- Coordinator verified clean dev, no remote-tracking refs and zero divergence. Created `fix/lc-006e-settings-credit` at `b048ac7f2a11aadd9fe50789cb156df01b3bd9a7`. LC-006d accepted for TEST review. Owner approved general design and requested only adaptive Settings credit positioning.
+- PM checked status, requirements, MVP visual checklist and approved mockup. Protect local data and persistent TEST identity across the Android update boundary. No new permissions, storage changes or access roles. Require targeted review, real Android short and overflow checks against the full visual checklist, scoped security verification and same-signer ARM64 build 2 to 3 update with retained data. All checks pending. Next step is implementation. Session remaining 21% five-hour and 75% weekly (reset epochs 1798644508 and 1799212853). Owner reports 22% weekly.
+- Designer reviewed the checklist, requirements and reference. Preserve the centered 14 sp secondary credit and grid spacing in scroll flow. BLOCKED pending build 3 short and scrolled Android screenshots in both themes.
+- Programmer opted Settings into Page fillViewport, added a growing end-aligned credit wrapper after Transfer and raised versionCode to 3. Mobile diff check clean. No automated Settings coverage found under tests.
+- Reviewer PASS on working diff against b048ac7 including English requirements and test notes. Security PASS for source only. QA preflight PASS on emulator-5560 with versionCode 2 and primaryCpuAbi arm64-v8a. QA and Designer BLOCKED pending signed build and screenshots.
+- Coordinator verified build 2 hash, reviewed staged changes and passed diff checks. PM confirmed `fix/lc-006e-settings-credit` HEAD `be310e0a5405ec3c5280474f77cba6adc7477e68` at 13:33 Kyiv with only both journals modified. LC-006d remains accepted for TEST review. LC-006e acceptance pending.
+- Reserve checkpoint at 19% five-hour and 75% weekly remaining (reset epochs 1798644508 and 1799212853). Owner reports 22% weekly. Defer the large stage until quota recheck. Next build and sign ARM64 in Docker, compare TEST certificates, verify in-place upgrade and retained data, then complete short and overflow UI checks.
+
+### LC-006e scoped search · 30 December 2026
+
+Checkpoint at 11% five-hour and 73% weekly remaining. Stop before implementation. Resume with scoped search and targeted Docker checks after quota verification.
+
+Coordinator verified 90% five-hour and 27% weekly usage. Development and testing stopped at the 10% five-hour reserve. HEAD and both dirty journals preserved. No new implementation or acceptance. Resume after owner instruction and quota verification.
+
+PM verified branch `fix/lc-006e-settings-credit`, HEAD `be310e0a5405ec3c5280474f77cba6adc7477e68`, dev and merge base `b048ac7f2a11aadd9fe50789cb156df01b3bd9a7`, no remote-tracking refs and two dirty journals. Reviewed the visual gate and approved Apple / Notion Minimal mockup. Owner requests global Library search without the Topic filter button and independent search inside NodeCards. Local users may read matching terms, answers and explanations. Keep untrusted query input local, bind the opened topic ID, exclude other topics and tags, and preserve stored data and progress. Verify matching, clearing, empty results, navigation, global results and both themes in EN/UK/RU. Targeted Docker checks first. Prior checks cover only the earlier scope. LC-006d remains accepted. New checks and PM acceptance pending. Coordinator reported 13% five-hour and 74% weekly remaining, resets 1798644508 and 1799212853. Defer signed ARM64 TEST build 3 until sufficient quota.
+
+### LC-006e resumed · 30 December 2026, 13:49 Kyiv
+
+The coordinator reported a one-time owner waiver of the quota reserve. PM verified 10% five-hour and 73% weekly remaining, resets 1798644508 and 1799212853. Rechecked `fix/lc-006e-settings-credit` at `be310e0a5405ec3c5280474f77cba6adc7477e68`, dev and merge base `b048ac7f2a11aadd9fe50789cb156df01b3bd9a7`, no remote-tracking refs and only the two dirty journals. LC-006d remains accepted. Programmer, Reviewer, QA, Designer and Security results for the scoped search change are pending. PM acceptance remains open. Next, implement scoped search and run targeted Docker checks before the signed ARM64 TEST build 3.
+
+### LC-006e signed TEST build 3 · 30 December 2026, 14:02 Kyiv
+
+PM verified uncommitted Library, NodeCards, locale, requirements and library test changes alongside both journals on `fix/lc-006e-settings-credit` at `be310e0a5405ec3c5280474f77cba6adc7477e68`. Coordinator reported Programmer Docker PASS 58/58 and QA Docker PASS. Reviewer reported UI code PASS for global search, filter removal, profile and topic isolation, term/answer/explanation matching, clearing and empty states. Tests and documentation review pending. Coordinator reported successful signed ARM64 TEST build 3, SHA-256 `e7c39016739b5a06b7313588db38c60593d631e6dceba53535fd6de50f46500f`. Security review and full regression WAIVED by owner for this iteration. Targeted Android QA and Designer verdict pending. PM acceptance remains open.
+
+Coordinator relayed Designer PASS for changed screens in both themes at 1080 × 2400. Compact layouts and enlarged fonts remain unverified under the owner's targeted scope. Final QA, review and the exact implementation commit remain pending.
+Reviewer final PASS. English requirements align with read-only search. Tests cover matching fields, topic isolation, clearing and global results. Minor limitation: no explicit before/after data snapshot in the preservation test.
+
+### LC-006e scoped acceptance · 30 December 2026
+
+PM verified implementation commit `15e1ed44db15ad5f2649423da9684ce588e9a40c` on `fix/lc-006e-settings-credit`. Coordinator relayed targeted Android QA PASS including in-place data retention. Programmer Docker 58/58, Reviewer final PASS, QA PASS and Designer PASS at 1080 × 2400 in both themes support PM PASS for local TEST review only. Compact layouts and enlarged text remain unverified. Owner waived security review and full regression. PM saved one private Engineering Note outside Git and updated build 3 patch notes. Await owner review.
+
+### LC-006e local RC integration · 30 December 2026
+
+Coordinator reported fast-forward integration into local dev and existing release/v1.0.0. PM verified both refs and the original checkout at `b784518d4bcf987fed1e9749383884b62aebc3f1`, descending from `15e1ed44db15ad5f2649423da9684ce588e9a40c`. The dev worktree at `.codex-local/dev-integration` is clean. Only the two original journals remain dirty. Scoped MVP RC awaits owner approval. Security review and full regression were waived. Compact layouts and enlarged fonts remain unverified.
+
+
+## MVP portfolio-release approval
+
+The owner accepted TEST build 3 on 30 December 2026 and approved publishing the exact APK as the MVP portfolio release, under PolyForm Noncommercial 1.0.0. Package `com.learningcards.mobile`, Android version `1.0.0-rc.1` (version code 3), ARM64, SHA-256 `E7C39016739B5A06B7313588DB38C60593D631E6DCEBA53535FD6DE50F46500F`. Same persistent TEST certificate as build 2. No production signer or store release is claimed. The targeted checks passed; full regression, repeated security review, compact layouts and large font verification were not performed for this final UI iteration. No V2 implementation is authorized.

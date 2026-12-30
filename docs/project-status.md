@@ -1,5 +1,39 @@
 # Learning Cards — project status
 
+## LC-006e local RC integration · 30 December 2026
+
+Local `dev` and existing `release/v1.0.0` advanced by fast-forward to `b784518d4bcf987fed1e9749383884b62aebc3f1`. The dev worktree at `.codex-local/dev-integration` is clean. Both journals remain uncommitted in the original checkout. TEST build 3 awaits owner approval as a scoped MVP RC. Security review and full regression were waived. Compact layouts and enlarged text remain unverified.
+
+## LC-006e accepted for local TEST review · 30 December 2026
+
+PM PASS for the owner-approved targeted scope on `fix/lc-006e-settings-credit` at `15e1ed44db15ad5f2649423da9684ce588e9a40c`. Docker 58/58, final review, targeted Android QA including in-place data retention and Designer checks in both themes at 1080 × 2400 passed. Compact layouts and enlarged fonts remain unverified. Owner waived security review and full regression. Signed ARM64 TEST build 3 awaits owner review. No stable release.
+
+## LC-006e signed TEST build 3 · 30 December 2026, 14:02 Kyiv
+
+Scoped search changes remain uncommitted on `fix/lc-006e-settings-credit` at `be310e0a5405ec3c5280474f77cba6adc7477e68`. Programmer Docker checks passed 58/58. UI code review and QA Docker checks passed. Signed ARM64 TEST build 3 succeeded with SHA-256 `e7c39016739b5a06b7313588db38c60593d631e6dceba53535fd6de50f46500f`. The owner waived security review and full regression for this iteration. Targeted Android QA, design verification, tests and documentation review, and PM acceptance remain pending.
+
+## LC-006e resumed · 30 December 2026, 13:49 Kyiv
+
+The coordinator reported a one-time owner waiver of the reserve for this continuation. Remaining quota was 10% five-hour and 73% weekly, with reset epochs 1798644508 and 1799212853. Branch `fix/lc-006e-settings-credit` remains at `be310e0a5405ec3c5280474f77cba6adc7477e68`, based on dev `b048ac7f2a11aadd9fe50789cb156df01b3bd9a7`. LC-006d remains the accepted baseline. Scoped search, targeted Docker checks, independent verdicts and signed ARM64 TEST build 3 remain pending. Both dirty journals are preserved.
+
+## LC-006e quota stop · 30 December 2026
+
+Latest recorded quota is 10% five-hour and 73% weekly remaining. Development and tests stopped at the five-hour threshold. HEAD remains `be310e0` on `fix/lc-006e-settings-credit`. Only the two journals are dirty. Scoped search, independent acceptance and signed ARM64 TEST build 3 remain pending. Reset epochs are 1798644508 and 1799212853. Resume on owner instruction after verifying both windows.
+
+## LC-006e search checkpoint · 30 December 2026
+
+`fix/lc-006e-settings-credit` HEAD `be310e0a5405ec3c5280474f77cba6adc7477e68`. LC-006d remains accepted. Both dirty journals preserved. Search implementation and checks pending. Resume with global Library search, remove the Topic filter button and add read-only term, answer and explanation search within the opened topic. Run targeted Docker checks before signed ARM64 TEST build 3. PM acceptance pending. Remaining 11% five-hour and 73% weekly, reset epochs 1798644508 and 1799212853.
+
+## LC-006e paused before build · 30 December 2026, 13:33 Kyiv
+
+`fix/lc-006e-settings-credit` HEAD `be310e0a5405ec3c5280474f77cba6adc7477e68` includes the adaptive Settings credit and versionCode 3. LC-006d remains the accepted TEST baseline. Review PASS, security PASS for source only, QA preflight PASS. QA and Designer BLOCKED on signed build 3. PM acceptance pending. Only the two journals remain uncommitted.
+
+Remaining 19% five-hour and 75% weekly (reset epochs 1798644508 and 1799212853). Owner reports 22% weekly. Defer the large build stage. After quota verification, build ARM64 in Docker, verify the same TEST signer, update emulator-5560 in place and check data retention and both Settings layouts.
+
+## LC-006e Settings credit · 30 December 2026, 13:31 Kyiv
+
+Owner accepted the general LC-006d RC design. Work started on `fix/lc-006e-settings-credit` from clean local dev `b048ac7f2a11aadd9fe50789cb156df01b3bd9a7`. Only the Settings credit placement and TEST build number may change at runtime. Requirements recorded. Implementation, independent checks and ARM64 build 3 upgrade verification pending. Session remaining 21% five-hour and 75% weekly (reset epochs 1798644508 and 1799212853). Owner reports 22% weekly. Conserve both reserves.
+
 ## LC-006d local TEST candidate accepted, 30 December 2026, 12:57 Kyiv
 
 PM PASS for owner review only on `fix/lc-006d-mvp`. Runtime `1dbfbcf07f95530286f77b18b097d0afffa9b55c`, scope documentation `7a226d21ce72f36d019ec2d6c29a7cefe61bc301`. All six roles passed the local TEST scope. ARM64 candidate `artifacts/lc006d-vc2/lc006d-release-arm64-v8a-TEST.apk` SHA-256 `DCB4AE67712F7B719129D39680931482D7C1FB3B05E21A2397F3D843E104BD09`. Upgrade, partial recovery and all 11 restored tables verified. See [patch notes](patch-notes.md) and technical log for coverage limits. Private Engineering Note saved outside Git. Remaining 26% five-hour and 76% weekly. Await owner review. No stable release, push or V2.

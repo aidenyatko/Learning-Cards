@@ -1,6 +1,10 @@
 # Learning Cards
 
-**Current status:** the [V1 ARM64 TEST candidate](docs/patch-notes.md) is ready for owner review. No public release has been made. All post-MVP functionality is deferred. See [product roadmap](docs/product-roadmap.md), [current requirements](docs/requirements.md) and [project status](docs/project-status.md). The installed MVP remains offline; future clients reuse the shared core. The permanent production signer is a separate approval; existing dedicated persistent TEST identity is required for RC updates. Historical diagnostic APK instructions below do not authorize changing the signer.
+**MVP v1.0.0 — owner-approved portfolio release.** [Download the verified Android ARM64 APK](https://github.com/aidenyatko/Learning-Cards/releases/latest). The distributed APK is the accepted build 3 (`1.0.0-rc.1`), signed with the dedicated persistent test certificate. No store publication or production signing is claimed. All post-MVP functionality is deferred.
+## License
+
+Original project code and documentation are source-available under [PolyForm Noncommercial 1.0.0](LICENSE). Preserve the attribution in [NOTICE](NOTICE). Third-party materials keep their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.txt). Commercial use outside permitted purposes requires separate written authorization. This is not an OSI-approved open-source license.
+
 
 Working title for a personal app for studying with flashcards and quizzes, preparing for interviews and reviewing material with FSRS. The Android MVP runs entirely offline with one local profile, SQLite, study programs, categories and subcategories, CSV, statistics and local reminders.
 
