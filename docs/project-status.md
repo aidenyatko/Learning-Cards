@@ -1,5 +1,9 @@
 # Learning Cards — project status
 
+## Owner release authorization - 30 December 2026
+
+The owner approved the portfolio README and publication of SovaDeck 1.0.1. The release source archive passed a Gitleaks scan with no detected secrets; its signed ARM64 APK hash matched the verified artifact. This authorization is confined to version 1.0.1, dev/main and its GitHub release. Earlier pause and preview-only statements below describe historical decisions. No V2 work authorized.
+
 ## SovaDeck 1.0.1 local release preview - 30 December 2026
 
 Runtime commit 6fe52f0536991e695ba0656fec2212c9e487f29b, versionCode 6 and versionName 1.0.1. Fixed the missing owl on the ordinary Library screen. ARM64 Docker build succeeded with 13 mobile checks; the unchanged core passed 58 checks on the preceding build. Dedicated TEST signer, application ID and offline manifest remain unchanged. Installed over build 5 on an Android emulator; existing sample data and progress were retained. Real screenshots confirm branding on all four main screens. Signed APK SHA-256 e760b1b50c91a19a4998215ba10c477aa74022a0a384fba038e9b79c813418a6. Owner paused publication pending portfolio README review. All work remains local; no stable merge, tag, push, publication or V2 changes.
